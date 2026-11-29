@@ -24,8 +24,18 @@ h2.d{font-size:clamp(28px,3.6vw,44px);margin:0 0 32px}
 /* header */
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#000;z-index:21}
-.hd{display:flex;align-items:center;gap:32px;height:76px}
-.logo{display:block;width:72px;flex:none}.logo img{width:100%;height:auto}
+.hd{display:flex;align-items:center;gap:32px;height:104px}
+.logo{display:block;width:112px;flex:none;perspective:600px}
+.logo img{width:100%;height:auto;transform-origin:50% 50%;animation:spin 9s cubic-bezier(.45,0,.2,1) 1.6s infinite}
+@keyframes spin{0%{transform:rotateY(0)}14%{transform:rotateY(360deg)}100%{transform:rotateY(360deg)}}
+.ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+.ln>span{display:block;animation:rise .75s cubic-bezier(.2,.9,.25,1) both}
+.ln+.ln>span{animation-delay:.12s}
+.hero p,.hero .btns{animation:fade .7s cubic-bezier(.2,.9,.25,1) both}
+.hero p{animation-delay:.3s}.hero .btns{animation-delay:.42s}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.logo img,.ln>span,.hero p,.hero .btns{animation:none}}
 nav{display:flex;gap:clamp(16px,2.4vw,40px);margin-left:auto;font:600 13px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 nav a{text-decoration:none;padding:10px 0;opacity:.88}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -113,13 +123,13 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .fw .soc a{border-color:#666}
 .note{font-size:13px;color:#777;margin-top:16px}
 @media(max-width:1000px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.vid,.press,.ow{grid-template-columns:minmax(0,1fr)}.press img{aspect-ratio:16/10;max-height:420px}}
-@media(max-width:860px){nav,.hd>.soc{display:none}.burger{display:block}header.open nav{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:76px;background:#000;padding:8px max(5vw,16px) 24px;border-bottom:1px solid var(--line);gap:0;font-size:16px}header.open nav a{padding:16px 0;border-bottom:1px solid var(--line)}.cards{grid-template-columns:minmax(0,1fr)}.fmt{grid-template-columns:minmax(0,1fr)}.fmt div,.fmt div+div{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}}
-@media(max-width:600px){.hero{min-height:auto;align-items:stretch}.hero img{position:relative;height:auto;aspect-ratio:4/3.4;object-position:62% 30%}.hero{display:block}.hero::after{display:none}.hero img{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .in{margin-top:0;padding-top:8px}.btn{width:100%}.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.f{flex-direction:column;gap:10px;text-align:center;font-size:11px;padding:20px 4px}.ci{width:42px;height:42px}.team{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(5vw,16px));padding-right:16px}.team .m{flex:0 0 62%;scroll-snap-align:start}.two{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr);gap:2px}.card{min-height:240px}}
+@media(max-width:860px){nav,.hd>.soc{display:none}.burger{display:block}header.open nav{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:84px;background:#000;padding:8px max(5vw,16px) 24px;border-bottom:1px solid var(--line);gap:0;font-size:16px}header.open nav a{padding:16px 0;border-bottom:1px solid var(--line)}.cards{grid-template-columns:minmax(0,1fr)}.fmt{grid-template-columns:minmax(0,1fr)}.fmt div,.fmt div+div{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.hero{min-height:auto;align-items:stretch}.hero img{position:relative;height:auto;aspect-ratio:2000/1242;object-position:50% 50%}.hd{height:84px}.logo{width:92px}.hero{display:block}.hero::after{display:none}.hero img{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .in{margin-top:0;padding-top:8px}.btn{width:100%}.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.f{flex-direction:column;gap:10px;text-align:center;font-size:11px;padding:20px 4px}.ci{width:42px;height:42px}.team{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(5vw,16px));padding-right:16px}.team .m{flex:0 0 62%;scroll-snap-align:start}.two{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr);gap:2px}.card{min-height:240px}}
 </style>
 
 <header id="top">
   <div class="wrap hd">
-    <a href="#top" class="logo"><img src="assets/logo-white.png" alt="ПЯТЕRО" width="72" height="58"></a>
+    <a href="#top" class="logo"><img src="assets/logo-white.png" alt="ПЯТЕRО" width="112" height="90"></a>
     <nav id="nav">
       <a href="#team">Группа</a><a href="#formats">Музыка</a><a href="#video">Видео</a><a href="#press">Новости</a><a href="#order">Контакты</a>
     </nav>
@@ -134,7 +144,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <section class="hero">
   <img src="assets/hero.jpg" alt="Группа ПЯТЕRО поёт на сцене">
   <div class="band in"><div class="wrap">
-    <h1 class="d">Пять голосов.<br>Один живой момент.</h1>
+    <h1 class="d"><span class="ln"><span>Пять голосов.</span></span><span class="ln"><span>Один живой момент.</span></span></h1>
     <p>Живое многоголосие для концертов, частных и деловых событий</p>
     <div class="btns">
       <a class="btn w" href="#order">Заказать выступление</a>
