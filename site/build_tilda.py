@@ -4,7 +4,7 @@ Media come from Tilda's own CDN (already uploaded for the old site); the three i
 site come from this public repo via jsDelivr, pinned to a commit so they never change under the page.
 Run after build.py:  python3 site/build_tilda.py <commit-sha>
 """
-import re, sys
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -37,15 +37,17 @@ def main() -> None:
     s = re.sub(r"<meta [^>]*>\n", "", s)
     for k, v in TILDA.items():
         s = s.replace(k, v)
+    T = json.loads((ROOT / "tilda-assets.json").read_text(encoding="utf-8"))
     for name in ("bg-dark.jpg", "bg-dark-tall.jpg", "home-photo.jpg"):
-        s = s.replace("assets/" + name, GH + name)
-    s = re.sub(r'"assets/(hand/w\d+\.png)"', lambda m: '"' + GH + m.group(1) + '"', s)
-    s = s.replace('"favicon/', '"' + GH.replace("/site/assets/", "/site/favicon/"))
+        s = s.replace("assets/" + name, T["vrf-" + name])
+    s = s.replace('"assets/live/" + p.n + ".jpg"', 'LIVE_URLS[p.n]').replace('"assets/live/" + p.n + "-thumb.jpg"', 'LIVE_URLS[p.n]')
+    live = ",".join('"%02d":"%s"' % (i, T["vrf-live-%02d.jpg" % i]) for i in range(1, 8))
+    s = s.replace("  var LIVE = [", "  var LIVE_URLS = {" + live + "};\n  var LIVE = [", 1)
+    s = s.replace('"favicon/favicon-32.png"', '"' + T["vrf-icon-32.png"] + '"').replace('"favicon/favicon-180.png"', '"' + T["vrf-icon-180.png"] + '"')
     urls = ",".join('"https://static.tildacdn.com/' + p + '"' for p in PHOTOS)
     s = s.replace("  var PHOTOS = 16;", "  var PHOTOS = 16;\n  var PHOTO_URLS = [" + urls + "];", 1)
     s = s.replace('src: "assets/media/" + n + ".jpg", thumb: "assets/media/" + n + "-thumb.jpg"', 'src: PHOTO_URLS[i - 1], thumb: PHOTO_URLS[i - 1]')
-    s = s.replace('"assets/live/', '"' + GH + 'live/')
-    left = re.findall(r"(?<!site/)assets/[\w./-]+", s)
+    left = re.findall(r"assets/[\w./-]+|favicon/favicon|cdn\.jsdelivr", s)
     assert not left, left
     out = ROOT / "tilda" / "verification-tilda.html"
     out.parent.mkdir(exist_ok=True)
