@@ -25,7 +25,7 @@ h2.d{font-size:clamp(28px,3.6vw,44px);margin:0 0 32px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#000;z-index:21}
 .hd{display:flex;align-items:center;gap:32px;height:76px}
-.logo{display:block;width:96px;flex:none}
+.logo{display:block;width:72px;flex:none}.logo img{width:100%;height:auto}
 nav{display:flex;gap:clamp(16px,2.4vw,40px);margin-left:auto;font:600 13px/1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 nav a{text-decoration:none;padding:10px 0;opacity:.88}
 nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -39,7 +39,7 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.7) 38%,rgba(0,0,0,.05) 70%),linear-gradient(0deg,#000 0%,rgba(0,0,0,0) 40%)}
 .hero .in{position:relative;z-index:1;width:100%}
-.hero h1{font-size:clamp(36px,5.6vw,76px);margin:0 0 20px;max-width:12ch}
+.hero h1{font-size:clamp(34px,4.4vw,64px);margin:0 0 20px}
 .hero p{font-size:clamp(17px,1.6vw,21px);margin:0 0 32px;max-width:30ch;color:#e8e8e8}
 .btns{display:flex;flex-wrap:wrap;gap:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 36px;border:1.5px solid #fff;border-radius:6px;font:700 15px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-decoration:none;cursor:pointer;background:transparent;color:#fff}
@@ -98,7 +98,7 @@ nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
 .ow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
 .order .d{font-size:clamp(30px,4vw,52px);margin:0 0 20px}
 .order p{color:#333;max-width:44ch}
-.tri{width:120px;margin:28px 0}
+.tri{width:150px;height:auto;margin:28px 0}
 .ph{font:700 clamp(22px,2.4vw,30px) Montserrat,sans-serif;text-decoration:none;white-space:nowrap}
 .docs{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px;font-size:14px}
 form{display:grid;gap:14px}
@@ -114,16 +114,12 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .note{font-size:13px;color:#777;margin-top:16px}
 @media(max-width:1000px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.vid,.press,.ow{grid-template-columns:minmax(0,1fr)}.press img{aspect-ratio:16/10;max-height:420px}}
 @media(max-width:860px){nav,.hd>.soc{display:none}.burger{display:block}header.open nav{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:76px;background:#000;padding:8px max(5vw,16px) 24px;border-bottom:1px solid var(--line);gap:0;font-size:16px}header.open nav a{padding:16px 0;border-bottom:1px solid var(--line)}.cards{grid-template-columns:minmax(0,1fr)}.fmt{grid-template-columns:minmax(0,1fr)}.fmt div,.fmt div+div{padding:24px 0;border-left:0;border-bottom:1px solid var(--line)}}
-@media(max-width:600px){.hero{min-height:auto;align-items:stretch}.hero img{position:relative;height:auto;aspect-ratio:4/3.4;object-position:62% 30%}.hero{display:block}.hero::after{background:linear-gradient(0deg,#000 38%,rgba(0,0,0,0) 62%)}.hero .in{margin-top:-90px;padding-top:0}.btn{width:100%}.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.f{flex-direction:column;gap:10px;text-align:center;font-size:11px;padding:20px 4px}.ci{width:42px;height:42px}.team{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr);gap:2px}.card{min-height:240px}}
+@media(max-width:600px){.hero{min-height:auto;align-items:stretch}.hero img{position:relative;height:auto;aspect-ratio:4/3.4;object-position:62% 30%}.hero{display:block}.hero::after{display:none}.hero img{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}.hero h1{font-size:clamp(30px,8.4vw,40px)}.hero .in{margin-top:0;padding-top:8px}.btn{width:100%}.fr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}.f{flex-direction:column;gap:10px;text-align:center;font-size:11px;padding:20px 4px}.ci{width:42px;height:42px}.team{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(5vw,16px));padding-right:16px}.team .m{flex:0 0 62%;scroll-snap-align:start}.two{grid-template-columns:minmax(0,1fr)}.news li{grid-template-columns:minmax(0,1fr);gap:2px}.card{min-height:240px}}
 </style>
-
-<svg width="0" height="0" style="position:absolute">
-  <symbol id="logo" viewBox="0 0 120 84"><text x="60" y="22" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="600" font-size="22" letter-spacing="-.5" fill="#fff">ПЯТЕRО</text><path d="M8 5h104" stroke="#fff" stroke-width="2.4"/><path d="M6 32h108L60 84z" fill="#fff"/><path d="M32 38h56L60 66z" fill="#000"/></symbol>
-</svg>
 
 <header id="top">
   <div class="wrap hd">
-    <a href="#top" class="logo" aria-label="ПЯТЕRО"><svg viewBox="0 0 120 84"><use href="#logo"/></svg></a>
+    <a href="#top" class="logo"><img src="assets/logo-white.png" alt="ПЯТЕRО" width="72" height="58"></a>
     <nav id="nav">
       <a href="#team">Группа</a><a href="#formats">Музыка</a><a href="#video">Видео</a><a href="#press">Новости</a><a href="#order">Контакты</a>
     </nav>
@@ -138,7 +134,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <section class="hero">
   <img src="assets/hero.jpg" alt="Группа ПЯТЕRО поёт на сцене">
   <div class="band in"><div class="wrap">
-    <h1 class="d">Пять голосов. Один живой момент.</h1>
+    <h1 class="d">Пять голосов.<br>Один живой момент.</h1>
     <p>Живое многоголосие для концертов, частных и деловых событий</p>
     <div class="btns">
       <a class="btn w" href="#order">Заказать выступление</a>
@@ -170,12 +166,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   <div>
     <h2 class="d">Видео</h2>
     <p class="lead">Живой вокал без глянца: концерты, эфиры и песни, которые мы поём по-своему.</p>
-    <ul class="vlist">
-      <li><a href="https://rutube.ru/video/029540be303ce45b3a2fbfcbe1c69611/">Живое выступление <span>→</span></a></li>
-      <li><a href="https://rutube.ru/video/f80fc711831b2b509c5aee6be0db9d8c/">Nano a cappella <span>→</span></a></li>
-      <li><a href="https://rutube.ru/video/99e1b6a30e6ce0414af9daba196136fb/">Авторская песня <span>→</span></a></li>
-    </ul>
-    <a class="btn" href="https://rutube.ru/video/d94c1ae7ad18db5f71ca12ce30a82664/">Все видео</a>
+    <a class="btn" href="https://pyatero.ru/video/">Все видео</a>
   </div>
 </div></section>
 
@@ -206,7 +197,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   <div>
     <h2 class="d">Пригласите ПЯТЕRО на ваше событие</h2>
     <p>Оставьте заявку — обсудим формат, репертуар и сделаем ваше событие по-настоящему живым.</p>
-    <svg class="tri" viewBox="0 0 120 54"><path d="M0 0h120L60 54z"/><path d="M26 6h68L60 38z" fill="#fff"/></svg>
+    <img class="tri" src="assets/logo-full-black.png" alt="Группа ПЯТЕRО" width="150" height="134">
     <div><a class="ph" href="tel:+79161675295">+7 916 167-52-95</a></div>
     <div class="docs"><a href="https://pyatero.ru/wp-content/uploads/2025/04/REPERTUAR-2025.pdf">Репертуар</a><a href="https://pyatero.ru/wp-content/uploads/2025/04/TEHNICHESKIJ_RAJDER_GRUPPA_PYATEROminusa_2021-2.pdf">Технический райдер</a><a href="https://pyatero.ru/wp-content/uploads/2025/07/Bytovoj-rajder-2025.pdf">Бытовой райдер</a></div>
   </div>
@@ -223,14 +214,14 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </div></section>
 
 <footer class="band" style="padding-block:32px"><div class="wrap fw">
-  <span>© ПЯТЕRО, вокальная группа</span>
+  <span style="display:flex;align-items:center;gap:16px"><img src="assets/logo-white.png" alt="" width="48" height="39">© ПЯТЕRО, вокальная группа</span>
   <div class="soc">
     <a class="ic" href="https://vk.com/pyaterogroup">VK</a>
     <a class="ic" href="https://www.youtube.com/channel/UCI9aagCKgmwIY5OWeVDAq8A">YT</a>
     <a class="ic" href="https://dzen.ru/pyatero">Дз</a>
   </div>
 </div>
-<div class="wrap note">Макет главной для обсуждения. Фото, тексты и новости взяты с pyatero.ru; форма в макете заявки не отправляет.</div>
+<div class="wrap note">Макет главной для обсуждения. Логотип, фото, тексты и новости — с pyatero.ru и от группы; форма в макете заявки не отправляет.</div>
 </footer>
 
 <script>
