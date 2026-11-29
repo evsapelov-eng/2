@@ -30,18 +30,18 @@ header.sm .hd{height:100px}
 .logo{display:block;width:150px;flex:none;perspective:700px;transition:width .35s ease}
 header.sm .logo{width:92px}
 .logo{position:relative}
-.logo img{width:100%;height:auto;transform-origin:50% 50%;animation:spin 14s linear 1s infinite}
-@keyframes spin{0%,11%{transform:rotateY(0);animation-timing-function:cubic-bezier(.45,0,.2,1)}21%,100%{transform:rotateY(360deg)}}
+.logo img{width:100%;height:auto;transform-origin:50% 50%;animation:spin 20s linear 1s infinite}
+@keyframes spin{0%,7.7%{transform:rotateY(0);animation-timing-function:cubic-bezier(.45,0,.2,1)}14.7%,100%{transform:rotateY(360deg)}}
 .laser{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.laser path{fill:none;stroke-linejoin:round;stroke-linecap:round;animation:14s linear 1s infinite both}
+.laser path{fill:none;stroke-linejoin:round;stroke-linecap:round;animation:20s linear 1s infinite both}
 .laser .trail{stroke:#7d0c19;stroke-width:9;stroke-dasharray:101 101;animation-name:trail}
 .laser .glow{stroke:#ff1f35;stroke-width:34;opacity:.25;stroke-dasharray:14 200;animation-name:head}
 .laser .head{stroke:#ff3b4b;stroke-width:12;stroke-dasharray:14 200;animation-name:head}
-@keyframes trail{0%{stroke-dashoffset:101;opacity:1}8%{stroke-dashoffset:0;opacity:1}10.5%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes head{0%{stroke-dashoffset:14}8%,100%{stroke-dashoffset:-100}}
+@keyframes trail{0%{stroke-dashoffset:101;opacity:1}5.6%{stroke-dashoffset:0;opacity:1}7.35%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes head{0%{stroke-dashoffset:14}5.6%,100%{stroke-dashoffset:-100}}
 .ch{position:relative}
-.ch::after{content:attr(data-c);position:absolute;left:0;top:0;color:transparent;-webkit-text-stroke:1.5px #ff3b4b;text-shadow:0 0 12px rgba(255,30,50,.55);pointer-events:none;opacity:0;animation:zap 14s linear infinite both;animation-delay:var(--z)}
-@keyframes zap{0%{opacity:0}.3%{opacity:1}1.6%{opacity:.42}7%{opacity:.42}10%,100%{opacity:0}}
+.ch::after{content:attr(data-c);position:absolute;left:0;top:0;color:transparent;-webkit-text-stroke:1.5px #ff3b4b;text-shadow:0 0 12px rgba(255,30,50,.55);pointer-events:none;opacity:0;animation:zap 20s linear infinite both;animation-delay:var(--z)}
+@keyframes zap{0%{opacity:0}.21%{opacity:1}1.12%{opacity:.42}4.9%{opacity:.42}7%,100%{opacity:0}}
 .ln{display:block}
 .ln .w{display:inline-block;white-space:nowrap}
 .ch{display:inline-block;animation:gather .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:var(--d)}
