@@ -40,7 +40,7 @@ def main() -> None:
     T = json.loads((ROOT / "tilda-assets.json").read_text(encoding="utf-8"))
     for name in ("bg-dark.jpg", "bg-dark-tall.jpg", "home-photo.jpg"):
         s = s.replace("assets/" + name, T["vrf-" + name])
-    s = s.replace('"assets/live/" + p.n + ".jpg"', 'LIVE_URLS[p.n]').replace('"assets/live/" + p.n + "-thumb.jpg"', 'LIVE_URLS[p.n]')
+    s = s.replace('"assets/live/" + p.n + ".jpg"', 'LIVE_URLS[p.n]').replace('"assets/live/" + p.n + "-thumb.jpg"', 'LIVE_URLS[p.n].replace("//static.tildacdn.com/", "//thb.tildacdn.com/").replace(/\\/([^\\/]+)$/, "/-/resize/800x/$1")')
     live = ",".join('"%02d":"%s"' % (i, T["vrf-live-%02d.jpg" % i]) for i in range(1, 8))
     s = s.replace("  var LIVE = [", "  var LIVE_URLS = {" + live + "};\n  var LIVE = [", 1)
     s = s.replace('"favicon/favicon-32.png"', '"' + T["vrf-icon-32.png"] + '"').replace('"favicon/favicon-180.png"', '"' + T["vrf-icon-180.png"] + '"')

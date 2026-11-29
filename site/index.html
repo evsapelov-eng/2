@@ -644,9 +644,23 @@ p { margin: 0 0 14px; max-width: 62ch; }
     b.setAttribute("aria-label", "Открыть фотографию " + (k + 1) + " из " + TOTAL);
     b.dataset.i = k + 1;
     if (it.wide) b.className = "wide";
-    b.innerHTML = '<img loading="lazy" src="' + it.thumb + '" alt="' + it.alt + '"' + (it.pos ? ' style="object-position:' + it.pos + '"' : "") + '>';
+    b.innerHTML = '<img' + (it.el === "grid-live" ? "" : ' loading="lazy"') + ' src="' + it.thumb + '" alt="' + it.alt + '"' + (it.pos ? ' style="object-position:' + it.pos + '"' : "") + '>';
     document.getElementById(it.el).appendChild(b);
   });
+  /* a tile develops only once its photo has actually loaded, so a slow network never shows an empty dark box */
+  function revealTile(btn) {
+    if (btn.classList.contains("is-in")) return;
+    var im = btn.querySelector("img");
+    var go = function () { btn.classList.add("is-in"); };
+    if (!im || (im.complete && im.naturalWidth)) go();
+    else { im.addEventListener("load", go, { once: true }); im.addEventListener("error", go, { once: true }); }
+  }
+  /* safety net: some in-app browsers never report the tiles as visible; reveal everything shortly after Media opens */
+  function revealAllSoon() {
+    setTimeout(function () { document.querySelectorAll("#view-media .grid button").forEach(revealTile); }, 1400);
+  }
+  window.addEventListener("hashchange", function () { if (location.hash === "#media") revealAllSoon(); });
+  if (location.hash === "#media") revealAllSoon();
   [gridLive, grid].forEach(function (grid) {
   if (!reduce && "IntersectionObserver" in window) {
     grid.classList.add("reveal");
@@ -656,7 +670,7 @@ p { margin: 0 0 14px; max-width: 62ch; }
         if (!en.isIntersecting) return;
         var idx = Array.prototype.indexOf.call(grid.children, en.target);
         en.target.style.setProperty("--d", (idx % cols) * 90 + "ms");
-        en.target.classList.add("is-in");
+        revealTile(en.target);
         io.unobserve(en.target);
       });
     }, { threshold: .15 });
