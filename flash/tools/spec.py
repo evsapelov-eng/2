@@ -38,6 +38,10 @@ KNOBS = [
     ("gt_rate", "MOTION", "RATE", "Gate Rate", 0.5),      # 1/2 .. 1/64 note
     ("gt_acc", "MOTION", "ACCEL", "Gate Accel", 0.5),     # 0 .. 3 doublings during the build
     ("pan", "MOTION", "PAN", "Auto Pan", 0.0),
+    # WARP (v0.2): tuned comb resonator + ring modulator, both follow the tone pitch (note + RISE)
+    ("comb", "WARP", "COMB", "Comb", 0.0),
+    ("cfb", "WARP", "FEEDBACK", "Comb Feedback", 0.6),
+    ("ring", "WARP", "RING", "Ring Mod", 0.0),
     # GRIT
     ("drv", "GRIT", "DRIVE", "Drive", 0.0),
     ("crush", "GRIT", "CRUSH", "Crush", 0.0),
@@ -58,6 +62,7 @@ SWITCHES = [
     ("sw_shot", "BUILD", "1SHOT", "One Shot", 0),  # the rise runs its full length (note-off ignored), then releases
     ("sw_man", "RIDE", "MAN", "Manual", 0),        # the rise follows RIDE instead of time
     ("sw_shep", "TONE", "SHEP", "Shepard", 0),     # TONE = endless Shepard glide instead of the supersaw
+    ("sw_norm", "OUT", "NORM", "Auto Level", 1),  # v0.2: slow auto-level of the sound (before SWELL): wild settings stay usable
 ]
 
 # modulation sources: (name, panel label, Live long name, default amount, depth prefix)

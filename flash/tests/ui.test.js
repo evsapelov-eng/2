@@ -9,7 +9,7 @@ function center(ui, name) { ui.svg(); const k = ui.ctx.KNOB_POS[name]; return [k
 
 test("the panel draws every section and the main labels, without a single paint error, in every state", () => {
   const svg = boot().svg();
-  for (const t of ["BUILD", "RIDE", "NOISE", "FILTER", "AIR", "TONE", "MOTION", "GRIT", "SPACE", "OUT", "LENGTH", "RISE", "DICE", "PATCH", "SYNC", "1SHOT", "MAN", "SHEP", "VEL", "RND", "4 bars"])
+  for (const t of ["BUILD", "RIDE", "NOISE", "FILTER", "AIR", "TONE", "MOTION", "GRIT", "SPACE", "OUT", "LENGTH", "RISE", "DICE", "PATCH", "SYNC", "1SHOT", "MAN", "SHEP", "NORM", "WARP", "COMB", "WILD", "AUTO", "VEL", "RND", "4 bars"])
     assert.ok(svg.includes(">" + t + "<"), t);
   for (const setup of ["", "hitno(3); state(1); prog(0.4);", "state(2); prog(0.8);", "patchMode = true; selSrc = 1;", "p('gt_amt', 1); p('gt_acc', 1); p('gt_rate', 1); p('len', 1);", "p('sw_man', 1); state(1); prog(0.3);", "p('sw_sync', 0); p('tn_amt', 0.5); p('sw_shep', 1);"]) {
     const ui = boot(setup); ui.svg();
@@ -111,4 +111,38 @@ test("user slots: SAVE + slot keeps everything (cables too), a load brings it ba
   const ui2 = boot(); ui2.ctx.slots(s[1]); ui2.out.length = 0; ui2.ctx.loadSlot(2);
   const m = Object.fromEntries(sent(ui2));
   assert.strictEqual(m.f_to, 0.42); assert.strictEqual(m.r_crush, -0.7); assert.strictEqual(m.sw_shep, 1);
+});
+
+test("WILD: a new experiment every time, never silent, keeps the musical context and locks, wires new RND cables", () => {
+  const ui = boot();
+  ui.ctx.p("len", 0.8); ui.ctx.p("level", 0.6); ui.ctx.p("sw_shot", 1); ui.ctx.p("comb", 0.33); ui.ctx.locked.comb = true;
+  const seen = new Set();
+  for (let k = 0; k < 40; k++) {
+    ui.out.length = 0; ui.ctx.wild();
+    const m = Object.fromEntries(sent(ui));
+    assert.strictEqual(m.len, 0.8); assert.strictEqual(m.level, 0.6); assert.strictEqual(m.sw_shot, 1); assert.strictEqual(m.comb, 0.33);
+    assert.ok(m.nz_amt + m.air_amt + m.tn_amt >= 0.4, "never silent");
+    assert.ok(Math.abs(m.f_to - m.f_from) >= 0.24, "the filter always moves");
+    const cables = Object.keys(ui.ctx.P).filter((n) => n.indexOf("r_") === 0 && ui.ctx.P[n].v !== 0);
+    assert.ok(cables.length >= 3 && cables.length <= 7, "RND cables " + cables.length);
+    assert.ok(!cables.includes("r_comb") && !cables.includes("r_len"), "no cable on locked / context knobs");
+    for (const k2 in m) assert.ok(m[k2] >= -1 && m[k2] <= 1, k2);
+    seen.add(Math.round(m.f_to * 100) + ":" + Math.round(m.nz_col * 100));
+  }
+  assert.ok(seen.size > 35, "different every time");
+});
+
+test("AUTO: every new rise (MIDI note-on or the RISE pad) rolls WILD first; UNDO steps back through them", () => {
+  const ui = boot();
+  ui.svg();
+  const f = () => ui.ctx.P.f_to.v + ":" + ui.ctx.P.nz_col.v;
+  const a = f(); ui.ctx.note(60, 100); assert.strictEqual(f(), a, "AUTO off: nothing changes");
+  ui.ctx.autoMode = true;
+  ui.ctx.note(60, 100); const b = f(); assert.notStrictEqual(b, a);
+  ui.ctx.note(60, 0); assert.strictEqual(f(), b, "a note-off does not roll");
+  ui.out.length = 0; ui.ctx.onclick(40, 75);
+  assert.notStrictEqual(f(), b, "the pad rolls too");
+  assert.deepStrictEqual(sent(ui).slice(-3), [["knote", 60], ["kvel", 1], ["hit"]], "the new sound first, then the rise");
+  ui.ctx.ondrag(40, 75, 0);
+  ui.ctx.undo(); assert.strictEqual(f(), b, "UNDO = the sound before");
 });

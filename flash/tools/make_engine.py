@@ -52,6 +52,7 @@ def engine():
     for n in depth_names():
         o.append("Param %s(%g, min=-1, max=1);" % (n, DEPTH_DEFAULTS.get(n, 0)))
     o.append("Data room(8192, 6);")
+    o.append("Data cbuf(4096, 2);")
     o.append("History init(0);")
     o.append("History lastk(0);")
     o.append("History lastoff(0);")

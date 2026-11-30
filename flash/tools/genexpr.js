@@ -163,6 +163,8 @@ function compile(src, opts = {}) {
   for (const src of [body].concat(funcs.map((f) => f.body + " " + f.args.map((a) => a + " = 0").join(" ")))) {
     let m; while ((m = localRe.exec(src))) names.push(m[1]);
   }
+  const declared = [].concat(Object.keys(decl.params), Object.keys(decl.history), Object.keys(decl.data), funcs.map((f) => f.name));
+  for (const n of new Set(declared)) if (declared.filter((x) => x === n).length > 1) errors.push(`name '${n}' is declared twice (Param / History / Data / function)`);
   for (const n of new Set(names)) if (RESERVED.has(n)) errors.push(`name '${n}' is a gen~ operator/constant — rename it`);
   if (errors.length && !opts.noLint) throw new Error("GenExpr lint:\n  " + errors.join("\n  "));
   const helpers = funcs.map((f) => `function ${f.name}(${f.args.join(",")}){${translateBody(f.body, { params: {}, history: {}, data: {} }, f.args)}}`).join("\n");

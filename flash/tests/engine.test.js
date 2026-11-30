@@ -25,7 +25,7 @@ function hiShare(x, a, b, fc = 2000) {
   for (let i = a; i < b; i++) { lp += (x[i] - lp) * k; const h = x[i] - lp; eh += h * h; et += x[i] * x[i]; }
   return eh / (et + 1e-20);
 }
-const pure = { air_amt: 0, tn_amt: 0, gt_amt: 0, pan: 0, drv: 0, crush: 0, verb: 0, rnd_amt: 0 };
+const pure = { air_amt: 0, tn_amt: 0, gt_amt: 0, pan: 0, drv: 0, crush: 0, verb: 0, rnd_amt: 0, sw_norm: 0 };
 
 test("silent at load and until the first note (no sound when the device is dropped on a track)", () => {
   const o = eng().run(SR);
@@ -163,7 +163,7 @@ test("GATE chop: RATE 1/8 at 120 BPM = 4 cuts per second; ACCEL doubles it durin
 });
 
 test("RANDOM: every rise is different with the default cables; RANDOM 0 makes them alike", () => {
-  const two = (rnd) => { const g = eng({ rnd_amt: rnd, len: 0.35, verb: 0 }, SR, 9); g.set("bpm", 240); const a = g.on(60, 1, SR); g.release(SR / 2); const b = g.on(60, 1, SR); return [a[0], b[0]]; };
+  const two = (rnd) => { const g = eng({ rnd_amt: rnd, len: 0.35, verb: 0, sw_norm: 0 }, SR, 9); g.set("bpm", 240); const a = g.on(60, 1, SR); g.release(SR / 2); const b = g.on(60, 1, SR); return [a[0], b[0]]; };
   let [a, b] = two(1);
   const d = Math.abs(db(hiShare(a, SR / 2, SR)) - db(hiShare(b, SR / 2, SR)));
   assert.ok(d > 0.3, "different colour: " + d.toFixed(2) + " dB");
@@ -202,4 +202,25 @@ test("VERB leaves a tail after the release; VERB 0 is dry", () => {
   const tail = (verb) => { const g = eng(Object.assign({}, pure, { verb, size: 0.8, len: 0.35, rel: 0.1 })); g.set("bpm", 240); g.on(60, 1, SR); const r = g.release(SR); return db(rms(r[0], SR / 4, SR / 2)); };
   assert.ok(tail(0) < -120);
   assert.ok(tail(1) > -60, "tail " + tail(1).toFixed(1));
+});
+
+test("WARP: COMB rings at the tone pitch (a peak at the note's harmonics); RING adds new, inharmonic partials", () => {
+  const amp = (x, f, a, b) => { let re = 0, im = 0; for (let i = a; i < b; i++) { const ph = 2 * Math.PI * f * i / SR; re += x[i] * Math.cos(ph); im += x[i] * Math.sin(ph); } return Math.hypot(re, im) / (b - a); };
+  const p = Object.assign({}, pure, { tn_rise: 0, f_from: 1, f_to: 1, swell: 0, len: 0.35, width: 0 });
+  const dry = eng(Object.assign({}, p, { comb: 0 })).on(57, 1, SR)[0], wet = eng(Object.assign({}, p, { comb: 1, cfb: 0.9 })).on(57, 1, SR)[0];
+  const ratio = (x) => amp(x, 440, SR / 2, SR) / amp(x, 330, SR / 2, SR);   // A3 = 220 Hz: 440 is a harmonic, 330 is not
+  assert.ok(ratio(wet) > ratio(dry) * 3, "comb peak " + ratio(dry).toFixed(2) + " -> " + ratio(wet).toFixed(2));
+  const t = Object.assign({}, p, { nz_amt: 0, tn_amt: 1, tn_spr: 0 });
+  const r0 = eng(t).on(57, 1, SR)[0], r1 = eng(Object.assign({}, t, { ring: 1 })).on(57, 1, SR)[0];
+  // 220 x 2.5 = 550: the fundamental's sidebands at 330 and 770 Hz
+  assert.ok(amp(r1, 770, SR / 2, SR) > amp(r0, 770, SR / 2, SR) * 5, "ring sidebands");
+});
+
+test("NORM: two sounds 20 dB apart come out much closer; the rise still grows", () => {
+  const top = (p) => { const g = eng(Object.assign({ len: 0.35, crv: 0.5, verb: 0, rnd_amt: 0 }, p)); g.set("bpm", 120); g.run(2 * SR); const o = g.on(60, 1, 2 * SR); return [db(rms(o[0], 1.75 * SR, 2 * SR)), db(rms(o[0], 0.25 * SR, 0.5 * SR))]; };
+  const quiet = { nz_amt: 0.3, air_amt: 0, f_to: 0.5 }, loud = { nz_amt: 1, air_amt: 0, f_to: 1 };
+  const d0 = top(Object.assign({ sw_norm: 0 }, loud))[0] - top(Object.assign({ sw_norm: 0 }, quiet))[0];
+  const [lt, lb] = top(Object.assign({ sw_norm: 1 }, loud)), d1 = lt - top(Object.assign({ sw_norm: 1 }, quiet))[0];
+  assert.ok(d0 > 18 && d1 < d0 * 0.55, `apart ${d0.toFixed(1)} dB -> ${d1.toFixed(1)} dB`);
+  assert.ok(lt > lb + 12, "still a rise: " + lb.toFixed(1) + " -> " + lt.toFixed(1));
 });

@@ -207,12 +207,46 @@ pgL = sqrt(1 - pl);
 pgR = sqrt(1 + pl);
 
 // ---- the mix, GRIT: DRIVE (tanh, harder as it rises), CRUSH (sample-rate reduction, 48 kHz .. ~600 Hz) ----
-mxA = (fltA + arA) * gamp * am_n;
-mxB = (fltB + arB) * gamp * am_n;
+// ---- WARP: COMB = a comb tuned to the tone pitch (note + RISE: it sings and climbs with the build), FEEDBACK =
+// how long it rings (0.5 .. 0.98, damped); RING = ring modulation by a sine at 2.5 x that pitch (clang, metal) ----
+inA = fltA + arA;
+inB = fltB + arB;
+cbd = clamp(samplerate / ftn, 2, 4000);
+cbw = cbi;
+cbp = cbw - cbd;
+cbf = floor(cbp);
+cbr = cbp - cbf;
+cyA = peek(cbuf, wrapi(cbf, 4096), 0) * (1 - cbr) + peek(cbuf, wrapi(cbf + 1, 4096), 0) * cbr;
+cyB = peek(cbuf, wrapi(cbf, 4096), 1) * (1 - cbr) + peek(cbuf, wrapi(cbf + 1, 4096), 1) * cbr;
+cdA_n = cdA + (cyA - cdA) * 0.6;
+cdB_n = cdB + (cyB - cdB) * 0.6;
+cfbk = 0.5 + 0.48 * e_cfb;
+cwA = tanh(inA + cdA_n * cfbk);
+cwB = tanh(inB + cdB_n * cfbk);
+poke(cbuf, abs(cwA) < 0.000000001 ? 0 : cwA, cbw, 0);
+poke(cbuf, abs(cwB) < 0.000000001 ? 0 : cwB, cbw, 1);
+cbi_n = wrapi(cbw + 1, 4096);
+cng = sqrt(1 - cfbk * cfbk) * 1.4 * (1 + 1.5 * e_cfb * e_cfb * e_cfb);   // long rings stay as loud
+wpA = inA + (cdA_n * cng - inA) * e_comb;
+wpB = inB + (cdB_n * cng - inB) * e_comb;
+rph_n = fract(rph + min(ftn * 2.5, nyq) * dt);
+rmo = sin(twopi * rph_n);
+rgA = wpA + (wpA * rmo * 1.4 - wpA) * e_ring;
+rgB = wpB + (wpB * rmo * 1.4 - wpB) * e_ring;
+// ---- NORM: a slow auto-level of the SOUND itself (measured before the gate and SWELL, so the rise still grows).
+// The sources run all the time, so it knows the level before the note. It corrects 60 % of the difference to the
+// target, at most +-18 dB, over ~0.8 s: experimental settings come out at a usable level. ----
+nms_n = nms + ((rgA * rgA + rgB * rgB) * 0.5 - nms) * (1 - exp(-dt / 0.4));
+nldb = log(nms_n + 0.0000000001) * 4.3429448;
+ngt = sw_norm > 0.5 ? clamp(0.6 * ((-19) - nldb), -18, 18) : 0;
+ngd_n = ngd + (ngt - ngd) * (1 - exp(-dt / 0.8));
+ngain = pw2(ngd_n / 6.0206);
+mxA = rgA * ngain * gamp * am_n;
+mxB = rgB * ngain * gamp * am_n;
 dgn = pw2(e_drv * 5 * (0.35 + 0.65 * pv));
 dmx = min(1, e_drv * 8);
-drA = mxA + (tanh(dgn * mxA) / tanh(dgn) * 0.9 - mxA) * dmx;
-drB = mxB + (tanh(dgn * mxB) / tanh(dgn) * 0.9 - mxB) * dmx;
+drA = mxA + (tanh(dgn * mxA) / tanh(dgn * 0.3) * 0.3 - mxA) * dmx;   // a full rise (about 0.3) keeps its level
+drB = mxB + (tanh(dgn * mxB) / tanh(dgn * 0.3) * 0.3 - mxB) * dmx;   // a full rise (about 0.3) keeps its level
 crf = pw2(-e_crush * 6.3 * (0.4 + 0.6 * pv));
 cph0 = cph + crf;
 ctk = cph0 >= 1;
@@ -314,3 +348,9 @@ rl2 = rl2_n;
 rl3 = rl3_n;
 rl4 = rl4_n;
 rwi = rwi_n;
+cdA = abs(cdA_n) < 0.000000001 ? 0 : cdA_n;
+cdB = abs(cdB_n) < 0.000000001 ? 0 : cdB_n;
+cbi = cbi_n;
+rph = rph_n;
+nms = nms_n;
+ngd = ngd_n;

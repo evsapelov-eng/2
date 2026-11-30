@@ -16,7 +16,7 @@
    900
   ],
   "openinpresentation": 1,
-  "devicewidth": 1480.0,
+  "devicewidth": 1580.0,
   "boxes": [
    {
     "box": {
@@ -89,7 +89,7 @@
        {
         "box": {
          "maxclass": "codebox",
-         "code": "sknee(x) { ax = abs(x); return ax < 0.9 ? x : (x < 0 ? -1 : 1) * (0.9 + 0.1 * tanh((ax - 0.9) / 0.1)); }\npw2(x) { return exp(x * 0.69314718); }\nwrapi(i, n) { return i < 0 ? i + n : (i >= n ? i - n : i); }\npblep(t, d) { u = t / d; w = (t - 1) / d; return t < d ? u + u - u * u - 1 : (t > 1 - d ? w * w + w + w + 1 : 0); }\nhsh(n, k) { x = n * 0.7548776662466927 + k * 0.5698402909980532 + 0.5; x = x - floor(x); x = x * (x + 33.33) * 17; x = x - floor(x); x = x * (x + 11.7) * 29; return x - floor(x); }\nParam ktrig(0);\nParam knote(60, min=0, max=127);\nParam kvel(1, min=0, max=1);\nParam koffn(0);\nParam koffp(-1);\nParam bpm(120, min=20, max=999);\nParam len(0.667, min=0, max=1);\nParam crv(0.62, min=0, max=1);\nParam rel(0.35, min=0, max=1);\nParam fall(0, min=0, max=1);\nParam ride(0, min=0, max=1);\nParam nz_amt(0.75, min=0, max=1);\nParam nz_col(0.5, min=0, max=1);\nParam f_to(0.9, min=0, max=1);\nParam f_from(0.32, min=0, max=1);\nParam f_res(0.3, min=0, max=1);\nParam f_type(0, min=0, max=1);\nParam air_amt(0.25, min=0, max=1);\nParam air_hi(0.45, min=0, max=1);\nParam air_mot(0.4, min=0, max=1);\nParam air_howl(0.35, min=0, max=1);\nParam tn_amt(0, min=0, max=1);\nParam tn_rise(0.67, min=0, max=1);\nParam tn_spr(0.4, min=0, max=1);\nParam gt_amt(0, min=0, max=1);\nParam gt_rate(0.5, min=0, max=1);\nParam gt_acc(0.5, min=0, max=1);\nParam pan(0, min=0, max=1);\nParam drv(0, min=0, max=1);\nParam crush(0, min=0, max=1);\nParam verb(0.3, min=0, max=1);\nParam size(0.6, min=0, max=1);\nParam width(0.7, min=0, max=1);\nParam level(0.72, min=0, max=1);\nParam swell(0.85, min=0, max=1);\nParam tune(0.5, min=0, max=1);\nParam sw_sync(1, min=0, max=1);\nParam sw_shot(0, min=0, max=1);\nParam sw_man(0, min=0, max=1);\nParam sw_shep(0, min=0, max=1);\nParam vel_amt(0.5, min=0, max=1);\nParam note_amt(0.5, min=0, max=1);\nParam rnd_amt(0.5, min=0, max=1);\nParam v_len(0, min=-1, max=1);\nParam v_crv(0, min=-1, max=1);\nParam v_rel(0, min=-1, max=1);\nParam v_fall(0, min=-1, max=1);\nParam v_ride(0, min=-1, max=1);\nParam v_nz_amt(0, min=-1, max=1);\nParam v_nz_col(0, min=-1, max=1);\nParam v_f_to(0.3, min=-1, max=1);\nParam v_f_from(0, min=-1, max=1);\nParam v_f_res(0, min=-1, max=1);\nParam v_f_type(0, min=-1, max=1);\nParam v_air_amt(0, min=-1, max=1);\nParam v_air_hi(0, min=-1, max=1);\nParam v_air_mot(0, min=-1, max=1);\nParam v_air_howl(0, min=-1, max=1);\nParam v_tn_amt(0, min=-1, max=1);\nParam v_tn_rise(0, min=-1, max=1);\nParam v_tn_spr(0, min=-1, max=1);\nParam v_gt_amt(0, min=-1, max=1);\nParam v_gt_rate(0, min=-1, max=1);\nParam v_gt_acc(0, min=-1, max=1);\nParam v_pan(0, min=-1, max=1);\nParam v_drv(0, min=-1, max=1);\nParam v_crush(0, min=-1, max=1);\nParam v_verb(0, min=-1, max=1);\nParam v_size(0, min=-1, max=1);\nParam v_width(0, min=-1, max=1);\nParam v_level(0.8, min=-1, max=1);\nParam v_swell(0, min=-1, max=1);\nParam v_tune(0, min=-1, max=1);\nParam k_len(0, min=-1, max=1);\nParam k_crv(0, min=-1, max=1);\nParam k_rel(0, min=-1, max=1);\nParam k_fall(0, min=-1, max=1);\nParam k_ride(0, min=-1, max=1);\nParam k_nz_amt(0, min=-1, max=1);\nParam k_nz_col(0, min=-1, max=1);\nParam k_f_to(0, min=-1, max=1);\nParam k_f_from(0, min=-1, max=1);\nParam k_f_res(0, min=-1, max=1);\nParam k_f_type(0, min=-1, max=1);\nParam k_air_amt(0, min=-1, max=1);\nParam k_air_hi(0, min=-1, max=1);\nParam k_air_mot(0, min=-1, max=1);\nParam k_air_howl(0, min=-1, max=1);\nParam k_tn_amt(0, min=-1, max=1);\nParam k_tn_rise(0, min=-1, max=1);\nParam k_tn_spr(0, min=-1, max=1);\nParam k_gt_amt(0, min=-1, max=1);\nParam k_gt_rate(0, min=-1, max=1);\nParam k_gt_acc(0, min=-1, max=1);\nParam k_pan(0, min=-1, max=1);\nParam k_drv(0, min=-1, max=1);\nParam k_crush(0, min=-1, max=1);\nParam k_verb(0, min=-1, max=1);\nParam k_size(0, min=-1, max=1);\nParam k_width(0, min=-1, max=1);\nParam k_level(0, min=-1, max=1);\nParam k_swell(0, min=-1, max=1);\nParam k_tune(0, min=-1, max=1);\nParam r_len(0, min=-1, max=1);\nParam r_crv(0, min=-1, max=1);\nParam r_rel(0, min=-1, max=1);\nParam r_fall(0, min=-1, max=1);\nParam r_ride(0, min=-1, max=1);\nParam r_nz_amt(0, min=-1, max=1);\nParam r_nz_col(0.25, min=-1, max=1);\nParam r_f_to(0.12, min=-1, max=1);\nParam r_f_from(0, min=-1, max=1);\nParam r_f_res(0, min=-1, max=1);\nParam r_f_type(0, min=-1, max=1);\nParam r_air_amt(0, min=-1, max=1);\nParam r_air_hi(0.35, min=-1, max=1);\nParam r_air_mot(0.3, min=-1, max=1);\nParam r_air_howl(0, min=-1, max=1);\nParam r_tn_amt(0, min=-1, max=1);\nParam r_tn_rise(0, min=-1, max=1);\nParam r_tn_spr(0.3, min=-1, max=1);\nParam r_gt_amt(0, min=-1, max=1);\nParam r_gt_rate(0, min=-1, max=1);\nParam r_gt_acc(0, min=-1, max=1);\nParam r_pan(0.3, min=-1, max=1);\nParam r_drv(0, min=-1, max=1);\nParam r_crush(0, min=-1, max=1);\nParam r_verb(0, min=-1, max=1);\nParam r_size(0, min=-1, max=1);\nParam r_width(0, min=-1, max=1);\nParam r_level(0, min=-1, max=1);\nParam r_swell(0, min=-1, max=1);\nParam r_tune(0, min=-1, max=1);\nData room(8192, 6);\nHistory init(0);\nHistory lastk(0);\nHistory lastoff(0);\nHistory s_len(0.667);\nHistory o_len(0);\nHistory s_crv(0.62);\nHistory o_crv(0);\nHistory s_rel(0.35);\nHistory o_rel(0);\nHistory s_fall(0);\nHistory o_fall(0);\nHistory s_ride(0);\nHistory o_ride(0);\nHistory s_nz_amt(0.75);\nHistory o_nz_amt(0);\nHistory s_nz_col(0.5);\nHistory o_nz_col(0);\nHistory s_f_to(0.9);\nHistory o_f_to(0);\nHistory s_f_from(0.32);\nHistory o_f_from(0);\nHistory s_f_res(0.3);\nHistory o_f_res(0);\nHistory s_f_type(0);\nHistory o_f_type(0);\nHistory s_air_amt(0.25);\nHistory o_air_amt(0);\nHistory s_air_hi(0.45);\nHistory o_air_hi(0);\nHistory s_air_mot(0.4);\nHistory o_air_mot(0);\nHistory s_air_howl(0.35);\nHistory o_air_howl(0);\nHistory s_tn_amt(0);\nHistory o_tn_amt(0);\nHistory s_tn_rise(0.67);\nHistory o_tn_rise(0);\nHistory s_tn_spr(0.4);\nHistory o_tn_spr(0);\nHistory s_gt_amt(0);\nHistory o_gt_amt(0);\nHistory s_gt_rate(0.5);\nHistory o_gt_rate(0);\nHistory s_gt_acc(0.5);\nHistory o_gt_acc(0);\nHistory s_pan(0);\nHistory o_pan(0);\nHistory s_drv(0);\nHistory o_drv(0);\nHistory s_crush(0);\nHistory o_crush(0);\nHistory s_verb(0.3);\nHistory o_verb(0);\nHistory s_size(0.6);\nHistory o_size(0);\nHistory s_width(0.7);\nHistory o_width(0);\nHistory s_level(0.72);\nHistory o_level(0);\nHistory s_swell(0.85);\nHistory o_swell(0);\nHistory s_tune(0.5);\nHistory o_tune(0);\nHistory tt(0);\nHistory rl(0);\nHistory rt(0);\nHistory px0(0);\nHistory act(0);\nHistory pe(0);\nHistory am(0);\nHistory pnA(0);\nHistory pnB(0);\nHistory dkA(0);\nHistory dkB(0);\nHistory oa(0);\nHistory ob(0);\nHistory oc(0);\nHistory h1(0);\nHistory h2(0);\nHistory h3(0);\nHistory h4(0);\nHistory fA1(0);\nHistory fA2(0);\nHistory fB1(0);\nHistory fB2(0);\nHistory gA1(0);\nHistory gA2(0);\nHistory gB1(0);\nHistory gB2(0);\nHistory wn1(0);\nHistory wn2(0);\nHistory wn3(0);\nHistory aA1(0);\nHistory aA2(0);\nHistory aB1(0);\nHistory aB2(0);\nHistory gm(0);\nHistory gph(0);\nHistory pph(0);\nHistory cph(0);\nHistory chA(0);\nHistory chB(0);\nHistory rl1(0);\nHistory rl2(0);\nHistory rl3(0);\nHistory rl4(0);\nHistory rwi(0);\ntrig = init > 0.5 && ktrig != lastk;\noffev = init > 0.5 && koffn != lastoff;\nvsrc = kvel - 1;\nksrc = clamp((knote - 60) / 24, -1, 1);\nsk = init > 0.5 ? 0.002 : 1;\nsm_len = s_len + (len - s_len) * sk;\nq_len = trig ? (v_len * vel_amt * vsrc + k_len * note_amt * ksrc + r_len * rnd_amt * (hsh(ktrig, 0) - 0.5)) : o_len;\ne_len = clamp(sm_len + q_len, 0, 1);\nsm_crv = s_crv + (crv - s_crv) * sk;\nq_crv = trig ? (v_crv * vel_amt * vsrc + k_crv * note_amt * ksrc + r_crv * rnd_amt * (hsh(ktrig, 1) - 0.5)) : o_crv;\ne_crv = clamp(sm_crv + q_crv, 0, 1);\nsm_rel = s_rel + (rel - s_rel) * sk;\nq_rel = trig ? (v_rel * vel_amt * vsrc + k_rel * note_amt * ksrc + r_rel * rnd_amt * (hsh(ktrig, 2) - 0.5)) : o_rel;\ne_rel = clamp(sm_rel + q_rel, 0, 1);\nsm_fall = s_fall + (fall - s_fall) * sk;\nq_fall = trig ? (v_fall * vel_amt * vsrc + k_fall * note_amt * ksrc + r_fall * rnd_amt * (hsh(ktrig, 3) - 0.5)) : o_fall;\ne_fall = clamp(sm_fall + q_fall, 0, 1);\nsm_ride = s_ride + (ride - s_ride) * sk;\nq_ride = trig ? (v_ride * vel_amt * vsrc + k_ride * note_amt * ksrc + r_ride * rnd_amt * (hsh(ktrig, 4) - 0.5)) : o_ride;\ne_ride = clamp(sm_ride + q_ride, 0, 1);\nsm_nz_amt = s_nz_amt + (nz_amt - s_nz_amt) * sk;\nq_nz_amt = trig ? (v_nz_amt * vel_amt * vsrc + k_nz_amt * note_amt * ksrc + r_nz_amt * rnd_amt * (hsh(ktrig, 5) - 0.5)) : o_nz_amt;\ne_nz_amt = clamp(sm_nz_amt + q_nz_amt, 0, 1);\nsm_nz_col = s_nz_col + (nz_col - s_nz_col) * sk;\nq_nz_col = trig ? (v_nz_col * vel_amt * vsrc + k_nz_col * note_amt * ksrc + r_nz_col * rnd_amt * (hsh(ktrig, 6) - 0.5)) : o_nz_col;\ne_nz_col = clamp(sm_nz_col + q_nz_col, 0, 1);\nsm_f_to = s_f_to + (f_to - s_f_to) * sk;\nq_f_to = trig ? (v_f_to * vel_amt * vsrc + k_f_to * note_amt * ksrc + r_f_to * rnd_amt * (hsh(ktrig, 7) - 0.5)) : o_f_to;\ne_f_to = clamp(sm_f_to + q_f_to, 0, 1);\nsm_f_from = s_f_from + (f_from - s_f_from) * sk;\nq_f_from = trig ? (v_f_from * vel_amt * vsrc + k_f_from * note_amt * ksrc + r_f_from * rnd_amt * (hsh(ktrig, 8) - 0.5)) : o_f_from;\ne_f_from = clamp(sm_f_from + q_f_from, 0, 1);\nsm_f_res = s_f_res + (f_res - s_f_res) * sk;\nq_f_res = trig ? (v_f_res * vel_amt * vsrc + k_f_res * note_amt * ksrc + r_f_res * rnd_amt * (hsh(ktrig, 9) - 0.5)) : o_f_res;\ne_f_res = clamp(sm_f_res + q_f_res, 0, 1);\nsm_f_type = s_f_type + (f_type - s_f_type) * sk;\nq_f_type = trig ? (v_f_type * vel_amt * vsrc + k_f_type * note_amt * ksrc + r_f_type * rnd_amt * (hsh(ktrig, 10) - 0.5)) : o_f_type;\ne_f_type = clamp(sm_f_type + q_f_type, 0, 1);\nsm_air_amt = s_air_amt + (air_amt - s_air_amt) * sk;\nq_air_amt = trig ? (v_air_amt * vel_amt * vsrc + k_air_amt * note_amt * ksrc + r_air_amt * rnd_amt * (hsh(ktrig, 11) - 0.5)) : o_air_amt;\ne_air_amt = clamp(sm_air_amt + q_air_amt, 0, 1);\nsm_air_hi = s_air_hi + (air_hi - s_air_hi) * sk;\nq_air_hi = trig ? (v_air_hi * vel_amt * vsrc + k_air_hi * note_amt * ksrc + r_air_hi * rnd_amt * (hsh(ktrig, 12) - 0.5)) : o_air_hi;\ne_air_hi = clamp(sm_air_hi + q_air_hi, 0, 1);\nsm_air_mot = s_air_mot + (air_mot - s_air_mot) * sk;\nq_air_mot = trig ? (v_air_mot * vel_amt * vsrc + k_air_mot * note_amt * ksrc + r_air_mot * rnd_amt * (hsh(ktrig, 13) - 0.5)) : o_air_mot;\ne_air_mot = clamp(sm_air_mot + q_air_mot, 0, 1);\nsm_air_howl = s_air_howl + (air_howl - s_air_howl) * sk;\nq_air_howl = trig ? (v_air_howl * vel_amt * vsrc + k_air_howl * note_amt * ksrc + r_air_howl * rnd_amt * (hsh(ktrig, 14) - 0.5)) : o_air_howl;\ne_air_howl = clamp(sm_air_howl + q_air_howl, 0, 1);\nsm_tn_amt = s_tn_amt + (tn_amt - s_tn_amt) * sk;\nq_tn_amt = trig ? (v_tn_amt * vel_amt * vsrc + k_tn_amt * note_amt * ksrc + r_tn_amt * rnd_amt * (hsh(ktrig, 15) - 0.5)) : o_tn_amt;\ne_tn_amt = clamp(sm_tn_amt + q_tn_amt, 0, 1);\nsm_tn_rise = s_tn_rise + (tn_rise - s_tn_rise) * sk;\nq_tn_rise = trig ? (v_tn_rise * vel_amt * vsrc + k_tn_rise * note_amt * ksrc + r_tn_rise * rnd_amt * (hsh(ktrig, 16) - 0.5)) : o_tn_rise;\ne_tn_rise = clamp(sm_tn_rise + q_tn_rise, 0, 1);\nsm_tn_spr = s_tn_spr + (tn_spr - s_tn_spr) * sk;\nq_tn_spr = trig ? (v_tn_spr * vel_amt * vsrc + k_tn_spr * note_amt * ksrc + r_tn_spr * rnd_amt * (hsh(ktrig, 17) - 0.5)) : o_tn_spr;\ne_tn_spr = clamp(sm_tn_spr + q_tn_spr, 0, 1);\nsm_gt_amt = s_gt_amt + (gt_amt - s_gt_amt) * sk;\nq_gt_amt = trig ? (v_gt_amt * vel_amt * vsrc + k_gt_amt * note_amt * ksrc + r_gt_amt * rnd_amt * (hsh(ktrig, 18) - 0.5)) : o_gt_amt;\ne_gt_amt = clamp(sm_gt_amt + q_gt_amt, 0, 1);\nsm_gt_rate = s_gt_rate + (gt_rate - s_gt_rate) * sk;\nq_gt_rate = trig ? (v_gt_rate * vel_amt * vsrc + k_gt_rate * note_amt * ksrc + r_gt_rate * rnd_amt * (hsh(ktrig, 19) - 0.5)) : o_gt_rate;\ne_gt_rate = clamp(sm_gt_rate + q_gt_rate, 0, 1);\nsm_gt_acc = s_gt_acc + (gt_acc - s_gt_acc) * sk;\nq_gt_acc = trig ? (v_gt_acc * vel_amt * vsrc + k_gt_acc * note_amt * ksrc + r_gt_acc * rnd_amt * (hsh(ktrig, 20) - 0.5)) : o_gt_acc;\ne_gt_acc = clamp(sm_gt_acc + q_gt_acc, 0, 1);\nsm_pan = s_pan + (pan - s_pan) * sk;\nq_pan = trig ? (v_pan * vel_amt * vsrc + k_pan * note_amt * ksrc + r_pan * rnd_amt * (hsh(ktrig, 21) - 0.5)) : o_pan;\ne_pan = clamp(sm_pan + q_pan, 0, 1);\nsm_drv = s_drv + (drv - s_drv) * sk;\nq_drv = trig ? (v_drv * vel_amt * vsrc + k_drv * note_amt * ksrc + r_drv * rnd_amt * (hsh(ktrig, 22) - 0.5)) : o_drv;\ne_drv = clamp(sm_drv + q_drv, 0, 1);\nsm_crush = s_crush + (crush - s_crush) * sk;\nq_crush = trig ? (v_crush * vel_amt * vsrc + k_crush * note_amt * ksrc + r_crush * rnd_amt * (hsh(ktrig, 23) - 0.5)) : o_crush;\ne_crush = clamp(sm_crush + q_crush, 0, 1);\nsm_verb = s_verb + (verb - s_verb) * sk;\nq_verb = trig ? (v_verb * vel_amt * vsrc + k_verb * note_amt * ksrc + r_verb * rnd_amt * (hsh(ktrig, 24) - 0.5)) : o_verb;\ne_verb = clamp(sm_verb + q_verb, 0, 1);\nsm_size = s_size + (size - s_size) * sk;\nq_size = trig ? (v_size * vel_amt * vsrc + k_size * note_amt * ksrc + r_size * rnd_amt * (hsh(ktrig, 25) - 0.5)) : o_size;\ne_size = clamp(sm_size + q_size, 0, 1);\nsm_width = s_width + (width - s_width) * sk;\nq_width = trig ? (v_width * vel_amt * vsrc + k_width * note_amt * ksrc + r_width * rnd_amt * (hsh(ktrig, 26) - 0.5)) : o_width;\ne_width = clamp(sm_width + q_width, 0, 1);\nsm_level = s_level + (level - s_level) * sk;\nq_level = trig ? (v_level * vel_amt * vsrc + k_level * note_amt * ksrc + r_level * rnd_amt * (hsh(ktrig, 27) - 0.5)) : o_level;\ne_level = clamp(sm_level + q_level, 0, 1);\nsm_swell = s_swell + (swell - s_swell) * sk;\nq_swell = trig ? (v_swell * vel_amt * vsrc + k_swell * note_amt * ksrc + r_swell * rnd_amt * (hsh(ktrig, 28) - 0.5)) : o_swell;\ne_swell = clamp(sm_swell + q_swell, 0, 1);\nsm_tune = s_tune + (tune - s_tune) * sk;\nq_tune = trig ? (v_tune * vel_amt * vsrc + k_tune * note_amt * ksrc + r_tune * rnd_amt * (hsh(ktrig, 29) - 0.5)) : o_tune;\ne_tune = clamp(sm_tune + q_tune, 0, 1);\ndt = 1 / samplerate;\nnyq = samplerate * 0.45;\nbeat = 60 / clamp(bpm, 20, 999);\nman = sw_man > 0.5;\noneshot = sw_shot > 0.5;\nli = floor(e_len * 12.999);\nlodd = li - 2 * floor(li * 0.5);\nlbeats = lodd > 0.5 ? 1.5 * pw2((li - 1) * 0.5) : pw2(li * 0.5);\nblen = sw_sync > 0.5 ? lbeats * beat : 0.25 * pw2(e_len * 7);\ntt_n = trig ? 0 : min(tt + dt, 3600);\nx = clamp(tt_n / blen, 0, 1);\nxcv = pow(x, pw2((e_crv - 0.5) * 6));\npbuild = man ? e_ride : xcv;\noffme = offev && (abs(koffp - knote) < 0.5 || koffp < -1.5);\nrelgo = man ? offme : (oneshot ? x >= 1 : offme);\nrl_n = trig ? ((offme && (man || !oneshot)) ? 1 : 0) : ((rl > 0.5 || relgo) ? 1 : 0);\nrt_n = (trig || rl_n < 0.5) ? 0 : min(rt + dt, 3600);\npx0_n = (trig || rl < 0.5) ? pbuild : px0;\nrlen = 0.01 * pw2(e_rel * 10);\nrx = clamp(rt_n / rlen, 0, 1);\nrenv = rl_n > 0.5 ? (1 - rx) * (1 - rx) : 1;\npnow = rl_n > 0.5 ? px0_n * (1 - e_fall * rx) : pbuild;\nact_n = trig ? 1 : ((rl_n > 0.5 && rx >= 1) ? 0 : act);\npe_n = pe + (pnow - pe) * (1 - exp(-dt / 0.006));\npv = clamp(pe_n, 0, 1);\nvol = 1 - e_swell + e_swell * pow(pv, 1.6);\natk = min(1, tt_n / 0.004);\ngtar = act_n * renv * atk * vol;\nam_n = am + (gtar - am) * (1 - exp(-dt / 0.004));\nw1 = noise();\nw2 = noise();\nwid = e_width * (0.3 + 0.7 * pv);\nwa_ = wid * 1.5707963;\nnA = w1;\nnB = w1 * cos(wa_) + w2 * sin(wa_);\ndka = 1 - exp(-twopi * 500 * dt);\ndkg = sqrt((2 - dka) / dka);\ndkA_n = dkA + (nA - dkA) * dka;\ndkB_n = dkB + (nB - dkB) * dka;\nbrA = (nA - pnA) * 0.7071;\nbrB = (nB - pnB) * 0.7071;\ncw = e_nz_col * 2 - 1;\nwdk = max(0, -cw);\nwbr = max(0, cw);\nwwh = 1 - abs(cw);\ngnz = e_nz_amt * e_nz_amt * 1.4;\nnzA = (dkA_n * dkg * wdk + nA * wwh + brA * wbr) * gnz;\nnzB = (dkB_n * dkg * wdk + nB * wwh + brB * wbr) * gnz;\nfbase = 440 * pw2((knote - 69 + (e_tune - 0.5) * 48) / 12);\nrst = e_tn_rise * 36 * pv;\nftn = min(fbase * pw2(rst / 12), nyq);\ndtn = e_tn_spr * 0.5;\nfsa = ftn;\nfsb = min(ftn * pw2(dtn / 12), nyq);\nfsc = min(ftn * pw2(-dtn / 12), nyq);\nia = fsa * dt;\nib = fsb * dt;\nic = fsc * dt;\noa_n = fract(oa + ia);\nob_n = fract(ob + ib);\noc_n = fract(oc + ic);\nsa = 2 * oa_n - 1 - pblep(oa_n, max(ia, 0.000001));\nsb = 2 * ob_n - 1 - pblep(ob_n, max(ib, 0.000001));\nsc = 2 * oc_n - 1 - pblep(oc_n, max(ic, 0.000001));\nssL = (sa + sb * (0.35 + 0.65 * e_tn_spr) + sc * (1 - wid) * 0.6) * 0.42;\nssR = (sa + sc * (0.35 + 0.65 * e_tn_spr) + sb * (1 - wid) * 0.6) * 0.42;\nspos = rst / 48;\nq1 = fract(spos);\nq2 = fract(spos + 0.25);\nq3 = fract(spos + 0.5);\nq4 = fract(spos + 0.75);\nh1_n = fract(h1 + min(fbase * pw2(q1 * 4 - 2), nyq) * dt);\nh2_n = fract(h2 + min(fbase * pw2(q2 * 4 - 2), nyq) * dt);\nh3_n = fract(h3 + min(fbase * pw2(q3 * 4 - 2), nyq) * dt);\nh4_n = fract(h4 + min(fbase * pw2(q4 * 4 - 2), nyq) * dt);\nz1 = sin(twopi * h1_n) * (0.5 - 0.5 * cos(twopi * q1));\nz2 = sin(twopi * h2_n) * (0.5 - 0.5 * cos(twopi * q2));\nz3 = sin(twopi * h3_n) * (0.5 - 0.5 * cos(twopi * q3));\nz4 = sin(twopi * h4_n) * (0.5 - 0.5 * cos(twopi * q4));\nshL = (z1 + z3 + (z2 + z4) * (1 - wid)) * 0.55;\nshR = (z2 + z4 + (z1 + z3) * (1 - wid)) * 0.55;\nshp_ = sw_shep > 0.5;\ngtn = e_tn_amt * e_tn_amt;\ntnL = (shp_ ? shL : ssL) * gtn;\ntnR = (shp_ ? shR : ssR) * gtn;\nflog = e_f_from + (e_f_to - e_f_from) * pv;\nfc = min(30 * pw2(flog * 9.3), samplerate * 0.42);\nfg = tan(pi * fc * dt);\nfk = 2 - 1.94 * e_f_res;\nft = e_f_type;\nwlp = max(0, 1 - ft * 2);\nwhp = max(0, ft * 2 - 1);\nwbp = 1 - wlp - whp;\nfb1 = 1 / (1 + fg * (fg + 1.414));\nfb2 = fg * fb1;\nfb3 = fg * fb2;\nfa1 = 1 / (1 + fg * (fg + fk));\nfa2 = fg * fa1;\nfa3 = fg * fa2;\nxA = nzA + tnL;\nxB = nzB + tnR;\nu3A = xA - gA2;\nu1A = fb1 * gA1 + fb2 * u3A;\nu2A = gA2 + fb2 * gA1 + fb3 * u3A;\nu3B = xB - gB2;\nu1B = fb1 * gB1 + fb2 * u3B;\nu2B = gB2 + fb2 * gB1 + fb3 * u3B;\ngA1_n = 2 * u1A - gA1;\ngA2_n = 2 * u2A - gA2;\ngB1_n = 2 * u1B - gB1;\ngB2_n = 2 * u2B - gB2;\ns1A = u2A * wlp + u1A * 1.414 * wbp + (xA - 1.414 * u1A - u2A) * whp;\ns1B = u2B * wlp + u1B * 1.414 * wbp + (xB - 1.414 * u1B - u2B) * whp;\nv3A = s1A - fA2;\nv1A = fa1 * fA1 + fa2 * v3A;\nv2A = fA2 + fa2 * fA1 + fa3 * v3A;\nv3B = s1B - fB2;\nv1B = fa1 * fB1 + fa2 * v3B;\nv2B = fB2 + fa2 * fB1 + fa3 * v3B;\nfA1_n = 2 * v1A - fA1;\nfA2_n = 2 * v2A - fA2;\nfB1_n = 2 * v1B - fB1;\nfB2_n = 2 * v2B - fB2;\nyA = v2A * wlp + v1A * fk * wbp + (s1A - fk * v1A - v2A) * whp;\nyB = v2B * wlp + v1B * fk * wbp + (s1B - fk * v1B - v2B) * whp;\nfcomp = (wlp + whp) / (1 + e_f_res * e_f_res * 2.5) + wbp * min(4, sqrt(2 / fk)) * 1.6;\nfltA = yA * fcomp;\nfltB = yB * fcomp;\narate = 0.05 * pw2(e_air_mot * 6);\nadep = 0.25 + 1.25 * e_air_mot;\nwn1_n = fract(wn1 + arate * dt);\nwn2_n = fract(wn2 + arate * 1.618 * dt);\nwn3_n = fract(wn3 + arate * 2.414 * dt);\nwnA = (sin(twopi * wn1_n) + 0.6 * sin(twopi * wn2_n) + 0.4 * cos(twopi * wn3_n)) * 0.5 * adep;\nwnB = (cos(twopi * wn1_n) + 0.6 * cos(twopi * wn2_n + 1) + 0.4 * sin(twopi * wn3_n)) * 0.5 * adep;\nacA = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnA), 40, samplerate * 0.4);\nacB = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnB), 40, samplerate * 0.4);\nak = 1.4 - 1.36 * e_air_howl;\nagA = tan(pi * acA * dt);\nagB = tan(pi * acB * dt);\naa1A = 1 / (1 + agA * (agA + ak));\naa2A = agA * aa1A;\naa1B = 1 / (1 + agB * (agB + ak));\naa2B = agB * aa1B;\nav3A = nA - aA2;\nav1A = aa1A * aA1 + aa2A * av3A;\nav2A = aA2 + aa2A * aA1 + agA * aa2A * av3A;\nav3B = w2 - aB2;\nav1B = aa1B * aB1 + aa2B * av3B;\nav2B = aB2 + aa2B * aB1 + agB * aa2B * av3B;\naA1_n = 2 * av1A - aA1;\naA2_n = 2 * av2A - aA2;\naB1_n = 2 * av1B - aB1;\naB2_n = 2 * av2B - aB2;\nanA = min(10, sqrt(0.5 * samplerate / (ak * acA))) * 0.32;\nanB = min(10, sqrt(0.5 * samplerate / (ak * acB))) * 0.32;\ngair = e_air_amt * e_air_amt * 1.3;\narA = av1A * ak * anA * gair;\narB0 = av1B * ak * anB * gair;\narB = arB0 * wid + arA * (1 - wid);\ngri = floor(e_gt_rate * 5.999);\ngaoc = floor(e_gt_acc * 3.999);\ngmt = pw2(min(gaoc, floor((gaoc + 1) * pv)));\ngrh = pw2(gri - 1) / beat;\ngin_ = gph + grh * gm * dt;\ngwrap = gin_ >= 1;\ngm_n = trig ? 1 : (gwrap ? gmt : gm);\ngph_n = trig ? 0 : fract(gin_);\ngedg = clamp(0.0015 * grh * gm_n, 0.0001, 0.2);\ngpl = clamp(gph_n / gedg, 0, 1) * clamp((0.5 - gph_n) / gedg, 0, 1);\ngamp = 1 - e_gt_amt * (1 - gpl);\npph_n = trig ? 0.25 : fract(pph + grh * gm_n * 0.25 * dt);\npl = sin(twopi * pph_n) * e_pan * (0.4 + 0.6 * pv);\npgL = sqrt(1 - pl);\npgR = sqrt(1 + pl);\nmxA = (fltA + arA) * gamp * am_n;\nmxB = (fltB + arB) * gamp * am_n;\ndgn = pw2(e_drv * 5 * (0.35 + 0.65 * pv));\ndmx = min(1, e_drv * 8);\ndrA = mxA + (tanh(dgn * mxA) / tanh(dgn) * 0.9 - mxA) * dmx;\ndrB = mxB + (tanh(dgn * mxB) / tanh(dgn) * 0.9 - mxB) * dmx;\ncrf = pw2(-e_crush * 6.3 * (0.4 + 0.6 * pv));\ncph0 = cph + crf;\nctk = cph0 >= 1;\ncph_n = ctk ? cph0 - floor(cph0) : cph0;\nchA_n = ctk ? drA : chA;\nchB_n = ctk ? drB : chB;\ncmx = min(1, e_crush * 10);\ncrA = drA + (chA_n - drA) * cmx;\ncrB = drB + (chB_n - drB) * cmx;\ndyA = crA * pgL;\ndyB = crB * pgR;\nrsc = (0.6 + 1.0 * e_size) * samplerate / 44100;\nrfb = 0.72 + 0.24 * e_size;\nrw = rwi;\nc1 = peek(room, wrapi(rw - floor(1116 * rsc), 8192), 0);\nc2 = peek(room, wrapi(rw - floor(1188 * rsc), 8192), 1);\nc3 = peek(room, wrapi(rw - floor(1277 * rsc), 8192), 2);\nc4 = peek(room, wrapi(rw - floor(1356 * rsc), 8192), 3);\nrl1_n = rl1 + (c1 - rl1) * 0.4;\nrl2_n = rl2 + (c2 - rl2) * 0.4;\nrl3_n = rl3 + (c3 - rl3) * 0.4;\nrl4_n = rl4 + (c4 - rl4) * 0.4;\nrsend = e_verb * (0.5 + 0.5 * pv) * 0.25;\ncw1 = dyA * rsend + rl1_n * rfb;\ncw2 = dyB * rsend + rl2_n * rfb;\ncw3 = dyA * rsend + rl3_n * rfb;\ncw4 = dyB * rsend + rl4_n * rfb;\npoke(room, abs(cw1) < 0.000000001 ? 0 : cw1, rw, 0);\npoke(room, abs(cw2) < 0.000000001 ? 0 : cw2, rw, 1);\npoke(room, abs(cw3) < 0.000000001 ? 0 : cw3, rw, 2);\npoke(room, abs(cw4) < 0.000000001 ? 0 : cw4, rw, 3);\nrmA = c1 + c3;\nrmB = c2 + c4;\npo5 = peek(room, wrapi(rw - floor(556 * rsc), 8192), 4);\npv5 = rmA + 0.5 * po5;\npa5 = po5 - 0.5 * pv5;\npo6 = peek(room, wrapi(rw - floor(441 * rsc), 8192), 5);\npv6 = rmB + 0.5 * po6;\npa6 = po6 - 0.5 * pv6;\npoke(room, abs(pv5) < 0.000000001 ? 0 : pv5, rw, 4);\npoke(room, abs(pv6) < 0.000000001 ? 0 : pv6, rw, 5);\nrwi_n = wrapi(rw + 1, 8192);\nwetg = 1.6 * (1 - 0.5 * e_size);\noL = dyA * (1 - 0.4 * e_verb) + pa5 * wetg;\noR = dyB * (1 - 0.4 * e_verb) + pa6 * wetg;\nlvl = pw2((-30 + 36 * e_level) / 6.0206) * 1.6;\nout1 = sknee(oL * lvl);\nout2 = sknee(oR * lvl);\nout3 = pv;\nout4 = act_n * (1 + rl_n);\ntt = tt_n;\nrl = rl_n;\nrt = rt_n;\npx0 = px0_n;\nact = act_n;\npe = pe_n;\nam = am_n;\npnA = nA;\npnB = nB;\ndkA = dkA_n;\ndkB = dkB_n;\noa = oa_n;\nob = ob_n;\noc = oc_n;\nh1 = h1_n;\nh2 = h2_n;\nh3 = h3_n;\nh4 = h4_n;\nfA1 = abs(fA1_n) < 0.000000001 ? 0 : fA1_n;\nfA2 = abs(fA2_n) < 0.000000001 ? 0 : fA2_n;\nfB1 = abs(fB1_n) < 0.000000001 ? 0 : fB1_n;\nfB2 = abs(fB2_n) < 0.000000001 ? 0 : fB2_n;\ngA1 = abs(gA1_n) < 0.000000001 ? 0 : gA1_n;\ngA2 = abs(gA2_n) < 0.000000001 ? 0 : gA2_n;\ngB1 = abs(gB1_n) < 0.000000001 ? 0 : gB1_n;\ngB2 = abs(gB2_n) < 0.000000001 ? 0 : gB2_n;\nwn1 = wn1_n;\nwn2 = wn2_n;\nwn3 = wn3_n;\naA1 = abs(aA1_n) < 0.000000001 ? 0 : aA1_n;\naA2 = abs(aA2_n) < 0.000000001 ? 0 : aA2_n;\naB1 = abs(aB1_n) < 0.000000001 ? 0 : aB1_n;\naB2 = abs(aB2_n) < 0.000000001 ? 0 : aB2_n;\ngm = gm_n;\ngph = gph_n;\npph = pph_n;\ncph = cph_n;\nchA = chA_n;\nchB = chB_n;\nrl1 = rl1_n;\nrl2 = rl2_n;\nrl3 = rl3_n;\nrl4 = rl4_n;\nrwi = rwi_n;\ninit = 1;\nlastk = ktrig;\nlastoff = koffn;\ns_len = sm_len;\no_len = q_len;\ns_crv = sm_crv;\no_crv = q_crv;\ns_rel = sm_rel;\no_rel = q_rel;\ns_fall = sm_fall;\no_fall = q_fall;\ns_ride = sm_ride;\no_ride = q_ride;\ns_nz_amt = sm_nz_amt;\no_nz_amt = q_nz_amt;\ns_nz_col = sm_nz_col;\no_nz_col = q_nz_col;\ns_f_to = sm_f_to;\no_f_to = q_f_to;\ns_f_from = sm_f_from;\no_f_from = q_f_from;\ns_f_res = sm_f_res;\no_f_res = q_f_res;\ns_f_type = sm_f_type;\no_f_type = q_f_type;\ns_air_amt = sm_air_amt;\no_air_amt = q_air_amt;\ns_air_hi = sm_air_hi;\no_air_hi = q_air_hi;\ns_air_mot = sm_air_mot;\no_air_mot = q_air_mot;\ns_air_howl = sm_air_howl;\no_air_howl = q_air_howl;\ns_tn_amt = sm_tn_amt;\no_tn_amt = q_tn_amt;\ns_tn_rise = sm_tn_rise;\no_tn_rise = q_tn_rise;\ns_tn_spr = sm_tn_spr;\no_tn_spr = q_tn_spr;\ns_gt_amt = sm_gt_amt;\no_gt_amt = q_gt_amt;\ns_gt_rate = sm_gt_rate;\no_gt_rate = q_gt_rate;\ns_gt_acc = sm_gt_acc;\no_gt_acc = q_gt_acc;\ns_pan = sm_pan;\no_pan = q_pan;\ns_drv = sm_drv;\no_drv = q_drv;\ns_crush = sm_crush;\no_crush = q_crush;\ns_verb = sm_verb;\no_verb = q_verb;\ns_size = sm_size;\no_size = q_size;\ns_width = sm_width;\no_width = q_width;\ns_level = sm_level;\no_level = q_level;\ns_swell = sm_swell;\no_swell = q_swell;\ns_tune = sm_tune;\no_tune = q_tune;\n",
+         "code": "sknee(x) { ax = abs(x); return ax < 0.9 ? x : (x < 0 ? -1 : 1) * (0.9 + 0.1 * tanh((ax - 0.9) / 0.1)); }\npw2(x) { return exp(x * 0.69314718); }\nwrapi(i, n) { return i < 0 ? i + n : (i >= n ? i - n : i); }\npblep(t, d) { u = t / d; w = (t - 1) / d; return t < d ? u + u - u * u - 1 : (t > 1 - d ? w * w + w + w + 1 : 0); }\nhsh(n, k) { x = n * 0.7548776662466927 + k * 0.5698402909980532 + 0.5; x = x - floor(x); x = x * (x + 33.33) * 17; x = x - floor(x); x = x * (x + 11.7) * 29; return x - floor(x); }\nParam ktrig(0);\nParam knote(60, min=0, max=127);\nParam kvel(1, min=0, max=1);\nParam koffn(0);\nParam koffp(-1);\nParam bpm(120, min=20, max=999);\nParam len(0.667, min=0, max=1);\nParam crv(0.62, min=0, max=1);\nParam rel(0.35, min=0, max=1);\nParam fall(0, min=0, max=1);\nParam ride(0, min=0, max=1);\nParam nz_amt(0.75, min=0, max=1);\nParam nz_col(0.5, min=0, max=1);\nParam f_to(0.9, min=0, max=1);\nParam f_from(0.32, min=0, max=1);\nParam f_res(0.3, min=0, max=1);\nParam f_type(0, min=0, max=1);\nParam air_amt(0.25, min=0, max=1);\nParam air_hi(0.45, min=0, max=1);\nParam air_mot(0.4, min=0, max=1);\nParam air_howl(0.35, min=0, max=1);\nParam tn_amt(0, min=0, max=1);\nParam tn_rise(0.67, min=0, max=1);\nParam tn_spr(0.4, min=0, max=1);\nParam gt_amt(0, min=0, max=1);\nParam gt_rate(0.5, min=0, max=1);\nParam gt_acc(0.5, min=0, max=1);\nParam pan(0, min=0, max=1);\nParam comb(0, min=0, max=1);\nParam cfb(0.6, min=0, max=1);\nParam ring(0, min=0, max=1);\nParam drv(0, min=0, max=1);\nParam crush(0, min=0, max=1);\nParam verb(0.3, min=0, max=1);\nParam size(0.6, min=0, max=1);\nParam width(0.7, min=0, max=1);\nParam level(0.72, min=0, max=1);\nParam swell(0.85, min=0, max=1);\nParam tune(0.5, min=0, max=1);\nParam sw_sync(1, min=0, max=1);\nParam sw_shot(0, min=0, max=1);\nParam sw_man(0, min=0, max=1);\nParam sw_shep(0, min=0, max=1);\nParam sw_norm(1, min=0, max=1);\nParam vel_amt(0.5, min=0, max=1);\nParam note_amt(0.5, min=0, max=1);\nParam rnd_amt(0.5, min=0, max=1);\nParam v_len(0, min=-1, max=1);\nParam v_crv(0, min=-1, max=1);\nParam v_rel(0, min=-1, max=1);\nParam v_fall(0, min=-1, max=1);\nParam v_ride(0, min=-1, max=1);\nParam v_nz_amt(0, min=-1, max=1);\nParam v_nz_col(0, min=-1, max=1);\nParam v_f_to(0.3, min=-1, max=1);\nParam v_f_from(0, min=-1, max=1);\nParam v_f_res(0, min=-1, max=1);\nParam v_f_type(0, min=-1, max=1);\nParam v_air_amt(0, min=-1, max=1);\nParam v_air_hi(0, min=-1, max=1);\nParam v_air_mot(0, min=-1, max=1);\nParam v_air_howl(0, min=-1, max=1);\nParam v_tn_amt(0, min=-1, max=1);\nParam v_tn_rise(0, min=-1, max=1);\nParam v_tn_spr(0, min=-1, max=1);\nParam v_gt_amt(0, min=-1, max=1);\nParam v_gt_rate(0, min=-1, max=1);\nParam v_gt_acc(0, min=-1, max=1);\nParam v_pan(0, min=-1, max=1);\nParam v_comb(0, min=-1, max=1);\nParam v_cfb(0, min=-1, max=1);\nParam v_ring(0, min=-1, max=1);\nParam v_drv(0, min=-1, max=1);\nParam v_crush(0, min=-1, max=1);\nParam v_verb(0, min=-1, max=1);\nParam v_size(0, min=-1, max=1);\nParam v_width(0, min=-1, max=1);\nParam v_level(0.8, min=-1, max=1);\nParam v_swell(0, min=-1, max=1);\nParam v_tune(0, min=-1, max=1);\nParam k_len(0, min=-1, max=1);\nParam k_crv(0, min=-1, max=1);\nParam k_rel(0, min=-1, max=1);\nParam k_fall(0, min=-1, max=1);\nParam k_ride(0, min=-1, max=1);\nParam k_nz_amt(0, min=-1, max=1);\nParam k_nz_col(0, min=-1, max=1);\nParam k_f_to(0, min=-1, max=1);\nParam k_f_from(0, min=-1, max=1);\nParam k_f_res(0, min=-1, max=1);\nParam k_f_type(0, min=-1, max=1);\nParam k_air_amt(0, min=-1, max=1);\nParam k_air_hi(0, min=-1, max=1);\nParam k_air_mot(0, min=-1, max=1);\nParam k_air_howl(0, min=-1, max=1);\nParam k_tn_amt(0, min=-1, max=1);\nParam k_tn_rise(0, min=-1, max=1);\nParam k_tn_spr(0, min=-1, max=1);\nParam k_gt_amt(0, min=-1, max=1);\nParam k_gt_rate(0, min=-1, max=1);\nParam k_gt_acc(0, min=-1, max=1);\nParam k_pan(0, min=-1, max=1);\nParam k_comb(0, min=-1, max=1);\nParam k_cfb(0, min=-1, max=1);\nParam k_ring(0, min=-1, max=1);\nParam k_drv(0, min=-1, max=1);\nParam k_crush(0, min=-1, max=1);\nParam k_verb(0, min=-1, max=1);\nParam k_size(0, min=-1, max=1);\nParam k_width(0, min=-1, max=1);\nParam k_level(0, min=-1, max=1);\nParam k_swell(0, min=-1, max=1);\nParam k_tune(0, min=-1, max=1);\nParam r_len(0, min=-1, max=1);\nParam r_crv(0, min=-1, max=1);\nParam r_rel(0, min=-1, max=1);\nParam r_fall(0, min=-1, max=1);\nParam r_ride(0, min=-1, max=1);\nParam r_nz_amt(0, min=-1, max=1);\nParam r_nz_col(0.25, min=-1, max=1);\nParam r_f_to(0.12, min=-1, max=1);\nParam r_f_from(0, min=-1, max=1);\nParam r_f_res(0, min=-1, max=1);\nParam r_f_type(0, min=-1, max=1);\nParam r_air_amt(0, min=-1, max=1);\nParam r_air_hi(0.35, min=-1, max=1);\nParam r_air_mot(0.3, min=-1, max=1);\nParam r_air_howl(0, min=-1, max=1);\nParam r_tn_amt(0, min=-1, max=1);\nParam r_tn_rise(0, min=-1, max=1);\nParam r_tn_spr(0.3, min=-1, max=1);\nParam r_gt_amt(0, min=-1, max=1);\nParam r_gt_rate(0, min=-1, max=1);\nParam r_gt_acc(0, min=-1, max=1);\nParam r_pan(0.3, min=-1, max=1);\nParam r_comb(0, min=-1, max=1);\nParam r_cfb(0, min=-1, max=1);\nParam r_ring(0, min=-1, max=1);\nParam r_drv(0, min=-1, max=1);\nParam r_crush(0, min=-1, max=1);\nParam r_verb(0, min=-1, max=1);\nParam r_size(0, min=-1, max=1);\nParam r_width(0, min=-1, max=1);\nParam r_level(0, min=-1, max=1);\nParam r_swell(0, min=-1, max=1);\nParam r_tune(0, min=-1, max=1);\nData room(8192, 6);\nData cbuf(4096, 2);\nHistory init(0);\nHistory lastk(0);\nHistory lastoff(0);\nHistory s_len(0.667);\nHistory o_len(0);\nHistory s_crv(0.62);\nHistory o_crv(0);\nHistory s_rel(0.35);\nHistory o_rel(0);\nHistory s_fall(0);\nHistory o_fall(0);\nHistory s_ride(0);\nHistory o_ride(0);\nHistory s_nz_amt(0.75);\nHistory o_nz_amt(0);\nHistory s_nz_col(0.5);\nHistory o_nz_col(0);\nHistory s_f_to(0.9);\nHistory o_f_to(0);\nHistory s_f_from(0.32);\nHistory o_f_from(0);\nHistory s_f_res(0.3);\nHistory o_f_res(0);\nHistory s_f_type(0);\nHistory o_f_type(0);\nHistory s_air_amt(0.25);\nHistory o_air_amt(0);\nHistory s_air_hi(0.45);\nHistory o_air_hi(0);\nHistory s_air_mot(0.4);\nHistory o_air_mot(0);\nHistory s_air_howl(0.35);\nHistory o_air_howl(0);\nHistory s_tn_amt(0);\nHistory o_tn_amt(0);\nHistory s_tn_rise(0.67);\nHistory o_tn_rise(0);\nHistory s_tn_spr(0.4);\nHistory o_tn_spr(0);\nHistory s_gt_amt(0);\nHistory o_gt_amt(0);\nHistory s_gt_rate(0.5);\nHistory o_gt_rate(0);\nHistory s_gt_acc(0.5);\nHistory o_gt_acc(0);\nHistory s_pan(0);\nHistory o_pan(0);\nHistory s_comb(0);\nHistory o_comb(0);\nHistory s_cfb(0.6);\nHistory o_cfb(0);\nHistory s_ring(0);\nHistory o_ring(0);\nHistory s_drv(0);\nHistory o_drv(0);\nHistory s_crush(0);\nHistory o_crush(0);\nHistory s_verb(0.3);\nHistory o_verb(0);\nHistory s_size(0.6);\nHistory o_size(0);\nHistory s_width(0.7);\nHistory o_width(0);\nHistory s_level(0.72);\nHistory o_level(0);\nHistory s_swell(0.85);\nHistory o_swell(0);\nHistory s_tune(0.5);\nHistory o_tune(0);\nHistory tt(0);\nHistory rl(0);\nHistory rt(0);\nHistory px0(0);\nHistory act(0);\nHistory pe(0);\nHistory am(0);\nHistory pnA(0);\nHistory pnB(0);\nHistory dkA(0);\nHistory dkB(0);\nHistory oa(0);\nHistory ob(0);\nHistory oc(0);\nHistory h1(0);\nHistory h2(0);\nHistory h3(0);\nHistory h4(0);\nHistory fA1(0);\nHistory fA2(0);\nHistory fB1(0);\nHistory fB2(0);\nHistory gA1(0);\nHistory gA2(0);\nHistory gB1(0);\nHistory gB2(0);\nHistory wn1(0);\nHistory wn2(0);\nHistory wn3(0);\nHistory aA1(0);\nHistory aA2(0);\nHistory aB1(0);\nHistory aB2(0);\nHistory gm(0);\nHistory gph(0);\nHistory pph(0);\nHistory cph(0);\nHistory chA(0);\nHistory chB(0);\nHistory rl1(0);\nHistory rl2(0);\nHistory rl3(0);\nHistory rl4(0);\nHistory rwi(0);\nHistory cdA(0);\nHistory cdB(0);\nHistory cbi(0);\nHistory rph(0);\nHistory nms(0);\nHistory ngd(0);\ntrig = init > 0.5 && ktrig != lastk;\noffev = init > 0.5 && koffn != lastoff;\nvsrc = kvel - 1;\nksrc = clamp((knote - 60) / 24, -1, 1);\nsk = init > 0.5 ? 0.002 : 1;\nsm_len = s_len + (len - s_len) * sk;\nq_len = trig ? (v_len * vel_amt * vsrc + k_len * note_amt * ksrc + r_len * rnd_amt * (hsh(ktrig, 0) - 0.5)) : o_len;\ne_len = clamp(sm_len + q_len, 0, 1);\nsm_crv = s_crv + (crv - s_crv) * sk;\nq_crv = trig ? (v_crv * vel_amt * vsrc + k_crv * note_amt * ksrc + r_crv * rnd_amt * (hsh(ktrig, 1) - 0.5)) : o_crv;\ne_crv = clamp(sm_crv + q_crv, 0, 1);\nsm_rel = s_rel + (rel - s_rel) * sk;\nq_rel = trig ? (v_rel * vel_amt * vsrc + k_rel * note_amt * ksrc + r_rel * rnd_amt * (hsh(ktrig, 2) - 0.5)) : o_rel;\ne_rel = clamp(sm_rel + q_rel, 0, 1);\nsm_fall = s_fall + (fall - s_fall) * sk;\nq_fall = trig ? (v_fall * vel_amt * vsrc + k_fall * note_amt * ksrc + r_fall * rnd_amt * (hsh(ktrig, 3) - 0.5)) : o_fall;\ne_fall = clamp(sm_fall + q_fall, 0, 1);\nsm_ride = s_ride + (ride - s_ride) * sk;\nq_ride = trig ? (v_ride * vel_amt * vsrc + k_ride * note_amt * ksrc + r_ride * rnd_amt * (hsh(ktrig, 4) - 0.5)) : o_ride;\ne_ride = clamp(sm_ride + q_ride, 0, 1);\nsm_nz_amt = s_nz_amt + (nz_amt - s_nz_amt) * sk;\nq_nz_amt = trig ? (v_nz_amt * vel_amt * vsrc + k_nz_amt * note_amt * ksrc + r_nz_amt * rnd_amt * (hsh(ktrig, 5) - 0.5)) : o_nz_amt;\ne_nz_amt = clamp(sm_nz_amt + q_nz_amt, 0, 1);\nsm_nz_col = s_nz_col + (nz_col - s_nz_col) * sk;\nq_nz_col = trig ? (v_nz_col * vel_amt * vsrc + k_nz_col * note_amt * ksrc + r_nz_col * rnd_amt * (hsh(ktrig, 6) - 0.5)) : o_nz_col;\ne_nz_col = clamp(sm_nz_col + q_nz_col, 0, 1);\nsm_f_to = s_f_to + (f_to - s_f_to) * sk;\nq_f_to = trig ? (v_f_to * vel_amt * vsrc + k_f_to * note_amt * ksrc + r_f_to * rnd_amt * (hsh(ktrig, 7) - 0.5)) : o_f_to;\ne_f_to = clamp(sm_f_to + q_f_to, 0, 1);\nsm_f_from = s_f_from + (f_from - s_f_from) * sk;\nq_f_from = trig ? (v_f_from * vel_amt * vsrc + k_f_from * note_amt * ksrc + r_f_from * rnd_amt * (hsh(ktrig, 8) - 0.5)) : o_f_from;\ne_f_from = clamp(sm_f_from + q_f_from, 0, 1);\nsm_f_res = s_f_res + (f_res - s_f_res) * sk;\nq_f_res = trig ? (v_f_res * vel_amt * vsrc + k_f_res * note_amt * ksrc + r_f_res * rnd_amt * (hsh(ktrig, 9) - 0.5)) : o_f_res;\ne_f_res = clamp(sm_f_res + q_f_res, 0, 1);\nsm_f_type = s_f_type + (f_type - s_f_type) * sk;\nq_f_type = trig ? (v_f_type * vel_amt * vsrc + k_f_type * note_amt * ksrc + r_f_type * rnd_amt * (hsh(ktrig, 10) - 0.5)) : o_f_type;\ne_f_type = clamp(sm_f_type + q_f_type, 0, 1);\nsm_air_amt = s_air_amt + (air_amt - s_air_amt) * sk;\nq_air_amt = trig ? (v_air_amt * vel_amt * vsrc + k_air_amt * note_amt * ksrc + r_air_amt * rnd_amt * (hsh(ktrig, 11) - 0.5)) : o_air_amt;\ne_air_amt = clamp(sm_air_amt + q_air_amt, 0, 1);\nsm_air_hi = s_air_hi + (air_hi - s_air_hi) * sk;\nq_air_hi = trig ? (v_air_hi * vel_amt * vsrc + k_air_hi * note_amt * ksrc + r_air_hi * rnd_amt * (hsh(ktrig, 12) - 0.5)) : o_air_hi;\ne_air_hi = clamp(sm_air_hi + q_air_hi, 0, 1);\nsm_air_mot = s_air_mot + (air_mot - s_air_mot) * sk;\nq_air_mot = trig ? (v_air_mot * vel_amt * vsrc + k_air_mot * note_amt * ksrc + r_air_mot * rnd_amt * (hsh(ktrig, 13) - 0.5)) : o_air_mot;\ne_air_mot = clamp(sm_air_mot + q_air_mot, 0, 1);\nsm_air_howl = s_air_howl + (air_howl - s_air_howl) * sk;\nq_air_howl = trig ? (v_air_howl * vel_amt * vsrc + k_air_howl * note_amt * ksrc + r_air_howl * rnd_amt * (hsh(ktrig, 14) - 0.5)) : o_air_howl;\ne_air_howl = clamp(sm_air_howl + q_air_howl, 0, 1);\nsm_tn_amt = s_tn_amt + (tn_amt - s_tn_amt) * sk;\nq_tn_amt = trig ? (v_tn_amt * vel_amt * vsrc + k_tn_amt * note_amt * ksrc + r_tn_amt * rnd_amt * (hsh(ktrig, 15) - 0.5)) : o_tn_amt;\ne_tn_amt = clamp(sm_tn_amt + q_tn_amt, 0, 1);\nsm_tn_rise = s_tn_rise + (tn_rise - s_tn_rise) * sk;\nq_tn_rise = trig ? (v_tn_rise * vel_amt * vsrc + k_tn_rise * note_amt * ksrc + r_tn_rise * rnd_amt * (hsh(ktrig, 16) - 0.5)) : o_tn_rise;\ne_tn_rise = clamp(sm_tn_rise + q_tn_rise, 0, 1);\nsm_tn_spr = s_tn_spr + (tn_spr - s_tn_spr) * sk;\nq_tn_spr = trig ? (v_tn_spr * vel_amt * vsrc + k_tn_spr * note_amt * ksrc + r_tn_spr * rnd_amt * (hsh(ktrig, 17) - 0.5)) : o_tn_spr;\ne_tn_spr = clamp(sm_tn_spr + q_tn_spr, 0, 1);\nsm_gt_amt = s_gt_amt + (gt_amt - s_gt_amt) * sk;\nq_gt_amt = trig ? (v_gt_amt * vel_amt * vsrc + k_gt_amt * note_amt * ksrc + r_gt_amt * rnd_amt * (hsh(ktrig, 18) - 0.5)) : o_gt_amt;\ne_gt_amt = clamp(sm_gt_amt + q_gt_amt, 0, 1);\nsm_gt_rate = s_gt_rate + (gt_rate - s_gt_rate) * sk;\nq_gt_rate = trig ? (v_gt_rate * vel_amt * vsrc + k_gt_rate * note_amt * ksrc + r_gt_rate * rnd_amt * (hsh(ktrig, 19) - 0.5)) : o_gt_rate;\ne_gt_rate = clamp(sm_gt_rate + q_gt_rate, 0, 1);\nsm_gt_acc = s_gt_acc + (gt_acc - s_gt_acc) * sk;\nq_gt_acc = trig ? (v_gt_acc * vel_amt * vsrc + k_gt_acc * note_amt * ksrc + r_gt_acc * rnd_amt * (hsh(ktrig, 20) - 0.5)) : o_gt_acc;\ne_gt_acc = clamp(sm_gt_acc + q_gt_acc, 0, 1);\nsm_pan = s_pan + (pan - s_pan) * sk;\nq_pan = trig ? (v_pan * vel_amt * vsrc + k_pan * note_amt * ksrc + r_pan * rnd_amt * (hsh(ktrig, 21) - 0.5)) : o_pan;\ne_pan = clamp(sm_pan + q_pan, 0, 1);\nsm_comb = s_comb + (comb - s_comb) * sk;\nq_comb = trig ? (v_comb * vel_amt * vsrc + k_comb * note_amt * ksrc + r_comb * rnd_amt * (hsh(ktrig, 22) - 0.5)) : o_comb;\ne_comb = clamp(sm_comb + q_comb, 0, 1);\nsm_cfb = s_cfb + (cfb - s_cfb) * sk;\nq_cfb = trig ? (v_cfb * vel_amt * vsrc + k_cfb * note_amt * ksrc + r_cfb * rnd_amt * (hsh(ktrig, 23) - 0.5)) : o_cfb;\ne_cfb = clamp(sm_cfb + q_cfb, 0, 1);\nsm_ring = s_ring + (ring - s_ring) * sk;\nq_ring = trig ? (v_ring * vel_amt * vsrc + k_ring * note_amt * ksrc + r_ring * rnd_amt * (hsh(ktrig, 24) - 0.5)) : o_ring;\ne_ring = clamp(sm_ring + q_ring, 0, 1);\nsm_drv = s_drv + (drv - s_drv) * sk;\nq_drv = trig ? (v_drv * vel_amt * vsrc + k_drv * note_amt * ksrc + r_drv * rnd_amt * (hsh(ktrig, 25) - 0.5)) : o_drv;\ne_drv = clamp(sm_drv + q_drv, 0, 1);\nsm_crush = s_crush + (crush - s_crush) * sk;\nq_crush = trig ? (v_crush * vel_amt * vsrc + k_crush * note_amt * ksrc + r_crush * rnd_amt * (hsh(ktrig, 26) - 0.5)) : o_crush;\ne_crush = clamp(sm_crush + q_crush, 0, 1);\nsm_verb = s_verb + (verb - s_verb) * sk;\nq_verb = trig ? (v_verb * vel_amt * vsrc + k_verb * note_amt * ksrc + r_verb * rnd_amt * (hsh(ktrig, 27) - 0.5)) : o_verb;\ne_verb = clamp(sm_verb + q_verb, 0, 1);\nsm_size = s_size + (size - s_size) * sk;\nq_size = trig ? (v_size * vel_amt * vsrc + k_size * note_amt * ksrc + r_size * rnd_amt * (hsh(ktrig, 28) - 0.5)) : o_size;\ne_size = clamp(sm_size + q_size, 0, 1);\nsm_width = s_width + (width - s_width) * sk;\nq_width = trig ? (v_width * vel_amt * vsrc + k_width * note_amt * ksrc + r_width * rnd_amt * (hsh(ktrig, 29) - 0.5)) : o_width;\ne_width = clamp(sm_width + q_width, 0, 1);\nsm_level = s_level + (level - s_level) * sk;\nq_level = trig ? (v_level * vel_amt * vsrc + k_level * note_amt * ksrc + r_level * rnd_amt * (hsh(ktrig, 30) - 0.5)) : o_level;\ne_level = clamp(sm_level + q_level, 0, 1);\nsm_swell = s_swell + (swell - s_swell) * sk;\nq_swell = trig ? (v_swell * vel_amt * vsrc + k_swell * note_amt * ksrc + r_swell * rnd_amt * (hsh(ktrig, 31) - 0.5)) : o_swell;\ne_swell = clamp(sm_swell + q_swell, 0, 1);\nsm_tune = s_tune + (tune - s_tune) * sk;\nq_tune = trig ? (v_tune * vel_amt * vsrc + k_tune * note_amt * ksrc + r_tune * rnd_amt * (hsh(ktrig, 32) - 0.5)) : o_tune;\ne_tune = clamp(sm_tune + q_tune, 0, 1);\ndt = 1 / samplerate;\nnyq = samplerate * 0.45;\nbeat = 60 / clamp(bpm, 20, 999);\nman = sw_man > 0.5;\noneshot = sw_shot > 0.5;\nli = floor(e_len * 12.999);\nlodd = li - 2 * floor(li * 0.5);\nlbeats = lodd > 0.5 ? 1.5 * pw2((li - 1) * 0.5) : pw2(li * 0.5);\nblen = sw_sync > 0.5 ? lbeats * beat : 0.25 * pw2(e_len * 7);\ntt_n = trig ? 0 : min(tt + dt, 3600);\nx = clamp(tt_n / blen, 0, 1);\nxcv = pow(x, pw2((e_crv - 0.5) * 6));\npbuild = man ? e_ride : xcv;\noffme = offev && (abs(koffp - knote) < 0.5 || koffp < -1.5);\nrelgo = man ? offme : (oneshot ? x >= 1 : offme);\nrl_n = trig ? ((offme && (man || !oneshot)) ? 1 : 0) : ((rl > 0.5 || relgo) ? 1 : 0);\nrt_n = (trig || rl_n < 0.5) ? 0 : min(rt + dt, 3600);\npx0_n = (trig || rl < 0.5) ? pbuild : px0;\nrlen = 0.01 * pw2(e_rel * 10);\nrx = clamp(rt_n / rlen, 0, 1);\nrenv = rl_n > 0.5 ? (1 - rx) * (1 - rx) : 1;\npnow = rl_n > 0.5 ? px0_n * (1 - e_fall * rx) : pbuild;\nact_n = trig ? 1 : ((rl_n > 0.5 && rx >= 1) ? 0 : act);\npe_n = pe + (pnow - pe) * (1 - exp(-dt / 0.006));\npv = clamp(pe_n, 0, 1);\nvol = 1 - e_swell + e_swell * pow(pv, 1.6);\natk = min(1, tt_n / 0.004);\ngtar = act_n * renv * atk * vol;\nam_n = am + (gtar - am) * (1 - exp(-dt / 0.004));\nw1 = noise();\nw2 = noise();\nwid = e_width * (0.3 + 0.7 * pv);\nwa_ = wid * 1.5707963;\nnA = w1;\nnB = w1 * cos(wa_) + w2 * sin(wa_);\ndka = 1 - exp(-twopi * 500 * dt);\ndkg = sqrt((2 - dka) / dka);\ndkA_n = dkA + (nA - dkA) * dka;\ndkB_n = dkB + (nB - dkB) * dka;\nbrA = (nA - pnA) * 0.7071;\nbrB = (nB - pnB) * 0.7071;\ncw = e_nz_col * 2 - 1;\nwdk = max(0, -cw);\nwbr = max(0, cw);\nwwh = 1 - abs(cw);\ngnz = e_nz_amt * e_nz_amt * 1.4;\nnzA = (dkA_n * dkg * wdk + nA * wwh + brA * wbr) * gnz;\nnzB = (dkB_n * dkg * wdk + nB * wwh + brB * wbr) * gnz;\nfbase = 440 * pw2((knote - 69 + (e_tune - 0.5) * 48) / 12);\nrst = e_tn_rise * 36 * pv;\nftn = min(fbase * pw2(rst / 12), nyq);\ndtn = e_tn_spr * 0.5;\nfsa = ftn;\nfsb = min(ftn * pw2(dtn / 12), nyq);\nfsc = min(ftn * pw2(-dtn / 12), nyq);\nia = fsa * dt;\nib = fsb * dt;\nic = fsc * dt;\noa_n = fract(oa + ia);\nob_n = fract(ob + ib);\noc_n = fract(oc + ic);\nsa = 2 * oa_n - 1 - pblep(oa_n, max(ia, 0.000001));\nsb = 2 * ob_n - 1 - pblep(ob_n, max(ib, 0.000001));\nsc = 2 * oc_n - 1 - pblep(oc_n, max(ic, 0.000001));\nssL = (sa + sb * (0.35 + 0.65 * e_tn_spr) + sc * (1 - wid) * 0.6) * 0.42;\nssR = (sa + sc * (0.35 + 0.65 * e_tn_spr) + sb * (1 - wid) * 0.6) * 0.42;\nspos = rst / 48;\nq1 = fract(spos);\nq2 = fract(spos + 0.25);\nq3 = fract(spos + 0.5);\nq4 = fract(spos + 0.75);\nh1_n = fract(h1 + min(fbase * pw2(q1 * 4 - 2), nyq) * dt);\nh2_n = fract(h2 + min(fbase * pw2(q2 * 4 - 2), nyq) * dt);\nh3_n = fract(h3 + min(fbase * pw2(q3 * 4 - 2), nyq) * dt);\nh4_n = fract(h4 + min(fbase * pw2(q4 * 4 - 2), nyq) * dt);\nz1 = sin(twopi * h1_n) * (0.5 - 0.5 * cos(twopi * q1));\nz2 = sin(twopi * h2_n) * (0.5 - 0.5 * cos(twopi * q2));\nz3 = sin(twopi * h3_n) * (0.5 - 0.5 * cos(twopi * q3));\nz4 = sin(twopi * h4_n) * (0.5 - 0.5 * cos(twopi * q4));\nshL = (z1 + z3 + (z2 + z4) * (1 - wid)) * 0.55;\nshR = (z2 + z4 + (z1 + z3) * (1 - wid)) * 0.55;\nshp_ = sw_shep > 0.5;\ngtn = e_tn_amt * e_tn_amt;\ntnL = (shp_ ? shL : ssL) * gtn;\ntnR = (shp_ ? shR : ssR) * gtn;\nflog = e_f_from + (e_f_to - e_f_from) * pv;\nfc = min(30 * pw2(flog * 9.3), samplerate * 0.42);\nfg = tan(pi * fc * dt);\nfk = 2 - 1.94 * e_f_res;\nft = e_f_type;\nwlp = max(0, 1 - ft * 2);\nwhp = max(0, ft * 2 - 1);\nwbp = 1 - wlp - whp;\nfb1 = 1 / (1 + fg * (fg + 1.414));\nfb2 = fg * fb1;\nfb3 = fg * fb2;\nfa1 = 1 / (1 + fg * (fg + fk));\nfa2 = fg * fa1;\nfa3 = fg * fa2;\nxA = nzA + tnL;\nxB = nzB + tnR;\nu3A = xA - gA2;\nu1A = fb1 * gA1 + fb2 * u3A;\nu2A = gA2 + fb2 * gA1 + fb3 * u3A;\nu3B = xB - gB2;\nu1B = fb1 * gB1 + fb2 * u3B;\nu2B = gB2 + fb2 * gB1 + fb3 * u3B;\ngA1_n = 2 * u1A - gA1;\ngA2_n = 2 * u2A - gA2;\ngB1_n = 2 * u1B - gB1;\ngB2_n = 2 * u2B - gB2;\ns1A = u2A * wlp + u1A * 1.414 * wbp + (xA - 1.414 * u1A - u2A) * whp;\ns1B = u2B * wlp + u1B * 1.414 * wbp + (xB - 1.414 * u1B - u2B) * whp;\nv3A = s1A - fA2;\nv1A = fa1 * fA1 + fa2 * v3A;\nv2A = fA2 + fa2 * fA1 + fa3 * v3A;\nv3B = s1B - fB2;\nv1B = fa1 * fB1 + fa2 * v3B;\nv2B = fB2 + fa2 * fB1 + fa3 * v3B;\nfA1_n = 2 * v1A - fA1;\nfA2_n = 2 * v2A - fA2;\nfB1_n = 2 * v1B - fB1;\nfB2_n = 2 * v2B - fB2;\nyA = v2A * wlp + v1A * fk * wbp + (s1A - fk * v1A - v2A) * whp;\nyB = v2B * wlp + v1B * fk * wbp + (s1B - fk * v1B - v2B) * whp;\nfcomp = (wlp + whp) / (1 + e_f_res * e_f_res * 2.5) + wbp * min(4, sqrt(2 / fk)) * 1.6;\nfltA = yA * fcomp;\nfltB = yB * fcomp;\narate = 0.05 * pw2(e_air_mot * 6);\nadep = 0.25 + 1.25 * e_air_mot;\nwn1_n = fract(wn1 + arate * dt);\nwn2_n = fract(wn2 + arate * 1.618 * dt);\nwn3_n = fract(wn3 + arate * 2.414 * dt);\nwnA = (sin(twopi * wn1_n) + 0.6 * sin(twopi * wn2_n) + 0.4 * cos(twopi * wn3_n)) * 0.5 * adep;\nwnB = (cos(twopi * wn1_n) + 0.6 * cos(twopi * wn2_n + 1) + 0.4 * sin(twopi * wn3_n)) * 0.5 * adep;\nacA = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnA), 40, samplerate * 0.4);\nacB = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnB), 40, samplerate * 0.4);\nak = 1.4 - 1.36 * e_air_howl;\nagA = tan(pi * acA * dt);\nagB = tan(pi * acB * dt);\naa1A = 1 / (1 + agA * (agA + ak));\naa2A = agA * aa1A;\naa1B = 1 / (1 + agB * (agB + ak));\naa2B = agB * aa1B;\nav3A = nA - aA2;\nav1A = aa1A * aA1 + aa2A * av3A;\nav2A = aA2 + aa2A * aA1 + agA * aa2A * av3A;\nav3B = w2 - aB2;\nav1B = aa1B * aB1 + aa2B * av3B;\nav2B = aB2 + aa2B * aB1 + agB * aa2B * av3B;\naA1_n = 2 * av1A - aA1;\naA2_n = 2 * av2A - aA2;\naB1_n = 2 * av1B - aB1;\naB2_n = 2 * av2B - aB2;\nanA = min(10, sqrt(0.5 * samplerate / (ak * acA))) * 0.32;\nanB = min(10, sqrt(0.5 * samplerate / (ak * acB))) * 0.32;\ngair = e_air_amt * e_air_amt * 1.3;\narA = av1A * ak * anA * gair;\narB0 = av1B * ak * anB * gair;\narB = arB0 * wid + arA * (1 - wid);\ngri = floor(e_gt_rate * 5.999);\ngaoc = floor(e_gt_acc * 3.999);\ngmt = pw2(min(gaoc, floor((gaoc + 1) * pv)));\ngrh = pw2(gri - 1) / beat;\ngin_ = gph + grh * gm * dt;\ngwrap = gin_ >= 1;\ngm_n = trig ? 1 : (gwrap ? gmt : gm);\ngph_n = trig ? 0 : fract(gin_);\ngedg = clamp(0.0015 * grh * gm_n, 0.0001, 0.2);\ngpl = clamp(gph_n / gedg, 0, 1) * clamp((0.5 - gph_n) / gedg, 0, 1);\ngamp = 1 - e_gt_amt * (1 - gpl);\npph_n = trig ? 0.25 : fract(pph + grh * gm_n * 0.25 * dt);\npl = sin(twopi * pph_n) * e_pan * (0.4 + 0.6 * pv);\npgL = sqrt(1 - pl);\npgR = sqrt(1 + pl);\ninA = fltA + arA;\ninB = fltB + arB;\ncbd = clamp(samplerate / ftn, 2, 4000);\ncbw = cbi;\ncbp = cbw - cbd;\ncbf = floor(cbp);\ncbr = cbp - cbf;\ncyA = peek(cbuf, wrapi(cbf, 4096), 0) * (1 - cbr) + peek(cbuf, wrapi(cbf + 1, 4096), 0) * cbr;\ncyB = peek(cbuf, wrapi(cbf, 4096), 1) * (1 - cbr) + peek(cbuf, wrapi(cbf + 1, 4096), 1) * cbr;\ncdA_n = cdA + (cyA - cdA) * 0.6;\ncdB_n = cdB + (cyB - cdB) * 0.6;\ncfbk = 0.5 + 0.48 * e_cfb;\ncwA = tanh(inA + cdA_n * cfbk);\ncwB = tanh(inB + cdB_n * cfbk);\npoke(cbuf, abs(cwA) < 0.000000001 ? 0 : cwA, cbw, 0);\npoke(cbuf, abs(cwB) < 0.000000001 ? 0 : cwB, cbw, 1);\ncbi_n = wrapi(cbw + 1, 4096);\ncng = sqrt(1 - cfbk * cfbk) * 1.4 * (1 + 1.5 * e_cfb * e_cfb * e_cfb);\nwpA = inA + (cdA_n * cng - inA) * e_comb;\nwpB = inB + (cdB_n * cng - inB) * e_comb;\nrph_n = fract(rph + min(ftn * 2.5, nyq) * dt);\nrmo = sin(twopi * rph_n);\nrgA = wpA + (wpA * rmo * 1.4 - wpA) * e_ring;\nrgB = wpB + (wpB * rmo * 1.4 - wpB) * e_ring;\nnms_n = nms + ((rgA * rgA + rgB * rgB) * 0.5 - nms) * (1 - exp(-dt / 0.4));\nnldb = log(nms_n + 0.0000000001) * 4.3429448;\nngt = sw_norm > 0.5 ? clamp(0.6 * ((-19) - nldb), -18, 18) : 0;\nngd_n = ngd + (ngt - ngd) * (1 - exp(-dt / 0.8));\nngain = pw2(ngd_n / 6.0206);\nmxA = rgA * ngain * gamp * am_n;\nmxB = rgB * ngain * gamp * am_n;\ndgn = pw2(e_drv * 5 * (0.35 + 0.65 * pv));\ndmx = min(1, e_drv * 8);\ndrA = mxA + (tanh(dgn * mxA) / tanh(dgn * 0.3) * 0.3 - mxA) * dmx;\ndrB = mxB + (tanh(dgn * mxB) / tanh(dgn * 0.3) * 0.3 - mxB) * dmx;\ncrf = pw2(-e_crush * 6.3 * (0.4 + 0.6 * pv));\ncph0 = cph + crf;\nctk = cph0 >= 1;\ncph_n = ctk ? cph0 - floor(cph0) : cph0;\nchA_n = ctk ? drA : chA;\nchB_n = ctk ? drB : chB;\ncmx = min(1, e_crush * 10);\ncrA = drA + (chA_n - drA) * cmx;\ncrB = drB + (chB_n - drB) * cmx;\ndyA = crA * pgL;\ndyB = crB * pgR;\nrsc = (0.6 + 1.0 * e_size) * samplerate / 44100;\nrfb = 0.72 + 0.24 * e_size;\nrw = rwi;\nc1 = peek(room, wrapi(rw - floor(1116 * rsc), 8192), 0);\nc2 = peek(room, wrapi(rw - floor(1188 * rsc), 8192), 1);\nc3 = peek(room, wrapi(rw - floor(1277 * rsc), 8192), 2);\nc4 = peek(room, wrapi(rw - floor(1356 * rsc), 8192), 3);\nrl1_n = rl1 + (c1 - rl1) * 0.4;\nrl2_n = rl2 + (c2 - rl2) * 0.4;\nrl3_n = rl3 + (c3 - rl3) * 0.4;\nrl4_n = rl4 + (c4 - rl4) * 0.4;\nrsend = e_verb * (0.5 + 0.5 * pv) * 0.25;\ncw1 = dyA * rsend + rl1_n * rfb;\ncw2 = dyB * rsend + rl2_n * rfb;\ncw3 = dyA * rsend + rl3_n * rfb;\ncw4 = dyB * rsend + rl4_n * rfb;\npoke(room, abs(cw1) < 0.000000001 ? 0 : cw1, rw, 0);\npoke(room, abs(cw2) < 0.000000001 ? 0 : cw2, rw, 1);\npoke(room, abs(cw3) < 0.000000001 ? 0 : cw3, rw, 2);\npoke(room, abs(cw4) < 0.000000001 ? 0 : cw4, rw, 3);\nrmA = c1 + c3;\nrmB = c2 + c4;\npo5 = peek(room, wrapi(rw - floor(556 * rsc), 8192), 4);\npv5 = rmA + 0.5 * po5;\npa5 = po5 - 0.5 * pv5;\npo6 = peek(room, wrapi(rw - floor(441 * rsc), 8192), 5);\npv6 = rmB + 0.5 * po6;\npa6 = po6 - 0.5 * pv6;\npoke(room, abs(pv5) < 0.000000001 ? 0 : pv5, rw, 4);\npoke(room, abs(pv6) < 0.000000001 ? 0 : pv6, rw, 5);\nrwi_n = wrapi(rw + 1, 8192);\nwetg = 1.6 * (1 - 0.5 * e_size);\noL = dyA * (1 - 0.4 * e_verb) + pa5 * wetg;\noR = dyB * (1 - 0.4 * e_verb) + pa6 * wetg;\nlvl = pw2((-30 + 36 * e_level) / 6.0206) * 1.6;\nout1 = sknee(oL * lvl);\nout2 = sknee(oR * lvl);\nout3 = pv;\nout4 = act_n * (1 + rl_n);\ntt = tt_n;\nrl = rl_n;\nrt = rt_n;\npx0 = px0_n;\nact = act_n;\npe = pe_n;\nam = am_n;\npnA = nA;\npnB = nB;\ndkA = dkA_n;\ndkB = dkB_n;\noa = oa_n;\nob = ob_n;\noc = oc_n;\nh1 = h1_n;\nh2 = h2_n;\nh3 = h3_n;\nh4 = h4_n;\nfA1 = abs(fA1_n) < 0.000000001 ? 0 : fA1_n;\nfA2 = abs(fA2_n) < 0.000000001 ? 0 : fA2_n;\nfB1 = abs(fB1_n) < 0.000000001 ? 0 : fB1_n;\nfB2 = abs(fB2_n) < 0.000000001 ? 0 : fB2_n;\ngA1 = abs(gA1_n) < 0.000000001 ? 0 : gA1_n;\ngA2 = abs(gA2_n) < 0.000000001 ? 0 : gA2_n;\ngB1 = abs(gB1_n) < 0.000000001 ? 0 : gB1_n;\ngB2 = abs(gB2_n) < 0.000000001 ? 0 : gB2_n;\nwn1 = wn1_n;\nwn2 = wn2_n;\nwn3 = wn3_n;\naA1 = abs(aA1_n) < 0.000000001 ? 0 : aA1_n;\naA2 = abs(aA2_n) < 0.000000001 ? 0 : aA2_n;\naB1 = abs(aB1_n) < 0.000000001 ? 0 : aB1_n;\naB2 = abs(aB2_n) < 0.000000001 ? 0 : aB2_n;\ngm = gm_n;\ngph = gph_n;\npph = pph_n;\ncph = cph_n;\nchA = chA_n;\nchB = chB_n;\nrl1 = rl1_n;\nrl2 = rl2_n;\nrl3 = rl3_n;\nrl4 = rl4_n;\nrwi = rwi_n;\ncdA = abs(cdA_n) < 0.000000001 ? 0 : cdA_n;\ncdB = abs(cdB_n) < 0.000000001 ? 0 : cdB_n;\ncbi = cbi_n;\nrph = rph_n;\nnms = nms_n;\nngd = ngd_n;\ninit = 1;\nlastk = ktrig;\nlastoff = koffn;\ns_len = sm_len;\no_len = q_len;\ns_crv = sm_crv;\no_crv = q_crv;\ns_rel = sm_rel;\no_rel = q_rel;\ns_fall = sm_fall;\no_fall = q_fall;\ns_ride = sm_ride;\no_ride = q_ride;\ns_nz_amt = sm_nz_amt;\no_nz_amt = q_nz_amt;\ns_nz_col = sm_nz_col;\no_nz_col = q_nz_col;\ns_f_to = sm_f_to;\no_f_to = q_f_to;\ns_f_from = sm_f_from;\no_f_from = q_f_from;\ns_f_res = sm_f_res;\no_f_res = q_f_res;\ns_f_type = sm_f_type;\no_f_type = q_f_type;\ns_air_amt = sm_air_amt;\no_air_amt = q_air_amt;\ns_air_hi = sm_air_hi;\no_air_hi = q_air_hi;\ns_air_mot = sm_air_mot;\no_air_mot = q_air_mot;\ns_air_howl = sm_air_howl;\no_air_howl = q_air_howl;\ns_tn_amt = sm_tn_amt;\no_tn_amt = q_tn_amt;\ns_tn_rise = sm_tn_rise;\no_tn_rise = q_tn_rise;\ns_tn_spr = sm_tn_spr;\no_tn_spr = q_tn_spr;\ns_gt_amt = sm_gt_amt;\no_gt_amt = q_gt_amt;\ns_gt_rate = sm_gt_rate;\no_gt_rate = q_gt_rate;\ns_gt_acc = sm_gt_acc;\no_gt_acc = q_gt_acc;\ns_pan = sm_pan;\no_pan = q_pan;\ns_comb = sm_comb;\no_comb = q_comb;\ns_cfb = sm_cfb;\no_cfb = q_cfb;\ns_ring = sm_ring;\no_ring = q_ring;\ns_drv = sm_drv;\no_drv = q_drv;\ns_crush = sm_crush;\no_crush = q_crush;\ns_verb = sm_verb;\no_verb = q_verb;\ns_size = sm_size;\no_size = q_size;\ns_width = sm_width;\no_width = q_width;\ns_level = sm_level;\no_level = q_level;\ns_swell = sm_swell;\no_swell = q_swell;\ns_tune = sm_tune;\no_tune = q_tune;\n",
          "numinlets": 1,
          "numoutlets": 4,
          "outlettype": [
@@ -260,7 +260,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "flash_ui_0_1_0.js",
+     "filename": "flash_ui_0_2_0.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -271,14 +271,14 @@
      "patching_rect": [
       400,
       600,
-      1480,
+      1580,
       169
      ],
      "presentation": 1,
      "presentation_rect": [
       0,
       0,
-      1480,
+      1580,
       169
      ],
      "varname": "flash_ui",
@@ -660,10 +660,23 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "route len crv rel fall ride nz_amt nz_col f_to f_from f_res f_type air_amt air_hi air_mot air_howl tn_amt tn_rise tn_spr gt_amt gt_rate gt_acc pan drv crush verb size width level swell tune sw_sync sw_shot sw_man sw_shep vel_amt note_amt rnd_amt v_len v_crv v_rel v_fall v_ride v_nz_amt v_nz_col v_f_to v_f_from v_f_res v_f_type v_air_amt v_air_hi v_air_mot v_air_howl v_tn_amt v_tn_rise v_tn_spr v_gt_amt v_gt_rate v_gt_acc v_pan v_drv v_crush v_verb v_size v_width v_level v_swell v_tune k_len k_crv k_rel k_fall k_ride k_nz_amt k_nz_col k_f_to k_f_from k_f_res k_f_type k_air_amt k_air_hi k_air_mot k_air_howl k_tn_amt k_tn_rise k_tn_spr k_gt_amt k_gt_rate k_gt_acc k_pan k_drv k_crush k_verb k_size k_width k_level k_swell k_tune r_len r_crv r_rel r_fall r_ride r_nz_amt r_nz_col r_f_to r_f_from r_f_res r_f_type r_air_amt r_air_hi r_air_mot r_air_howl r_tn_amt r_tn_rise r_tn_spr r_gt_amt r_gt_rate r_gt_acc r_pan r_drv r_crush r_verb r_size r_width r_level r_swell r_tune",
+     "text": "route len crv rel fall ride nz_amt nz_col f_to f_from f_res f_type air_amt air_hi air_mot air_howl tn_amt tn_rise tn_spr gt_amt gt_rate gt_acc pan comb cfb ring drv crush verb size width level swell tune sw_sync sw_shot sw_man sw_shep sw_norm vel_amt note_amt rnd_amt v_len v_crv v_rel v_fall v_ride v_nz_amt v_nz_col v_f_to v_f_from v_f_res v_f_type v_air_amt v_air_hi v_air_mot v_air_howl v_tn_amt v_tn_rise v_tn_spr v_gt_amt v_gt_rate v_gt_acc v_pan v_comb v_cfb v_ring v_drv v_crush v_verb v_size v_width v_level v_swell v_tune k_len k_crv k_rel k_fall k_ride k_nz_amt k_nz_col k_f_to k_f_from k_f_res k_f_type k_air_amt k_air_hi k_air_mot k_air_howl k_tn_amt k_tn_rise k_tn_spr k_gt_amt k_gt_rate k_gt_acc k_pan k_comb k_cfb k_ring k_drv k_crush k_verb k_size k_width k_level k_swell k_tune r_len r_crv r_rel r_fall r_ride r_nz_amt r_nz_col r_f_to r_f_from r_f_res r_f_type r_air_amt r_air_hi r_air_mot r_air_howl r_tn_amt r_tn_rise r_tn_spr r_gt_amt r_gt_rate r_gt_acc r_pan r_comb r_cfb r_ring r_drv r_crush r_verb r_size r_width r_level r_swell r_tune",
      "numinlets": 2,
-     "numoutlets": 128,
+     "numoutlets": 141,
      "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
       "",
       "",
       "",
@@ -2448,7 +2461,7 @@
       "",
       "float"
      ],
-     "varname": "drv",
+     "varname": "comb",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -2458,8 +2471,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Drive",
-       "parameter_shortname": "Drive",
+       "parameter_longname": "Comb",
+       "parameter_shortname": "Comb",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -2476,7 +2489,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p drv",
+     "text": "prepend p comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2494,7 +2507,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend drv",
+     "text": "prepend comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2518,7 +2531,7 @@
       "",
       "float"
      ],
-     "varname": "crush",
+     "varname": "cfb",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -2528,12 +2541,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Crush",
-       "parameter_shortname": "Crush",
+       "parameter_longname": "Comb Feedback",
+       "parameter_shortname": "Comb Feedbac",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.0
+        0.6
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2546,7 +2559,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p crush",
+     "text": "prepend p cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2564,7 +2577,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend crush",
+     "text": "prepend cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2588,7 +2601,7 @@
       "",
       "float"
      ],
-     "varname": "verb",
+     "varname": "ring",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -2598,12 +2611,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Reverb",
-       "parameter_shortname": "Reverb",
+       "parameter_longname": "Ring Mod",
+       "parameter_shortname": "Ring Mod",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.3
+        0.0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2616,7 +2629,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p verb",
+     "text": "prepend p ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2634,7 +2647,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend verb",
+     "text": "prepend ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2658,7 +2671,7 @@
       "",
       "float"
      ],
-     "varname": "size",
+     "varname": "drv",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -2668,12 +2681,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Reverb Size",
-       "parameter_shortname": "Reverb Size",
+       "parameter_longname": "Drive",
+       "parameter_shortname": "Drive",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.6
+        0.0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2686,7 +2699,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p size",
+     "text": "prepend p drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2704,7 +2717,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend size",
+     "text": "prepend drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2728,7 +2741,7 @@
       "",
       "float"
      ],
-     "varname": "width",
+     "varname": "crush",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -2738,12 +2751,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Width",
-       "parameter_shortname": "Width",
+       "parameter_longname": "Crush",
+       "parameter_shortname": "Crush",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.7
+        0.0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2756,7 +2769,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p width",
+     "text": "prepend p crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2774,7 +2787,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend width",
+     "text": "prepend crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2798,7 +2811,7 @@
       "",
       "float"
      ],
-     "varname": "level",
+     "varname": "verb",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -2808,12 +2821,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Level",
-       "parameter_shortname": "Level",
+       "parameter_longname": "Reverb",
+       "parameter_shortname": "Reverb",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.72
+        0.3
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2826,7 +2839,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p level",
+     "text": "prepend p verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2844,7 +2857,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend level",
+     "text": "prepend verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2868,7 +2881,7 @@
       "",
       "float"
      ],
-     "varname": "swell",
+     "varname": "size",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -2878,12 +2891,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Swell",
-       "parameter_shortname": "Swell",
+       "parameter_longname": "Reverb Size",
+       "parameter_shortname": "Reverb Size",
        "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.85
+        0.6
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -2896,7 +2909,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p swell",
+     "text": "prepend p size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2914,7 +2927,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend swell",
+     "text": "prepend size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -2938,10 +2951,220 @@
       "",
       "float"
      ],
-     "varname": "tune",
+     "varname": "width",
      "parameter_enable": 1,
      "patching_rect": [
       120,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Width",
+       "parameter_shortname": "Width",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0.7
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-118"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p width",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-119"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend width",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-120"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "level",
+     "parameter_enable": 1,
+     "patching_rect": [
+      220,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Level",
+       "parameter_shortname": "Level",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0.72
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-121"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p level",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      220,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-122"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend level",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      220,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-123"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "swell",
+     "parameter_enable": 1,
+     "patching_rect": [
+      320,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Swell",
+       "parameter_shortname": "Swell",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0.85
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-124"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p swell",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      320,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-125"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend swell",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      320,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-126"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "tune",
+     "parameter_enable": 1,
+     "patching_rect": [
+      420,
       380,
       44,
       48
@@ -2960,232 +3183,13 @@
        "parameter_unitstyle": 1
       }
      },
-     "id": "obj-118"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p tune",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      120,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-119"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend tune",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      120,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-120"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.toggle",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "varname": "sw_sync",
-     "parameter_enable": 1,
-     "patching_rect": [
-      220,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "Sync",
-       "parameter_shortname": "Sync",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        1
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 2,
-       "parameter_unitstyle": 1,
-       "parameter_enum": [
-        "off",
-        "on"
-       ]
-      }
-     },
-     "id": "obj-121"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p sw_sync",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      220,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-122"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend sw_sync",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      220,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-123"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.toggle",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "varname": "sw_shot",
-     "parameter_enable": 1,
-     "patching_rect": [
-      320,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "One Shot",
-       "parameter_shortname": "One Shot",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        0
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 2,
-       "parameter_unitstyle": 1,
-       "parameter_enum": [
-        "off",
-        "on"
-       ]
-      }
-     },
-     "id": "obj-124"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p sw_shot",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      320,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-125"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend sw_shot",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      320,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-126"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.toggle",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "varname": "sw_man",
-     "parameter_enable": 1,
-     "patching_rect": [
-      420,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "Manual",
-       "parameter_shortname": "Manual",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        0
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 2,
-       "parameter_unitstyle": 1,
-       "parameter_enum": [
-        "off",
-        "on"
-       ]
-      }
-     },
      "id": "obj-127"
     }
    },
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p sw_man",
+     "text": "prepend p tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3203,7 +3207,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend sw_man",
+     "text": "prepend tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3226,10 +3230,229 @@
      "outlettype": [
       ""
      ],
-     "varname": "sw_shep",
+     "varname": "sw_sync",
      "parameter_enable": 1,
      "patching_rect": [
       520,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Sync",
+       "parameter_shortname": "Sync",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        1
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 2,
+       "parameter_unitstyle": 1,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "id": "obj-130"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p sw_sync",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      520,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-131"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend sw_sync",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      520,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-132"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "varname": "sw_shot",
+     "parameter_enable": 1,
+     "patching_rect": [
+      620,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "One Shot",
+       "parameter_shortname": "One Shot",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 2,
+       "parameter_unitstyle": 1,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "id": "obj-133"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p sw_shot",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      620,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-134"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend sw_shot",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      620,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-135"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "varname": "sw_man",
+     "parameter_enable": 1,
+     "patching_rect": [
+      720,
+      380,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Manual",
+       "parameter_shortname": "Manual",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 2,
+       "parameter_unitstyle": 1,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "id": "obj-136"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p sw_man",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      720,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-137"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend sw_man",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      720,
+      462,
+      90,
+      22
+     ],
+     "id": "obj-138"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.toggle",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "varname": "sw_shep",
+     "parameter_enable": 1,
+     "patching_rect": [
+      820,
       380,
       44,
       48
@@ -3252,223 +3475,13 @@
        ]
       }
      },
-     "id": "obj-130"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p sw_shep",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      520,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-131"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend sw_shep",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      520,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-132"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.dial",
-     "numinlets": 1,
-     "numoutlets": 2,
-     "outlettype": [
-      "",
-      "float"
-     ],
-     "varname": "vel_amt",
-     "parameter_enable": 1,
-     "patching_rect": [
-      620,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "Velocity Amount",
-       "parameter_shortname": "Velocity Amo",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        0.5
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 0,
-       "parameter_unitstyle": 1
-      }
-     },
-     "id": "obj-133"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p vel_amt",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      620,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-134"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend vel_amt",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      620,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-135"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.dial",
-     "numinlets": 1,
-     "numoutlets": 2,
-     "outlettype": [
-      "",
-      "float"
-     ],
-     "varname": "note_amt",
-     "parameter_enable": 1,
-     "patching_rect": [
-      720,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "Note Amount",
-       "parameter_shortname": "Note Amount",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        0.5
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 0,
-       "parameter_unitstyle": 1
-      }
-     },
-     "id": "obj-136"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend p note_amt",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      720,
-      436,
-      90,
-      22
-     ],
-     "id": "obj-137"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "newobj",
-     "text": "prepend note_amt",
-     "numinlets": 1,
-     "numoutlets": 1,
-     "outlettype": [
-      ""
-     ],
-     "patching_rect": [
-      720,
-      462,
-      90,
-      22
-     ],
-     "id": "obj-138"
-    }
-   },
-   {
-    "box": {
-     "maxclass": "live.dial",
-     "numinlets": 1,
-     "numoutlets": 2,
-     "outlettype": [
-      "",
-      "float"
-     ],
-     "varname": "rnd_amt",
-     "parameter_enable": 1,
-     "patching_rect": [
-      820,
-      380,
-      44,
-      48
-     ],
-     "saved_attribute_attributes": {
-      "valueof": {
-       "parameter_longname": "Random Amount",
-       "parameter_shortname": "Random Amoun",
-       "parameter_mmin": 0,
-       "parameter_mmax": 1,
-       "parameter_initial": [
-        0.5
-       ],
-       "parameter_initial_enable": 1,
-       "parameter_type": 0,
-       "parameter_unitstyle": 1
-      }
-     },
      "id": "obj-139"
     }
    },
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p rnd_amt",
+     "text": "prepend p sw_shep",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3486,7 +3499,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend rnd_amt",
+     "text": "prepend sw_shep",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3503,14 +3516,13 @@
    },
    {
     "box": {
-     "maxclass": "live.dial",
+     "maxclass": "live.toggle",
      "numinlets": 1,
-     "numoutlets": 2,
+     "numoutlets": 1,
      "outlettype": [
-      "",
-      "float"
+      ""
      ],
-     "varname": "v_len",
+     "varname": "sw_norm",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -3520,16 +3532,20 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Length",
-       "parameter_shortname": "V>Length",
-       "parameter_mmin": -1,
+       "parameter_longname": "Auto Level",
+       "parameter_shortname": "Auto Level",
+       "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        1
        ],
        "parameter_initial_enable": 1,
-       "parameter_type": 0,
-       "parameter_unitstyle": 1
+       "parameter_type": 2,
+       "parameter_unitstyle": 1,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
       }
      },
      "id": "obj-142"
@@ -3538,7 +3554,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_len",
+     "text": "prepend p sw_norm",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3556,7 +3572,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_len",
+     "text": "prepend sw_norm",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3580,7 +3596,7 @@
       "",
       "float"
      ],
-     "varname": "v_crv",
+     "varname": "vel_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -3590,12 +3606,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Build Curve",
-       "parameter_shortname": "V>Build Curv",
-       "parameter_mmin": -1,
+       "parameter_longname": "Velocity Amount",
+       "parameter_shortname": "Velocity Amo",
+       "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.5
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -3608,7 +3624,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_crv",
+     "text": "prepend p vel_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3626,7 +3642,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_crv",
+     "text": "prepend vel_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3650,7 +3666,7 @@
       "",
       "float"
      ],
-     "varname": "v_rel",
+     "varname": "note_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -3660,12 +3676,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Release",
-       "parameter_shortname": "V>Release",
-       "parameter_mmin": -1,
+       "parameter_longname": "Note Amount",
+       "parameter_shortname": "Note Amount",
+       "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.5
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -3678,7 +3694,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_rel",
+     "text": "prepend p note_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3696,7 +3712,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_rel",
+     "text": "prepend note_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3720,7 +3736,7 @@
       "",
       "float"
      ],
-     "varname": "v_fall",
+     "varname": "rnd_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -3730,12 +3746,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Fall",
-       "parameter_shortname": "V>Fall",
-       "parameter_mmin": -1,
+       "parameter_longname": "Random Amount",
+       "parameter_shortname": "Random Amoun",
+       "parameter_mmin": 0,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.5
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -3748,7 +3764,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_fall",
+     "text": "prepend p rnd_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3766,7 +3782,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_fall",
+     "text": "prepend rnd_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3790,7 +3806,7 @@
       "",
       "float"
      ],
-     "varname": "v_ride",
+     "varname": "v_len",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -3800,8 +3816,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Ride",
-       "parameter_shortname": "V>Ride",
+       "parameter_longname": "Vel > Length",
+       "parameter_shortname": "V>Length",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -3818,7 +3834,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_ride",
+     "text": "prepend p v_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3836,7 +3852,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_ride",
+     "text": "prepend v_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3860,7 +3876,7 @@
       "",
       "float"
      ],
-     "varname": "v_nz_amt",
+     "varname": "v_crv",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -3870,8 +3886,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Noise",
-       "parameter_shortname": "V>Noise",
+       "parameter_longname": "Vel > Build Curve",
+       "parameter_shortname": "V>Build Curv",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -3888,7 +3904,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_nz_amt",
+     "text": "prepend p v_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3906,7 +3922,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_nz_amt",
+     "text": "prepend v_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3930,7 +3946,7 @@
       "",
       "float"
      ],
-     "varname": "v_nz_col",
+     "varname": "v_rel",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -3940,8 +3956,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Noise Color",
-       "parameter_shortname": "V>Noise Colo",
+       "parameter_longname": "Vel > Release",
+       "parameter_shortname": "V>Release",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -3958,7 +3974,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_nz_col",
+     "text": "prepend p v_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -3976,7 +3992,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_nz_col",
+     "text": "prepend v_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4000,7 +4016,7 @@
       "",
       "float"
      ],
-     "varname": "v_f_to",
+     "varname": "v_fall",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -4010,12 +4026,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Filter To",
-       "parameter_shortname": "V>Filter To",
+       "parameter_longname": "Vel > Fall",
+       "parameter_shortname": "V>Fall",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.3
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -4028,7 +4044,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_f_to",
+     "text": "prepend p v_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4046,7 +4062,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_f_to",
+     "text": "prepend v_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4070,7 +4086,7 @@
       "",
       "float"
      ],
-     "varname": "v_f_from",
+     "varname": "v_ride",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -4080,8 +4096,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Filter From",
-       "parameter_shortname": "V>Filter Fro",
+       "parameter_longname": "Vel > Ride",
+       "parameter_shortname": "V>Ride",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4098,7 +4114,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_f_from",
+     "text": "prepend p v_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4116,7 +4132,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_f_from",
+     "text": "prepend v_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4140,7 +4156,7 @@
       "",
       "float"
      ],
-     "varname": "v_f_res",
+     "varname": "v_nz_amt",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -4150,8 +4166,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Resonance",
-       "parameter_shortname": "V>Resonance",
+       "parameter_longname": "Vel > Noise",
+       "parameter_shortname": "V>Noise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4168,7 +4184,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_f_res",
+     "text": "prepend p v_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4186,7 +4202,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_f_res",
+     "text": "prepend v_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4210,7 +4226,7 @@
       "",
       "float"
      ],
-     "varname": "v_f_type",
+     "varname": "v_nz_col",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -4220,8 +4236,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Filter Type",
-       "parameter_shortname": "V>Filter Typ",
+       "parameter_longname": "Vel > Noise Color",
+       "parameter_shortname": "V>Noise Colo",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4238,7 +4254,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_f_type",
+     "text": "prepend p v_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4256,7 +4272,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_f_type",
+     "text": "prepend v_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4280,7 +4296,7 @@
       "",
       "float"
      ],
-     "varname": "v_air_amt",
+     "varname": "v_f_to",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -4290,12 +4306,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Air",
-       "parameter_shortname": "V>Air",
+       "parameter_longname": "Vel > Filter To",
+       "parameter_shortname": "V>Filter To",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.3
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -4308,7 +4324,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_air_amt",
+     "text": "prepend p v_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4326,7 +4342,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_air_amt",
+     "text": "prepend v_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4350,7 +4366,7 @@
       "",
       "float"
      ],
-     "varname": "v_air_hi",
+     "varname": "v_f_from",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -4360,8 +4376,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Air Height",
-       "parameter_shortname": "V>Air Height",
+       "parameter_longname": "Vel > Filter From",
+       "parameter_shortname": "V>Filter Fro",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4378,7 +4394,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_air_hi",
+     "text": "prepend p v_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4396,7 +4412,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_air_hi",
+     "text": "prepend v_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4420,7 +4436,7 @@
       "",
       "float"
      ],
-     "varname": "v_air_mot",
+     "varname": "v_f_res",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -4430,8 +4446,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Air Motion",
-       "parameter_shortname": "V>Air Motion",
+       "parameter_longname": "Vel > Resonance",
+       "parameter_shortname": "V>Resonance",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4448,7 +4464,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_air_mot",
+     "text": "prepend p v_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4466,7 +4482,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_air_mot",
+     "text": "prepend v_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4490,7 +4506,7 @@
       "",
       "float"
      ],
-     "varname": "v_air_howl",
+     "varname": "v_f_type",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -4500,8 +4516,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Air Howl",
-       "parameter_shortname": "V>Air Howl",
+       "parameter_longname": "Vel > Filter Type",
+       "parameter_shortname": "V>Filter Typ",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4518,7 +4534,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_air_howl",
+     "text": "prepend p v_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4536,7 +4552,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_air_howl",
+     "text": "prepend v_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4560,7 +4576,7 @@
       "",
       "float"
      ],
-     "varname": "v_tn_amt",
+     "varname": "v_air_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -4570,8 +4586,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Tone",
-       "parameter_shortname": "V>Tone",
+       "parameter_longname": "Vel > Air",
+       "parameter_shortname": "V>Air",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4588,7 +4604,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_tn_amt",
+     "text": "prepend p v_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4606,7 +4622,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_tn_amt",
+     "text": "prepend v_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4630,7 +4646,7 @@
       "",
       "float"
      ],
-     "varname": "v_tn_rise",
+     "varname": "v_air_hi",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -4640,8 +4656,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Tone Rise",
-       "parameter_shortname": "V>Tone Rise",
+       "parameter_longname": "Vel > Air Height",
+       "parameter_shortname": "V>Air Height",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4658,7 +4674,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_tn_rise",
+     "text": "prepend p v_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4676,7 +4692,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_tn_rise",
+     "text": "prepend v_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4700,7 +4716,7 @@
       "",
       "float"
      ],
-     "varname": "v_tn_spr",
+     "varname": "v_air_mot",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -4710,8 +4726,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Tone Spread",
-       "parameter_shortname": "V>Tone Sprea",
+       "parameter_longname": "Vel > Air Motion",
+       "parameter_shortname": "V>Air Motion",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4728,7 +4744,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_tn_spr",
+     "text": "prepend p v_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4746,7 +4762,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_tn_spr",
+     "text": "prepend v_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4770,7 +4786,7 @@
       "",
       "float"
      ],
-     "varname": "v_gt_amt",
+     "varname": "v_air_howl",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -4780,8 +4796,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Gate",
-       "parameter_shortname": "V>Gate",
+       "parameter_longname": "Vel > Air Howl",
+       "parameter_shortname": "V>Air Howl",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4798,7 +4814,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_gt_amt",
+     "text": "prepend p v_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4816,7 +4832,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_gt_amt",
+     "text": "prepend v_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4840,7 +4856,7 @@
       "",
       "float"
      ],
-     "varname": "v_gt_rate",
+     "varname": "v_tn_amt",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -4850,8 +4866,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Gate Rate",
-       "parameter_shortname": "V>Gate Rate",
+       "parameter_longname": "Vel > Tone",
+       "parameter_shortname": "V>Tone",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4868,7 +4884,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_gt_rate",
+     "text": "prepend p v_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4886,7 +4902,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_gt_rate",
+     "text": "prepend v_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4910,7 +4926,7 @@
       "",
       "float"
      ],
-     "varname": "v_gt_acc",
+     "varname": "v_tn_rise",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -4920,8 +4936,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Gate Accel",
-       "parameter_shortname": "V>Gate Accel",
+       "parameter_longname": "Vel > Tone Rise",
+       "parameter_shortname": "V>Tone Rise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -4938,7 +4954,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_gt_acc",
+     "text": "prepend p v_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4956,7 +4972,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_gt_acc",
+     "text": "prepend v_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -4980,7 +4996,7 @@
       "",
       "float"
      ],
-     "varname": "v_pan",
+     "varname": "v_tn_spr",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -4990,8 +5006,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Auto Pan",
-       "parameter_shortname": "V>Auto Pan",
+       "parameter_longname": "Vel > Tone Spread",
+       "parameter_shortname": "V>Tone Sprea",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5008,7 +5024,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_pan",
+     "text": "prepend p v_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5026,7 +5042,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_pan",
+     "text": "prepend v_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5050,7 +5066,7 @@
       "",
       "float"
      ],
-     "varname": "v_drv",
+     "varname": "v_gt_amt",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -5060,8 +5076,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Drive",
-       "parameter_shortname": "V>Drive",
+       "parameter_longname": "Vel > Gate",
+       "parameter_shortname": "V>Gate",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5078,7 +5094,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_drv",
+     "text": "prepend p v_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5096,7 +5112,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_drv",
+     "text": "prepend v_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5120,7 +5136,7 @@
       "",
       "float"
      ],
-     "varname": "v_crush",
+     "varname": "v_gt_rate",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -5130,8 +5146,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Crush",
-       "parameter_shortname": "V>Crush",
+       "parameter_longname": "Vel > Gate Rate",
+       "parameter_shortname": "V>Gate Rate",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5148,7 +5164,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_crush",
+     "text": "prepend p v_gt_rate",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5166,7 +5182,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_crush",
+     "text": "prepend v_gt_rate",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5190,7 +5206,7 @@
       "",
       "float"
      ],
-     "varname": "v_verb",
+     "varname": "v_gt_acc",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -5200,8 +5216,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Reverb",
-       "parameter_shortname": "V>Reverb",
+       "parameter_longname": "Vel > Gate Accel",
+       "parameter_shortname": "V>Gate Accel",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5218,7 +5234,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_verb",
+     "text": "prepend p v_gt_acc",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5236,7 +5252,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_verb",
+     "text": "prepend v_gt_acc",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5260,7 +5276,7 @@
       "",
       "float"
      ],
-     "varname": "v_size",
+     "varname": "v_pan",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -5270,8 +5286,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Reverb Size",
-       "parameter_shortname": "V>Reverb Siz",
+       "parameter_longname": "Vel > Auto Pan",
+       "parameter_shortname": "V>Auto Pan",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5288,7 +5304,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_size",
+     "text": "prepend p v_pan",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5306,7 +5322,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_size",
+     "text": "prepend v_pan",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5330,7 +5346,7 @@
       "",
       "float"
      ],
-     "varname": "v_width",
+     "varname": "v_comb",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -5340,8 +5356,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Width",
-       "parameter_shortname": "V>Width",
+       "parameter_longname": "Vel > Comb",
+       "parameter_shortname": "V>Comb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5358,7 +5374,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_width",
+     "text": "prepend p v_comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5376,7 +5392,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_width",
+     "text": "prepend v_comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5400,7 +5416,7 @@
       "",
       "float"
      ],
-     "varname": "v_level",
+     "varname": "v_cfb",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -5410,12 +5426,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Level",
-       "parameter_shortname": "V>Level",
+       "parameter_longname": "Vel > Comb Feedback",
+       "parameter_shortname": "V>Comb Feedb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.8
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -5428,7 +5444,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_level",
+     "text": "prepend p v_cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5446,7 +5462,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_level",
+     "text": "prepend v_cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5470,7 +5486,7 @@
       "",
       "float"
      ],
-     "varname": "v_swell",
+     "varname": "v_ring",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -5480,8 +5496,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Swell",
-       "parameter_shortname": "V>Swell",
+       "parameter_longname": "Vel > Ring Mod",
+       "parameter_shortname": "V>Ring Mod",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5498,7 +5514,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_swell",
+     "text": "prepend p v_ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5516,7 +5532,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_swell",
+     "text": "prepend v_ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5540,7 +5556,7 @@
       "",
       "float"
      ],
-     "varname": "v_tune",
+     "varname": "v_drv",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -5550,8 +5566,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Vel > Tune",
-       "parameter_shortname": "V>Tune",
+       "parameter_longname": "Vel > Drive",
+       "parameter_shortname": "V>Drive",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5568,7 +5584,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p v_tune",
+     "text": "prepend p v_drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5586,7 +5602,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend v_tune",
+     "text": "prepend v_drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5610,7 +5626,7 @@
       "",
       "float"
      ],
-     "varname": "k_len",
+     "varname": "v_crush",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -5620,8 +5636,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Length",
-       "parameter_shortname": "N>Length",
+       "parameter_longname": "Vel > Crush",
+       "parameter_shortname": "V>Crush",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5638,7 +5654,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_len",
+     "text": "prepend p v_crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5656,7 +5672,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_len",
+     "text": "prepend v_crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5680,7 +5696,7 @@
       "",
       "float"
      ],
-     "varname": "k_crv",
+     "varname": "v_verb",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -5690,8 +5706,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Build Curve",
-       "parameter_shortname": "N>Build Curv",
+       "parameter_longname": "Vel > Reverb",
+       "parameter_shortname": "V>Reverb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5708,7 +5724,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_crv",
+     "text": "prepend p v_verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5726,7 +5742,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_crv",
+     "text": "prepend v_verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5750,7 +5766,7 @@
       "",
       "float"
      ],
-     "varname": "k_rel",
+     "varname": "v_size",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -5760,8 +5776,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Release",
-       "parameter_shortname": "N>Release",
+       "parameter_longname": "Vel > Reverb Size",
+       "parameter_shortname": "V>Reverb Siz",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5778,7 +5794,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_rel",
+     "text": "prepend p v_size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5796,7 +5812,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_rel",
+     "text": "prepend v_size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5820,7 +5836,7 @@
       "",
       "float"
      ],
-     "varname": "k_fall",
+     "varname": "v_width",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -5830,8 +5846,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Fall",
-       "parameter_shortname": "N>Fall",
+       "parameter_longname": "Vel > Width",
+       "parameter_shortname": "V>Width",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5848,7 +5864,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_fall",
+     "text": "prepend p v_width",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5866,7 +5882,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_fall",
+     "text": "prepend v_width",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5890,7 +5906,7 @@
       "",
       "float"
      ],
-     "varname": "k_ride",
+     "varname": "v_level",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -5900,12 +5916,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Ride",
-       "parameter_shortname": "N>Ride",
+       "parameter_longname": "Vel > Level",
+       "parameter_shortname": "V>Level",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.8
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -5918,7 +5934,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_ride",
+     "text": "prepend p v_level",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5936,7 +5952,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_ride",
+     "text": "prepend v_level",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -5960,7 +5976,7 @@
       "",
       "float"
      ],
-     "varname": "k_nz_amt",
+     "varname": "v_swell",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -5970,8 +5986,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Noise",
-       "parameter_shortname": "N>Noise",
+       "parameter_longname": "Vel > Swell",
+       "parameter_shortname": "V>Swell",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -5988,7 +6004,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_nz_amt",
+     "text": "prepend p v_swell",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6006,7 +6022,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_nz_amt",
+     "text": "prepend v_swell",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6030,7 +6046,7 @@
       "",
       "float"
      ],
-     "varname": "k_nz_col",
+     "varname": "v_tune",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -6040,8 +6056,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Noise Color",
-       "parameter_shortname": "N>Noise Colo",
+       "parameter_longname": "Vel > Tune",
+       "parameter_shortname": "V>Tune",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6058,7 +6074,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_nz_col",
+     "text": "prepend p v_tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6076,7 +6092,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_nz_col",
+     "text": "prepend v_tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6100,7 +6116,7 @@
       "",
       "float"
      ],
-     "varname": "k_f_to",
+     "varname": "k_len",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -6110,8 +6126,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Filter To",
-       "parameter_shortname": "N>Filter To",
+       "parameter_longname": "Note > Length",
+       "parameter_shortname": "N>Length",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6128,7 +6144,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_f_to",
+     "text": "prepend p k_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6146,7 +6162,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_f_to",
+     "text": "prepend k_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6170,7 +6186,7 @@
       "",
       "float"
      ],
-     "varname": "k_f_from",
+     "varname": "k_crv",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -6180,8 +6196,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Filter From",
-       "parameter_shortname": "N>Filter Fro",
+       "parameter_longname": "Note > Build Curve",
+       "parameter_shortname": "N>Build Curv",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6198,7 +6214,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_f_from",
+     "text": "prepend p k_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6216,7 +6232,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_f_from",
+     "text": "prepend k_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6240,7 +6256,7 @@
       "",
       "float"
      ],
-     "varname": "k_f_res",
+     "varname": "k_rel",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -6250,8 +6266,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Resonance",
-       "parameter_shortname": "N>Resonance",
+       "parameter_longname": "Note > Release",
+       "parameter_shortname": "N>Release",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6268,7 +6284,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_f_res",
+     "text": "prepend p k_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6286,7 +6302,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_f_res",
+     "text": "prepend k_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6310,7 +6326,7 @@
       "",
       "float"
      ],
-     "varname": "k_f_type",
+     "varname": "k_fall",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -6320,8 +6336,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Filter Type",
-       "parameter_shortname": "N>Filter Typ",
+       "parameter_longname": "Note > Fall",
+       "parameter_shortname": "N>Fall",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6338,7 +6354,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_f_type",
+     "text": "prepend p k_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6356,7 +6372,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_f_type",
+     "text": "prepend k_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6380,7 +6396,7 @@
       "",
       "float"
      ],
-     "varname": "k_air_amt",
+     "varname": "k_ride",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -6390,8 +6406,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Air",
-       "parameter_shortname": "N>Air",
+       "parameter_longname": "Note > Ride",
+       "parameter_shortname": "N>Ride",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6408,7 +6424,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_air_amt",
+     "text": "prepend p k_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6426,7 +6442,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_air_amt",
+     "text": "prepend k_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6450,7 +6466,7 @@
       "",
       "float"
      ],
-     "varname": "k_air_hi",
+     "varname": "k_nz_amt",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -6460,8 +6476,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Air Height",
-       "parameter_shortname": "N>Air Height",
+       "parameter_longname": "Note > Noise",
+       "parameter_shortname": "N>Noise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6478,7 +6494,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_air_hi",
+     "text": "prepend p k_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6496,7 +6512,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_air_hi",
+     "text": "prepend k_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6520,7 +6536,7 @@
       "",
       "float"
      ],
-     "varname": "k_air_mot",
+     "varname": "k_nz_col",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -6530,8 +6546,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Air Motion",
-       "parameter_shortname": "N>Air Motion",
+       "parameter_longname": "Note > Noise Color",
+       "parameter_shortname": "N>Noise Colo",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6548,7 +6564,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_air_mot",
+     "text": "prepend p k_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6566,7 +6582,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_air_mot",
+     "text": "prepend k_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6590,7 +6606,7 @@
       "",
       "float"
      ],
-     "varname": "k_air_howl",
+     "varname": "k_f_to",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -6600,8 +6616,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Air Howl",
-       "parameter_shortname": "N>Air Howl",
+       "parameter_longname": "Note > Filter To",
+       "parameter_shortname": "N>Filter To",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6618,7 +6634,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_air_howl",
+     "text": "prepend p k_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6636,7 +6652,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_air_howl",
+     "text": "prepend k_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6660,7 +6676,7 @@
       "",
       "float"
      ],
-     "varname": "k_tn_amt",
+     "varname": "k_f_from",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -6670,8 +6686,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Tone",
-       "parameter_shortname": "N>Tone",
+       "parameter_longname": "Note > Filter From",
+       "parameter_shortname": "N>Filter Fro",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6688,7 +6704,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_tn_amt",
+     "text": "prepend p k_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6706,7 +6722,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_tn_amt",
+     "text": "prepend k_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6730,7 +6746,7 @@
       "",
       "float"
      ],
-     "varname": "k_tn_rise",
+     "varname": "k_f_res",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -6740,8 +6756,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Tone Rise",
-       "parameter_shortname": "N>Tone Rise",
+       "parameter_longname": "Note > Resonance",
+       "parameter_shortname": "N>Resonance",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6758,7 +6774,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_tn_rise",
+     "text": "prepend p k_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6776,7 +6792,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_tn_rise",
+     "text": "prepend k_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6800,7 +6816,7 @@
       "",
       "float"
      ],
-     "varname": "k_tn_spr",
+     "varname": "k_f_type",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -6810,8 +6826,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Tone Spread",
-       "parameter_shortname": "N>Tone Sprea",
+       "parameter_longname": "Note > Filter Type",
+       "parameter_shortname": "N>Filter Typ",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6828,7 +6844,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_tn_spr",
+     "text": "prepend p k_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6846,7 +6862,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_tn_spr",
+     "text": "prepend k_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6870,7 +6886,7 @@
       "",
       "float"
      ],
-     "varname": "k_gt_amt",
+     "varname": "k_air_amt",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -6880,8 +6896,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Gate",
-       "parameter_shortname": "N>Gate",
+       "parameter_longname": "Note > Air",
+       "parameter_shortname": "N>Air",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6898,7 +6914,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_gt_amt",
+     "text": "prepend p k_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6916,7 +6932,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_gt_amt",
+     "text": "prepend k_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6940,7 +6956,7 @@
       "",
       "float"
      ],
-     "varname": "k_gt_rate",
+     "varname": "k_air_hi",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -6950,8 +6966,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Gate Rate",
-       "parameter_shortname": "N>Gate Rate",
+       "parameter_longname": "Note > Air Height",
+       "parameter_shortname": "N>Air Height",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -6968,7 +6984,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_gt_rate",
+     "text": "prepend p k_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -6986,7 +7002,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_gt_rate",
+     "text": "prepend k_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7010,7 +7026,7 @@
       "",
       "float"
      ],
-     "varname": "k_gt_acc",
+     "varname": "k_air_mot",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -7020,8 +7036,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Gate Accel",
-       "parameter_shortname": "N>Gate Accel",
+       "parameter_longname": "Note > Air Motion",
+       "parameter_shortname": "N>Air Motion",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7038,7 +7054,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_gt_acc",
+     "text": "prepend p k_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7056,7 +7072,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_gt_acc",
+     "text": "prepend k_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7080,7 +7096,7 @@
       "",
       "float"
      ],
-     "varname": "k_pan",
+     "varname": "k_air_howl",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -7090,8 +7106,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Auto Pan",
-       "parameter_shortname": "N>Auto Pan",
+       "parameter_longname": "Note > Air Howl",
+       "parameter_shortname": "N>Air Howl",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7108,7 +7124,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_pan",
+     "text": "prepend p k_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7126,7 +7142,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_pan",
+     "text": "prepend k_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7150,7 +7166,7 @@
       "",
       "float"
      ],
-     "varname": "k_drv",
+     "varname": "k_tn_amt",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -7160,8 +7176,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Drive",
-       "parameter_shortname": "N>Drive",
+       "parameter_longname": "Note > Tone",
+       "parameter_shortname": "N>Tone",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7178,7 +7194,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_drv",
+     "text": "prepend p k_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7196,7 +7212,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_drv",
+     "text": "prepend k_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7220,7 +7236,7 @@
       "",
       "float"
      ],
-     "varname": "k_crush",
+     "varname": "k_tn_rise",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -7230,8 +7246,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Crush",
-       "parameter_shortname": "N>Crush",
+       "parameter_longname": "Note > Tone Rise",
+       "parameter_shortname": "N>Tone Rise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7248,7 +7264,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_crush",
+     "text": "prepend p k_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7266,7 +7282,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_crush",
+     "text": "prepend k_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7290,7 +7306,7 @@
       "",
       "float"
      ],
-     "varname": "k_verb",
+     "varname": "k_tn_spr",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -7300,8 +7316,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Reverb",
-       "parameter_shortname": "N>Reverb",
+       "parameter_longname": "Note > Tone Spread",
+       "parameter_shortname": "N>Tone Sprea",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7318,7 +7334,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_verb",
+     "text": "prepend p k_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7336,7 +7352,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_verb",
+     "text": "prepend k_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7360,7 +7376,7 @@
       "",
       "float"
      ],
-     "varname": "k_size",
+     "varname": "k_gt_amt",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -7370,8 +7386,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Reverb Size",
-       "parameter_shortname": "N>Reverb Siz",
+       "parameter_longname": "Note > Gate",
+       "parameter_shortname": "N>Gate",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7388,7 +7404,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_size",
+     "text": "prepend p k_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7406,7 +7422,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_size",
+     "text": "prepend k_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7430,7 +7446,7 @@
       "",
       "float"
      ],
-     "varname": "k_width",
+     "varname": "k_gt_rate",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -7440,8 +7456,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Width",
-       "parameter_shortname": "N>Width",
+       "parameter_longname": "Note > Gate Rate",
+       "parameter_shortname": "N>Gate Rate",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7458,7 +7474,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_width",
+     "text": "prepend p k_gt_rate",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7476,7 +7492,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_width",
+     "text": "prepend k_gt_rate",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7500,7 +7516,7 @@
       "",
       "float"
      ],
-     "varname": "k_level",
+     "varname": "k_gt_acc",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -7510,8 +7526,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Level",
-       "parameter_shortname": "N>Level",
+       "parameter_longname": "Note > Gate Accel",
+       "parameter_shortname": "N>Gate Accel",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7528,7 +7544,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_level",
+     "text": "prepend p k_gt_acc",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7546,7 +7562,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_level",
+     "text": "prepend k_gt_acc",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7570,7 +7586,7 @@
       "",
       "float"
      ],
-     "varname": "k_swell",
+     "varname": "k_pan",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -7580,8 +7596,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Swell",
-       "parameter_shortname": "N>Swell",
+       "parameter_longname": "Note > Auto Pan",
+       "parameter_shortname": "N>Auto Pan",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7598,7 +7614,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_swell",
+     "text": "prepend p k_pan",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7616,7 +7632,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_swell",
+     "text": "prepend k_pan",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7640,7 +7656,7 @@
       "",
       "float"
      ],
-     "varname": "k_tune",
+     "varname": "k_comb",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -7650,8 +7666,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Note > Tune",
-       "parameter_shortname": "N>Tune",
+       "parameter_longname": "Note > Comb",
+       "parameter_shortname": "N>Comb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7668,7 +7684,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p k_tune",
+     "text": "prepend p k_comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7686,7 +7702,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend k_tune",
+     "text": "prepend k_comb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7710,7 +7726,7 @@
       "",
       "float"
      ],
-     "varname": "r_len",
+     "varname": "k_cfb",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -7720,8 +7736,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Length",
-       "parameter_shortname": "R>Length",
+       "parameter_longname": "Note > Comb Feedback",
+       "parameter_shortname": "N>Comb Feedb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7738,7 +7754,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_len",
+     "text": "prepend p k_cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7756,7 +7772,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_len",
+     "text": "prepend k_cfb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7780,7 +7796,7 @@
       "",
       "float"
      ],
-     "varname": "r_crv",
+     "varname": "k_ring",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -7790,8 +7806,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Build Curve",
-       "parameter_shortname": "R>Build Curv",
+       "parameter_longname": "Note > Ring Mod",
+       "parameter_shortname": "N>Ring Mod",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7808,7 +7824,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_crv",
+     "text": "prepend p k_ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7826,7 +7842,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_crv",
+     "text": "prepend k_ring",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7850,7 +7866,7 @@
       "",
       "float"
      ],
-     "varname": "r_rel",
+     "varname": "k_drv",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -7860,8 +7876,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Release",
-       "parameter_shortname": "R>Release",
+       "parameter_longname": "Note > Drive",
+       "parameter_shortname": "N>Drive",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7878,7 +7894,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_rel",
+     "text": "prepend p k_drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7896,7 +7912,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_rel",
+     "text": "prepend k_drv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7920,7 +7936,7 @@
       "",
       "float"
      ],
-     "varname": "r_fall",
+     "varname": "k_crush",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -7930,8 +7946,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Fall",
-       "parameter_shortname": "R>Fall",
+       "parameter_longname": "Note > Crush",
+       "parameter_shortname": "N>Crush",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -7948,7 +7964,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_fall",
+     "text": "prepend p k_crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7966,7 +7982,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_fall",
+     "text": "prepend k_crush",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -7990,7 +8006,7 @@
       "",
       "float"
      ],
-     "varname": "r_ride",
+     "varname": "k_verb",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -8000,8 +8016,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Ride",
-       "parameter_shortname": "R>Ride",
+       "parameter_longname": "Note > Reverb",
+       "parameter_shortname": "N>Reverb",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8018,7 +8034,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_ride",
+     "text": "prepend p k_verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8036,7 +8052,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_ride",
+     "text": "prepend k_verb",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8060,7 +8076,7 @@
       "",
       "float"
      ],
-     "varname": "r_nz_amt",
+     "varname": "k_size",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -8070,8 +8086,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Noise",
-       "parameter_shortname": "R>Noise",
+       "parameter_longname": "Note > Reverb Size",
+       "parameter_shortname": "N>Reverb Siz",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8088,7 +8104,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_nz_amt",
+     "text": "prepend p k_size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8106,7 +8122,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_nz_amt",
+     "text": "prepend k_size",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8130,7 +8146,7 @@
       "",
       "float"
      ],
-     "varname": "r_nz_col",
+     "varname": "k_width",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -8140,12 +8156,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Noise Color",
-       "parameter_shortname": "R>Noise Colo",
+       "parameter_longname": "Note > Width",
+       "parameter_shortname": "N>Width",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.25
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8158,7 +8174,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_nz_col",
+     "text": "prepend p k_width",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8176,7 +8192,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_nz_col",
+     "text": "prepend k_width",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8200,7 +8216,7 @@
       "",
       "float"
      ],
-     "varname": "r_f_to",
+     "varname": "k_level",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -8210,12 +8226,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Filter To",
-       "parameter_shortname": "R>Filter To",
+       "parameter_longname": "Note > Level",
+       "parameter_shortname": "N>Level",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.12
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8228,7 +8244,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_f_to",
+     "text": "prepend p k_level",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8246,7 +8262,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_f_to",
+     "text": "prepend k_level",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8270,7 +8286,7 @@
       "",
       "float"
      ],
-     "varname": "r_f_from",
+     "varname": "k_swell",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -8280,8 +8296,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Filter From",
-       "parameter_shortname": "R>Filter Fro",
+       "parameter_longname": "Note > Swell",
+       "parameter_shortname": "N>Swell",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8298,7 +8314,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_f_from",
+     "text": "prepend p k_swell",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8316,7 +8332,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_f_from",
+     "text": "prepend k_swell",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8340,7 +8356,7 @@
       "",
       "float"
      ],
-     "varname": "r_f_res",
+     "varname": "k_tune",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -8350,8 +8366,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Resonance",
-       "parameter_shortname": "R>Resonance",
+       "parameter_longname": "Note > Tune",
+       "parameter_shortname": "N>Tune",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8368,7 +8384,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_f_res",
+     "text": "prepend p k_tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8386,7 +8402,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_f_res",
+     "text": "prepend k_tune",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8410,7 +8426,7 @@
       "",
       "float"
      ],
-     "varname": "r_f_type",
+     "varname": "r_len",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -8420,8 +8436,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Filter Type",
-       "parameter_shortname": "R>Filter Typ",
+       "parameter_longname": "Rnd > Length",
+       "parameter_shortname": "R>Length",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8438,7 +8454,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_f_type",
+     "text": "prepend p r_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8456,7 +8472,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_f_type",
+     "text": "prepend r_len",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8480,7 +8496,7 @@
       "",
       "float"
      ],
-     "varname": "r_air_amt",
+     "varname": "r_crv",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -8490,8 +8506,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Air",
-       "parameter_shortname": "R>Air",
+       "parameter_longname": "Rnd > Build Curve",
+       "parameter_shortname": "R>Build Curv",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8508,7 +8524,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_air_amt",
+     "text": "prepend p r_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8526,7 +8542,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_air_amt",
+     "text": "prepend r_crv",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8550,7 +8566,7 @@
       "",
       "float"
      ],
-     "varname": "r_air_hi",
+     "varname": "r_rel",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -8560,12 +8576,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Air Height",
-       "parameter_shortname": "R>Air Height",
+       "parameter_longname": "Rnd > Release",
+       "parameter_shortname": "R>Release",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.35
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8578,7 +8594,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_air_hi",
+     "text": "prepend p r_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8596,7 +8612,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_air_hi",
+     "text": "prepend r_rel",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8620,7 +8636,7 @@
       "",
       "float"
      ],
-     "varname": "r_air_mot",
+     "varname": "r_fall",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -8630,12 +8646,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Air Motion",
-       "parameter_shortname": "R>Air Motion",
+       "parameter_longname": "Rnd > Fall",
+       "parameter_shortname": "R>Fall",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.3
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8648,7 +8664,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_air_mot",
+     "text": "prepend p r_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8666,7 +8682,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_air_mot",
+     "text": "prepend r_fall",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8690,7 +8706,7 @@
       "",
       "float"
      ],
-     "varname": "r_air_howl",
+     "varname": "r_ride",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -8700,8 +8716,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Air Howl",
-       "parameter_shortname": "R>Air Howl",
+       "parameter_longname": "Rnd > Ride",
+       "parameter_shortname": "R>Ride",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8718,7 +8734,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_air_howl",
+     "text": "prepend p r_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8736,7 +8752,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_air_howl",
+     "text": "prepend r_ride",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8760,7 +8776,7 @@
       "",
       "float"
      ],
-     "varname": "r_tn_amt",
+     "varname": "r_nz_amt",
      "parameter_enable": 1,
      "patching_rect": [
       20,
@@ -8770,8 +8786,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Tone",
-       "parameter_shortname": "R>Tone",
+       "parameter_longname": "Rnd > Noise",
+       "parameter_shortname": "R>Noise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8788,7 +8804,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_tn_amt",
+     "text": "prepend p r_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8806,7 +8822,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_tn_amt",
+     "text": "prepend r_nz_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8830,7 +8846,7 @@
       "",
       "float"
      ],
-     "varname": "r_tn_rise",
+     "varname": "r_nz_col",
      "parameter_enable": 1,
      "patching_rect": [
       120,
@@ -8840,12 +8856,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Tone Rise",
-       "parameter_shortname": "R>Tone Rise",
+       "parameter_longname": "Rnd > Noise Color",
+       "parameter_shortname": "R>Noise Colo",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.25
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8858,7 +8874,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_tn_rise",
+     "text": "prepend p r_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8876,7 +8892,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_tn_rise",
+     "text": "prepend r_nz_col",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8900,7 +8916,7 @@
       "",
       "float"
      ],
-     "varname": "r_tn_spr",
+     "varname": "r_f_to",
      "parameter_enable": 1,
      "patching_rect": [
       220,
@@ -8910,12 +8926,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Tone Spread",
-       "parameter_shortname": "R>Tone Sprea",
+       "parameter_longname": "Rnd > Filter To",
+       "parameter_shortname": "R>Filter To",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.3
+        0.12
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -8928,7 +8944,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_tn_spr",
+     "text": "prepend p r_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8946,7 +8962,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_tn_spr",
+     "text": "prepend r_f_to",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -8970,7 +8986,7 @@
       "",
       "float"
      ],
-     "varname": "r_gt_amt",
+     "varname": "r_f_from",
      "parameter_enable": 1,
      "patching_rect": [
       320,
@@ -8980,8 +8996,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Gate",
-       "parameter_shortname": "R>Gate",
+       "parameter_longname": "Rnd > Filter From",
+       "parameter_shortname": "R>Filter Fro",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -8998,7 +9014,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_gt_amt",
+     "text": "prepend p r_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9016,7 +9032,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_gt_amt",
+     "text": "prepend r_f_from",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9040,7 +9056,7 @@
       "",
       "float"
      ],
-     "varname": "r_gt_rate",
+     "varname": "r_f_res",
      "parameter_enable": 1,
      "patching_rect": [
       420,
@@ -9050,8 +9066,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Gate Rate",
-       "parameter_shortname": "R>Gate Rate",
+       "parameter_longname": "Rnd > Resonance",
+       "parameter_shortname": "R>Resonance",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9068,7 +9084,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_gt_rate",
+     "text": "prepend p r_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9086,7 +9102,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_gt_rate",
+     "text": "prepend r_f_res",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9110,7 +9126,7 @@
       "",
       "float"
      ],
-     "varname": "r_gt_acc",
+     "varname": "r_f_type",
      "parameter_enable": 1,
      "patching_rect": [
       520,
@@ -9120,8 +9136,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Gate Accel",
-       "parameter_shortname": "R>Gate Accel",
+       "parameter_longname": "Rnd > Filter Type",
+       "parameter_shortname": "R>Filter Typ",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9138,7 +9154,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_gt_acc",
+     "text": "prepend p r_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9156,7 +9172,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_gt_acc",
+     "text": "prepend r_f_type",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9180,7 +9196,7 @@
       "",
       "float"
      ],
-     "varname": "r_pan",
+     "varname": "r_air_amt",
      "parameter_enable": 1,
      "patching_rect": [
       620,
@@ -9190,12 +9206,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Auto Pan",
-       "parameter_shortname": "R>Auto Pan",
+       "parameter_longname": "Rnd > Air",
+       "parameter_shortname": "R>Air",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0.3
+        0
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -9208,7 +9224,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_pan",
+     "text": "prepend p r_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9226,7 +9242,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_pan",
+     "text": "prepend r_air_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9250,7 +9266,7 @@
       "",
       "float"
      ],
-     "varname": "r_drv",
+     "varname": "r_air_hi",
      "parameter_enable": 1,
      "patching_rect": [
       720,
@@ -9260,12 +9276,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Drive",
-       "parameter_shortname": "R>Drive",
+       "parameter_longname": "Rnd > Air Height",
+       "parameter_shortname": "R>Air Height",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.35
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -9278,7 +9294,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_drv",
+     "text": "prepend p r_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9296,7 +9312,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_drv",
+     "text": "prepend r_air_hi",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9320,7 +9336,7 @@
       "",
       "float"
      ],
-     "varname": "r_crush",
+     "varname": "r_air_mot",
      "parameter_enable": 1,
      "patching_rect": [
       820,
@@ -9330,12 +9346,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Crush",
-       "parameter_shortname": "R>Crush",
+       "parameter_longname": "Rnd > Air Motion",
+       "parameter_shortname": "R>Air Motion",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.3
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -9348,7 +9364,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_crush",
+     "text": "prepend p r_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9366,7 +9382,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_crush",
+     "text": "prepend r_air_mot",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9390,7 +9406,7 @@
       "",
       "float"
      ],
-     "varname": "r_verb",
+     "varname": "r_air_howl",
      "parameter_enable": 1,
      "patching_rect": [
       920,
@@ -9400,8 +9416,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Reverb",
-       "parameter_shortname": "R>Reverb",
+       "parameter_longname": "Rnd > Air Howl",
+       "parameter_shortname": "R>Air Howl",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9418,7 +9434,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_verb",
+     "text": "prepend p r_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9436,7 +9452,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_verb",
+     "text": "prepend r_air_howl",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9460,7 +9476,7 @@
       "",
       "float"
      ],
-     "varname": "r_size",
+     "varname": "r_tn_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1020,
@@ -9470,8 +9486,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Reverb Size",
-       "parameter_shortname": "R>Reverb Siz",
+       "parameter_longname": "Rnd > Tone",
+       "parameter_shortname": "R>Tone",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9488,7 +9504,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_size",
+     "text": "prepend p r_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9506,7 +9522,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_size",
+     "text": "prepend r_tn_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9530,7 +9546,7 @@
       "",
       "float"
      ],
-     "varname": "r_width",
+     "varname": "r_tn_rise",
      "parameter_enable": 1,
      "patching_rect": [
       1120,
@@ -9540,8 +9556,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Width",
-       "parameter_shortname": "R>Width",
+       "parameter_longname": "Rnd > Tone Rise",
+       "parameter_shortname": "R>Tone Rise",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9558,7 +9574,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_width",
+     "text": "prepend p r_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9576,7 +9592,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_width",
+     "text": "prepend r_tn_rise",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9600,7 +9616,7 @@
       "",
       "float"
      ],
-     "varname": "r_level",
+     "varname": "r_tn_spr",
      "parameter_enable": 1,
      "patching_rect": [
       1220,
@@ -9610,12 +9626,12 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Level",
-       "parameter_shortname": "R>Level",
+       "parameter_longname": "Rnd > Tone Spread",
+       "parameter_shortname": "R>Tone Sprea",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
-        0
+        0.3
        ],
        "parameter_initial_enable": 1,
        "parameter_type": 0,
@@ -9628,7 +9644,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_level",
+     "text": "prepend p r_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9646,7 +9662,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_level",
+     "text": "prepend r_tn_spr",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9670,7 +9686,7 @@
       "",
       "float"
      ],
-     "varname": "r_swell",
+     "varname": "r_gt_amt",
      "parameter_enable": 1,
      "patching_rect": [
       1320,
@@ -9680,8 +9696,8 @@
      ],
      "saved_attribute_attributes": {
       "valueof": {
-       "parameter_longname": "Rnd > Swell",
-       "parameter_shortname": "R>Swell",
+       "parameter_longname": "Rnd > Gate",
+       "parameter_shortname": "R>Gate",
        "parameter_mmin": -1,
        "parameter_mmax": 1,
        "parameter_initial": [
@@ -9698,7 +9714,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend p r_swell",
+     "text": "prepend p r_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9716,7 +9732,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "prepend r_swell",
+     "text": "prepend r_gt_amt",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -9740,10 +9756,920 @@
       "",
       "float"
      ],
-     "varname": "r_tune",
+     "varname": "r_gt_rate",
      "parameter_enable": 1,
      "patching_rect": [
       20,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Gate Rate",
+       "parameter_shortname": "R>Gate Rate",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-409"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_gt_rate",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-410"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_gt_rate",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-411"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_gt_acc",
+     "parameter_enable": 1,
+     "patching_rect": [
+      120,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Gate Accel",
+       "parameter_shortname": "R>Gate Accel",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-412"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_gt_acc",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-413"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_gt_acc",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-414"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_pan",
+     "parameter_enable": 1,
+     "patching_rect": [
+      220,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Auto Pan",
+       "parameter_shortname": "R>Auto Pan",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0.3
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-415"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_pan",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      220,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-416"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_pan",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      220,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-417"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_comb",
+     "parameter_enable": 1,
+     "patching_rect": [
+      320,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Comb",
+       "parameter_shortname": "R>Comb",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-418"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_comb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      320,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-419"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_comb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      320,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-420"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_cfb",
+     "parameter_enable": 1,
+     "patching_rect": [
+      420,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Comb Feedback",
+       "parameter_shortname": "R>Comb Feedb",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-421"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_cfb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      420,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-422"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_cfb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      420,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-423"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_ring",
+     "parameter_enable": 1,
+     "patching_rect": [
+      520,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Ring Mod",
+       "parameter_shortname": "R>Ring Mod",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-424"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_ring",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      520,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-425"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_ring",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      520,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-426"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_drv",
+     "parameter_enable": 1,
+     "patching_rect": [
+      620,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Drive",
+       "parameter_shortname": "R>Drive",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-427"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_drv",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      620,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-428"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_drv",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      620,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-429"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_crush",
+     "parameter_enable": 1,
+     "patching_rect": [
+      720,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Crush",
+       "parameter_shortname": "R>Crush",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-430"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_crush",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      720,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-431"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_crush",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      720,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-432"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_verb",
+     "parameter_enable": 1,
+     "patching_rect": [
+      820,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Reverb",
+       "parameter_shortname": "R>Reverb",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-433"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_verb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      820,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-434"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_verb",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      820,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-435"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_size",
+     "parameter_enable": 1,
+     "patching_rect": [
+      920,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Reverb Size",
+       "parameter_shortname": "R>Reverb Siz",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-436"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_size",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      920,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-437"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_size",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      920,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-438"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_width",
+     "parameter_enable": 1,
+     "patching_rect": [
+      1020,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Width",
+       "parameter_shortname": "R>Width",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-439"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_width",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1020,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-440"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_width",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1020,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-441"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_level",
+     "parameter_enable": 1,
+     "patching_rect": [
+      1120,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Level",
+       "parameter_shortname": "R>Level",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-442"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_level",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1120,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-443"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_level",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1120,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-444"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_swell",
+     "parameter_enable": 1,
+     "patching_rect": [
+      1220,
+      1220,
+      44,
+      48
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Rnd > Swell",
+       "parameter_shortname": "R>Swell",
+       "parameter_mmin": -1,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 1,
+       "parameter_type": 0,
+       "parameter_unitstyle": 1
+      }
+     },
+     "id": "obj-445"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p r_swell",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1220,
+      1276,
+      90,
+      22
+     ],
+     "id": "obj-446"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend r_swell",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      1220,
+      1302,
+      90,
+      22
+     ],
+     "id": "obj-447"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.dial",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      "float"
+     ],
+     "varname": "r_tune",
+     "parameter_enable": 1,
+     "patching_rect": [
+      1320,
       1220,
       44,
       48
@@ -9762,7 +10688,7 @@
        "parameter_unitstyle": 1
       }
      },
-     "id": "obj-409"
+     "id": "obj-448"
     }
    },
    {
@@ -9775,12 +10701,12 @@
       ""
      ],
      "patching_rect": [
-      20,
+      1320,
       1276,
       90,
       22
      ],
-     "id": "obj-410"
+     "id": "obj-449"
     }
    },
    {
@@ -9793,12 +10719,12 @@
       ""
      ],
      "patching_rect": [
-      20,
+      1320,
       1302,
       90,
       22
      ],
-     "id": "obj-411"
+     "id": "obj-450"
     }
    },
    {
@@ -9818,7 +10744,7 @@
       110,
       22
      ],
-     "id": "obj-412"
+     "id": "obj-451"
     }
    },
    {
@@ -9836,7 +10762,7 @@
       70,
       22
      ],
-     "id": "obj-413"
+     "id": "obj-452"
     }
    },
    {
@@ -9854,7 +10780,7 @@
       70,
       22
      ],
-     "id": "obj-414"
+     "id": "obj-453"
     }
    },
    {
@@ -9884,7 +10810,7 @@
        "parameter_invisible": 1
       }
      },
-     "id": "obj-415"
+     "id": "obj-454"
     }
    },
    {
@@ -9902,7 +10828,7 @@
       100,
       22
      ],
-     "id": "obj-416"
+     "id": "obj-455"
     }
    },
    {
@@ -9920,7 +10846,7 @@
       70,
       22
      ],
-     "id": "obj-417"
+     "id": "obj-456"
     }
    },
    {
@@ -9938,7 +10864,7 @@
       42,
       22
      ],
-     "id": "obj-418"
+     "id": "obj-457"
     }
    },
    {
@@ -9956,7 +10882,7 @@
       91,
       22
      ],
-     "id": "obj-419"
+     "id": "obj-458"
     }
    },
    {
@@ -9974,7 +10900,7 @@
       91,
       22
      ],
-     "id": "obj-420"
+     "id": "obj-459"
     }
    },
    {
@@ -9992,7 +10918,7 @@
       84,
       22
      ],
-     "id": "obj-421"
+     "id": "obj-460"
     }
    },
    {
@@ -10010,7 +10936,7 @@
       105,
       22
      ],
-     "id": "obj-422"
+     "id": "obj-461"
     }
    },
    {
@@ -10028,7 +10954,7 @@
       98,
       22
      ],
-     "id": "obj-423"
+     "id": "obj-462"
     }
    },
    {
@@ -10046,7 +10972,7 @@
       90,
       22
      ],
-     "id": "obj-424"
+     "id": "obj-463"
     }
    },
    {
@@ -10064,7 +10990,7 @@
       98,
       22
      ],
-     "id": "obj-425"
+     "id": "obj-464"
     }
    },
    {
@@ -10082,7 +11008,7 @@
       90,
       22
      ],
-     "id": "obj-426"
+     "id": "obj-465"
     }
    },
    {
@@ -10103,7 +11029,7 @@
       77,
       22
      ],
-     "id": "obj-427"
+     "id": "obj-466"
     }
    },
    {
@@ -10121,7 +11047,7 @@
       84,
       22
      ],
-     "id": "obj-428"
+     "id": "obj-467"
     }
    }
   ],
@@ -10490,7 +11416,7 @@
     "patchline": {
      "source": [
       "obj-25",
-      127
+      140
      ],
      "destination": [
       "obj-26",
@@ -19765,6 +20691,30 @@
    {
     "patchline": {
      "source": [
+      "obj-25",
+      127
+     ],
+     "destination": [
+      "obj-412",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-412",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
       "obj-412",
       0
      ],
@@ -19781,6 +20731,18 @@
       0
      ],
      "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-412",
+      0
+     ],
+     "destination": [
       "obj-414",
       0
      ]
@@ -19790,6 +20752,906 @@
     "patchline": {
      "source": [
       "obj-414",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      128
+     ],
+     "destination": [
+      "obj-415",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-415",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-415",
+      0
+     ],
+     "destination": [
+      "obj-416",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-416",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-415",
+      0
+     ],
+     "destination": [
+      "obj-417",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-417",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      129
+     ],
+     "destination": [
+      "obj-418",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-418",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-418",
+      0
+     ],
+     "destination": [
+      "obj-419",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-419",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-418",
+      0
+     ],
+     "destination": [
+      "obj-420",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-420",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      130
+     ],
+     "destination": [
+      "obj-421",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-421",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-421",
+      0
+     ],
+     "destination": [
+      "obj-422",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-422",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-421",
+      0
+     ],
+     "destination": [
+      "obj-423",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-423",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      131
+     ],
+     "destination": [
+      "obj-424",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-424",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-424",
+      0
+     ],
+     "destination": [
+      "obj-425",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-425",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-424",
+      0
+     ],
+     "destination": [
+      "obj-426",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-426",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      132
+     ],
+     "destination": [
+      "obj-427",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-427",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-427",
+      0
+     ],
+     "destination": [
+      "obj-428",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-428",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-427",
+      0
+     ],
+     "destination": [
+      "obj-429",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-429",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      133
+     ],
+     "destination": [
+      "obj-430",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-430",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-430",
+      0
+     ],
+     "destination": [
+      "obj-431",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-431",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-430",
+      0
+     ],
+     "destination": [
+      "obj-432",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-432",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      134
+     ],
+     "destination": [
+      "obj-433",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-433",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-433",
+      0
+     ],
+     "destination": [
+      "obj-434",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-434",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-433",
+      0
+     ],
+     "destination": [
+      "obj-435",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-435",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      135
+     ],
+     "destination": [
+      "obj-436",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-436",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-436",
+      0
+     ],
+     "destination": [
+      "obj-437",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-437",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-436",
+      0
+     ],
+     "destination": [
+      "obj-438",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-438",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      136
+     ],
+     "destination": [
+      "obj-439",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-439",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-439",
+      0
+     ],
+     "destination": [
+      "obj-440",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-440",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-439",
+      0
+     ],
+     "destination": [
+      "obj-441",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-441",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      137
+     ],
+     "destination": [
+      "obj-442",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-442",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-442",
+      0
+     ],
+     "destination": [
+      "obj-443",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-443",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-442",
+      0
+     ],
+     "destination": [
+      "obj-444",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-444",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      138
+     ],
+     "destination": [
+      "obj-445",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-445",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-445",
+      0
+     ],
+     "destination": [
+      "obj-446",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-446",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-445",
+      0
+     ],
+     "destination": [
+      "obj-447",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-447",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-25",
+      139
+     ],
+     "destination": [
+      "obj-448",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-5",
+      0
+     ],
+     "destination": [
+      "obj-448",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-448",
+      0
+     ],
+     "destination": [
+      "obj-449",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-449",
+      0
+     ],
+     "destination": [
+      "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-448",
+      0
+     ],
+     "destination": [
+      "obj-450",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-450",
+      0
+     ],
+     "destination": [
+      "obj-2",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-451",
+      0
+     ],
+     "destination": [
+      "obj-452",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-452",
+      0
+     ],
+     "destination": [
+      "obj-453",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-453",
       0
      ],
      "destination": [
@@ -19805,7 +21667,7 @@
       6
      ],
      "destination": [
-      "obj-416",
+      "obj-455",
       0
      ]
     }
@@ -19813,11 +21675,11 @@
    {
     "patchline": {
      "source": [
-      "obj-416",
+      "obj-455",
       0
      ],
      "destination": [
-      "obj-415",
+      "obj-454",
       0
      ]
     }
@@ -19825,7 +21687,7 @@
    {
     "patchline": {
      "source": [
-      "obj-415",
+      "obj-454",
       0
      ],
      "destination": [
@@ -19841,7 +21703,7 @@
       0
      ],
      "destination": [
-      "obj-417",
+      "obj-456",
       0
      ]
     }
@@ -19849,11 +21711,11 @@
    {
     "patchline": {
      "source": [
-      "obj-417",
+      "obj-456",
       0
      ],
      "destination": [
-      "obj-418",
+      "obj-457",
       0
      ]
     }
@@ -19861,11 +21723,11 @@
    {
     "patchline": {
      "source": [
-      "obj-418",
+      "obj-457",
       0
      ],
      "destination": [
-      "obj-415",
+      "obj-454",
       0
      ]
     }
@@ -19877,7 +21739,7 @@
       0
      ],
      "destination": [
-      "obj-419",
+      "obj-458",
       0
      ]
     }
@@ -19889,7 +21751,7 @@
       1
      ],
      "destination": [
-      "obj-420",
+      "obj-459",
       0
      ]
     }
@@ -19897,11 +21759,11 @@
    {
     "patchline": {
      "source": [
-      "obj-419",
+      "obj-458",
       0
      ],
      "destination": [
-      "obj-421",
+      "obj-460",
       0
      ]
     }
@@ -19909,11 +21771,11 @@
    {
     "patchline": {
      "source": [
-      "obj-420",
+      "obj-459",
       0
      ],
      "destination": [
-      "obj-421",
+      "obj-460",
       1
      ]
     }
@@ -19921,11 +21783,11 @@
    {
     "patchline": {
      "source": [
-      "obj-421",
+      "obj-460",
       0
      ],
      "destination": [
-      "obj-422",
+      "obj-461",
       0
      ]
     }
@@ -19933,7 +21795,7 @@
    {
     "patchline": {
      "source": [
-      "obj-422",
+      "obj-461",
       0
      ],
      "destination": [
@@ -19949,7 +21811,7 @@
       2
      ],
      "destination": [
-      "obj-423",
+      "obj-462",
       0
      ]
     }
@@ -19957,11 +21819,11 @@
    {
     "patchline": {
      "source": [
-      "obj-423",
+      "obj-462",
       0
      ],
      "destination": [
-      "obj-424",
+      "obj-463",
       0
      ]
     }
@@ -19969,7 +21831,7 @@
    {
     "patchline": {
      "source": [
-      "obj-424",
+      "obj-463",
       0
      ],
      "destination": [
@@ -19985,7 +21847,7 @@
       3
      ],
      "destination": [
-      "obj-425",
+      "obj-464",
       0
      ]
     }
@@ -19993,11 +21855,11 @@
    {
     "patchline": {
      "source": [
-      "obj-425",
+      "obj-464",
       0
      ],
      "destination": [
-      "obj-426",
+      "obj-465",
       0
      ]
     }
@@ -20005,7 +21867,7 @@
    {
     "patchline": {
      "source": [
-      "obj-426",
+      "obj-465",
       0
      ],
      "destination": [
@@ -20021,7 +21883,7 @@
       0
      ],
      "destination": [
-      "obj-427",
+      "obj-466",
       0
      ]
     }
@@ -20029,11 +21891,11 @@
    {
     "patchline": {
      "source": [
-      "obj-427",
+      "obj-466",
       1
      ],
      "destination": [
-      "obj-428",
+      "obj-467",
       0
      ]
     }
@@ -20041,7 +21903,7 @@
    {
     "patchline": {
      "source": [
-      "obj-428",
+      "obj-467",
       0
      ],
      "destination": [
