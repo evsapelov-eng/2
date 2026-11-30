@@ -141,7 +141,7 @@ header.sm .logo{width:92px}
 @keyframes trail{0%{stroke-dashoffset:101;opacity:1}5.6%{stroke-dashoffset:0;opacity:1}7.35%,100%{stroke-dashoffset:0;opacity:0}}
 @keyframes head{0%{stroke-dashoffset:14}5.6%,100%{stroke-dashoffset:-100}}
 .ch{position:relative}
-.ch::after{content:attr(data-c);position:absolute;left:0;top:0;color:transparent;-webkit-text-stroke:1.5px #ff3b4b;text-shadow:0 0 12px rgba(255,30,50,.55);pointer-events:none;opacity:0;animation:zap 20s linear infinite both;animation-delay:var(--z)}
+.ch::after{content:attr(data-c);position:absolute;left:0;top:0;color:transparent;-webkit-text-stroke:1.5px #ff3b4b;pointer-events:none;opacity:0;animation:zap 20s linear infinite both;animation-delay:var(--z)}
 @keyframes zap{0%{opacity:0}.21%{opacity:1}1.12%{opacity:.42}4.9%{opacity:.42}7%,100%{opacity:0}}
 .ln{display:block}
 .ln .w{display:inline-block;white-space:nowrap}
