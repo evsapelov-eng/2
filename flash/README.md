@@ -1,4 +1,4 @@
-# AERO — riser / noise sweep generator (Max for Live Instrument)
+# FLASH — riser / noise sweep generator (Max for Live Instrument)
 
 Risers, whooshes, wind, uplifters and downlifters for Ableton Live 12: the transitions that lead a track into a
 build-up or a drop. One gen~ voice driven by a single PROGRESS (0 → 1 over LENGTH, tempo-synced, shaped by CURVE —
@@ -15,15 +15,15 @@ Built on STØMP's pipeline (one gen~ codebox, Params by message, hidden live.dia
 |---|---|
 | `tools/spec.py` | the parameter table (single source) |
 | `gen/voice.part.genexpr` | the voice DSP, hand-written |
-| `gen/aero.genexpr` | GENERATED engine (`npm run gen`) — what goes into the codebox |
-| `js/aero_ui.js` | panel; its SPEC block is generated |
+| `gen/flash.genexpr` | GENERATED engine (`npm run gen`) — what goes into the codebox |
+| `js/flash_ui.js` | panel; its SPEC block is generated |
 | `tools/build_device.py` | patch + `.amxd` (type `iiii`) + zip |
-| `tools/render.js` | offline render of every preset → `renders/aero_demo.wav` + level / brightness numbers |
+| `tools/render.js` | offline render of every preset → `renders/flash_demo.wav` + level / brightness numbers |
 | `tests/` | engine (through `tools/genexpr.js`, which also lints gen~ rules), patch, panel |
 
 ```
 npm test      # spec → engine up to date + all tests
-npm run dist  # dist/AERO_v<version>_test_build.zip
+npm run dist  # dist/FLASH_v<version>_test_build.zip
 npm run render [name]
 ```
 Status: STATIC VALID + 35 tests + offline renders. Not yet opened in Max / Live.

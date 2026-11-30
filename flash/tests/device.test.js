@@ -5,7 +5,7 @@ const assert = require("node:assert");
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, "..");
 cp.execFileSync("python3", [path.join(ROOT, "tools", "build_device.py")]);
-const pat = JSON.parse(fs.readFileSync(path.join(ROOT, "max", "aero_main.maxpat"), "utf8")).patcher;
+const pat = JSON.parse(fs.readFileSync(path.join(ROOT, "max", "flash_main.maxpat"), "utf8")).patcher;
 const boxes = Object.fromEntries(pat.boxes.map((b) => [b.box.id, b.box]));
 const byText = (t) => pat.boxes.map((b) => b.box).filter((b) => b.text === t);
 const one = (t) => { const r = byText(t); assert.strictEqual(r.length, 1, t); return r[0]; };
@@ -50,7 +50,7 @@ test("the RISE pad, the tempo and the slots: panel -> route -> gen~ / counters /
   assert.strictEqual(df.text, "deferlow");
   assert.strictEqual(msg.text, "liveinit");
   assert.ok(links(msg, 0).includes(ui), "LiveAPI is started only after live.thisdevice");
-  const ps = one("pattr aero_slots");
+  const ps = one("pattr flash_slots");
   assert.strictEqual(ps.saved_attribute_attributes.valueof.parameter_type, 3);
   assert.ok(links(ps, 0).includes(ui));
   assert.ok(links(links(rt2, 6)[0], 0).includes(ps));
@@ -66,7 +66,7 @@ test("gen~ -> plugout~; progress and state go to the panel", () => {
 });
 
 test("every knob, switch, source amount and cable depth is a Live parameter with the engine's default", () => {
-  const code = fs.readFileSync(path.join(ROOT, "gen", "aero.genexpr"), "utf8");
+  const code = fs.readFileSync(path.join(ROOT, "gen", "flash.genexpr"), "utf8");
   const dials = pat.boxes.map((b) => b.box).filter((b) => b.maxclass === "live.dial");
   const names = spec.k.concat(spec.s, spec.d);
   assert.strictEqual(dials.length, names.length);
@@ -88,7 +88,7 @@ test("gen~ codebox holds the engine (ASCII, no comments); the panel is a version
   assert.ok(cb.code.includes("Param ktrig(0);") && cb.code.includes("Param bpm(120"));
   assert.ok(cb.code.length < 32000, "codebox text " + cb.code.length + " (FLOCK: keep it under 32767)");
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"))).version.replace(/\./g, "_");
-  assert.strictEqual(ui.filename, "aero_ui_" + v + ".js");
+  assert.strictEqual(ui.filename, "flash_ui_" + v + ".js");
   const W = require("../tools/preview").boot().ctx.W0;
   assert.deepStrictEqual(ui.presentation_rect, [0, 0, W, 169]);
   assert.strictEqual(pat.devicewidth, W);

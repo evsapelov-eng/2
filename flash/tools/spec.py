@@ -1,9 +1,9 @@
-"""AERO — the one table of sound parameters.
+"""FLASH — the one table of sound parameters.
 
-tools/make_engine.py writes from it: the Params + modulation block of gen/aero.genexpr and the
-SPEC block of js/aero_ui.js. tools/build_device.py makes the Live parameters from it.
+tools/make_engine.py writes from it: the Params + modulation block of gen/flash.genexpr and the
+SPEC block of js/flash_ui.js. tools/build_device.py makes the Live parameters from it.
 Every sound knob is 0..1 inside the engine; the maps to bars / Hz / dB are in the engine
-(gen/voice.part.genexpr) and, the same formulas, in the panel (js/aero_ui.js valueText / model).
+(gen/voice.part.genexpr) and, the same formulas, in the panel (js/flash_ui.js valueText / model).
 """
 
 # knobs (modulation destinations): (name, section, panel label, Live long name, default)

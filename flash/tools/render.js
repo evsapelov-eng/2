@@ -1,10 +1,10 @@
-// Offline render of the real engine (gen/aero.genexpr via tools/genexpr.js) — every panel preset:
-// a note held for the whole build at 128 BPM, then let go (release + tail) → renders/aero_demo.wav + numbers. NOT Max.
+// Offline render of the real engine (gen/flash.genexpr via tools/genexpr.js) — every panel preset:
+// a note held for the whole build at 128 BPM, then let go (release + tail) → renders/flash_demo.wav + numbers. NOT Max.
 "use strict";
 const fs = require("fs"), path = require("path");
 const { GenPatch } = require("./genexpr");
 const { boot } = require("./preview");
-const SR = 48000, BPM = 128, SRC = fs.readFileSync(path.join(__dirname, "..", "gen", "aero.genexpr"), "utf8");
+const SR = 48000, BPM = 128, SRC = fs.readFileSync(path.join(__dirname, "..", "gen", "flash.genexpr"), "utf8");
 function presetValues(i) {   // what the panel sends for preset i
   const ui = boot(); ui.out.length = 0; ui.ctx.loadPreset(i);
   const o = {}; for (const [, n, v] of ui.out) o[n] = v; return { name: ui.ctx.presetName, vals: o, count: ui.ctx.PRESETS.length, ui };
@@ -57,7 +57,7 @@ if (require.main === module) {
       "| tail -1s dB", rmsDb(r.L, r.L.length - SR, r.L.length).toFixed(1));
     allL.push(r.L); allR.push(r.R);
   }
-  const out = path.join(__dirname, "..", "renders", only ? "aero_" + only.toLowerCase().replace(/\W+/g, "_") + ".wav" : "aero_demo.wav");
+  const out = path.join(__dirname, "..", "renders", only ? "flash_" + only.toLowerCase().replace(/\W+/g, "_") + ".wav" : "flash_demo.wav");
   wav(out, cat(allL), cat(allR));
   console.log("wrote", path.relative(process.cwd(), out));
 }

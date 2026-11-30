@@ -1,4 +1,4 @@
-// AERO (copied from STØMP / FLØCK) — runs gen~ codebox (GenExpr) code in node for tests. NOT Max.
+// FLASH (copied from STØMP / FLØCK) — runs gen~ codebox (GenExpr) code in node for tests. NOT Max.
 //
 // The engine (gen/flock.genexpr) is written in a deliberately small GenExpr subset so that
 // this translator can execute the very same text:

@@ -1,11 +1,11 @@
-// The real engine (gen/aero.genexpr) run in node through tools/genexpr.js (which also lints the gen~
+// The real engine (gen/flash.genexpr) run in node through tools/genexpr.js (which also lints the gen~
 // rules FLOCK learned in Max). NOT Max: proves the maths and logic.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs"), path = require("path");
 const { GenPatch } = require("../tools/genexpr");
-const SRC = fs.readFileSync(path.join(__dirname, "..", "gen", "aero.genexpr"), "utf8");
+const SRC = fs.readFileSync(path.join(__dirname, "..", "gen", "flash.genexpr"), "utf8");
 const SR = 48000;
 function eng(params = {}, sr = SR, seed = 5) {
   const g = new GenPatch(SRC, { sr, seed });

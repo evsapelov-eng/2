@@ -1,6 +1,6 @@
-# AERO — rules for Claude Code
-- Parameters live in `tools/spec.py`; the voice in `gen/voice.part.genexpr`. Never edit `gen/aero.genexpr`
-  or the SPEC block of `js/aero_ui.js` by hand: `npm run gen`. Every History is listed after `// ===== state =====`.
+# FLASH — rules for Claude Code
+- Parameters live in `tools/spec.py`; the voice in `gen/voice.part.genexpr`. Never edit `gen/flash.genexpr`
+  or the SPEC block of `js/flash_ui.js` by hand: `npm run gen`. Every History is listed after `// ===== state =====`.
 - gen~ subset (FLØCK's lessons from real Max): functions first, then Param/Data/History; History written only
   at the top level at the end; no loops; no exponent literals (1e-9); no gen~ operator names as locals.
   `tools/genexpr.js` lints this — the tests fail on a violation. Keep the codebox under 32767 characters.

@@ -1,4 +1,4 @@
-// AERO — riser panel for [jsui] (mgraphics, ES5). One panel in Live's device strip (width W0, computed from the columns, x 169).
+// FLASH — riser panel for [jsui] (mgraphics, ES5). One panel in Live's device strip (width W0, computed from the columns, x 169).
 // The knobs here are only a face: every value lives in a hidden live.dial / live.toggle (Live parameter:
 // automation, presets, Push). Dragging sends "<name> <value>" to it; it sends "p <name> <value>" back.
 // From the patch: "note <pitch> <velocity>" (MIDI in), "hitno <n>" (the rise counter), "prog <0..1>" and
@@ -126,7 +126,7 @@ function liveinit() {
     tempoApi = new LiveAPI(function (a) { if (a && a[0] === "tempo") setBpm(a[1]); }, "live_set");
     tempoApi.property = "tempo";
     setBpm(tempoApi.get("tempo"));
-  } catch (e) { if (typeof post === "function") post("AERO panel: tempo: " + e + "\n"); }
+  } catch (e) { if (typeof post === "function") post("FLASH panel: tempo: " + e + "\n"); }
 }
 
 // the value a knob had on the last rise: the knob + velocity / note / random, as the engine computes it
@@ -365,19 +365,20 @@ function switchPill(x, y, w, name, lab) {
   hit({ x: x, y: y, w: w, h: 12, kind: "switch", name: name });
 }
 
-// logo: AERO, the O is a gust — three wind lines curling into it; it breathes while a rise sounds
+// logo: FLASH and a spark in front of it: a star of rays that grows and lights up while a rise sounds
 function drawLogo(x, y) {
-  var k = stateNow > 0 ? progNow : 0;
-  text("AER", x, y, 17, C.ink, true);
-  var ox = x + tw("AER", 17, true) + 10, oy = y - 6, r = 6.4;
-  circle(ox, oy, r, C.ink, false, 2.2);
-  arc(ox, oy, r * 0.5, Math.PI * 0.2, Math.PI * (1.6 + 0.8 * k), C.accent, 1.6);
-  for (var i = 0; i < 3; i++) line(x - 20 + i * 3, y - 10 + i * 4, x - 4, y - 10 + i * 4, C.accent, 1.4, 0.4 + 0.6 * (i === 1 ? 1 : k));   // gust lines
+  var k = stateNow > 0 ? progNow : 0, cx = x - 12, cy = y - 6, r = 4 + 3 * k;
+  for (var i = 0; i < 8; i++) {
+    var a = i * Math.PI / 4, l = i % 2 ? r * 0.6 : r * 1.25;
+    line(cx + Math.cos(a) * 1.5, cy + Math.sin(a) * 1.5, cx + Math.cos(a) * l, cy + Math.sin(a) * l, C.accent, 1.4, 0.5 + 0.5 * (i % 2 ? k : 1));
+  }
+  circle(cx, cy, 1.8 + k, C.ink, true);
+  text("FLASH", x, y, 17, C.ink, true);
 }
 
 function paintLeft() {
   var L = 10, LW = LEFT_W - 14, cx = L + LW / 2;
-  drawLogo(30, 27);
+  drawLogo(32, 27);
   // preset: < NAME >
   rect(L, 36, LW, 18, C.panel, true); rect(L, 36, LW, 18, C.line, false);
   textC("<", L + 8, 48.5, 9, C.mid, true); textC(">", L + LW - 8, 48.5, 9, C.mid, true);
@@ -584,7 +585,7 @@ var reported = {};
 var lastError = "";
 function safe(fn, arg) {
   try { fn(arg); } catch (e) {
-    var msg = "AERO panel: " + (fn.name || "part") + ": " + e;
+    var msg = "FLASH panel: " + (fn.name || "part") + ": " + e;
     if (!reported[msg]) { reported[msg] = 1; if (typeof post === "function") post(msg + "\n"); }
     lastError = msg;
   }

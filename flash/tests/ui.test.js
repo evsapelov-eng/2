@@ -1,4 +1,4 @@
-// The panel (js/aero_ui.js) in node with an mgraphics shim. NOT Max.
+// The panel (js/flash_ui.js) in node with an mgraphics shim. NOT Max.
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert");
