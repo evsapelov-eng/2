@@ -1,0 +1,316 @@
+// ===== the voice (hand-written; make_engine.py puts it after the generated modulation block) =====
+// Every e_<knob> is the knob 0..1 (smoothed) + this rise's velocity/note/random offset, clamped 0..1.
+// One idea runs everything: the PROGRESS pe (0 -> 1 over LENGTH, shaped by CURVE, or the RIDE knob in MAN mode).
+// The filter, the air, the tone pitch, the gate speed, the drive, the width and the level all ride on it.
+dt = 1 / samplerate;
+nyq = samplerate * 0.45;
+beat = 60 / clamp(bpm, 20, 999);
+man = sw_man > 0.5;
+oneshot = sw_shot > 0.5;
+
+// ---- LENGTH: SYNC = 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64 beats (1 beat .. 16 bars); free = 0.25 .. 32 s ----
+li = floor(e_len * 12.999);
+lodd = li - 2 * floor(li * 0.5);
+lbeats = lodd > 0.5 ? 1.5 * pw2((li - 1) * 0.5) : pw2(li * 0.5);
+blen = sw_sync > 0.5 ? lbeats * beat : 0.25 * pw2(e_len * 7);
+
+// ---- the build: time since the note-on, progress x, the CURVE (x ^ 2^((CURVE - 0.5) * 6)) ----
+tt_n = trig ? 0 : min(tt + dt, 3600);
+x = clamp(tt_n / blen, 0, 1);
+xcv = pow(x, pw2((e_crv - 0.5) * 6));
+pbuild = man ? e_ride : xcv;
+
+// ---- the release: note-off of the sounding note (GATE mode), or the end of the build (1SHOT) ----
+// MAN: always the note-off. During the release the sweep goes back down by FALL and the level fades out.
+offme = offev && (abs(koffp - knote) < 0.5 || koffp < -1.5);   // koffp -2 = all notes off
+relgo = man ? offme : (oneshot ? x >= 1 : offme);
+rl_n = trig ? ((offme && (man || !oneshot)) ? 1 : 0) : ((rl > 0.5 || relgo) ? 1 : 0);   // a note shorter than one block still ends
+rt_n = (trig || rl_n < 0.5) ? 0 : min(rt + dt, 3600);
+px0_n = (trig || rl < 0.5) ? pbuild : px0;         // the progress where the release started
+rlen = 0.01 * pw2(e_rel * 10);            // 10 ms .. 10 s
+rx = clamp(rt_n / rlen, 0, 1);
+renv = rl_n > 0.5 ? (1 - rx) * (1 - rx) : 1;
+pnow = rl_n > 0.5 ? px0_n * (1 - e_fall * rx) : pbuild;
+act_n = trig ? 1 : ((rl_n > 0.5 && rx >= 1) ? 0 : act);
+// smoothed (6 ms): a retrigger from the top back to 0 glides instead of jumping
+pe_n = pe + (pnow - pe) * (1 - exp(-dt / 0.006));
+pv = clamp(pe_n, 0, 1);
+
+// ---- level: SWELL = how much it grows (0 = flat .. 1 = from silence), the release fade; smoothed 4 ms ----
+vol = 1 - e_swell + e_swell * pow(pv, 1.6);
+atk = min(1, tt_n / 0.004);
+gtar = act_n * renv * atk * vol;
+am_n = am + (gtar - am) * (1 - exp(-dt / 0.004));
+
+// ---- stereo noise: two generators, WIDTH (grows with the build) blends the right one from L-copy to independent ----
+w1 = noise();
+w2 = noise();
+wid = e_width * (0.3 + 0.7 * pv);
+wa_ = wid * 1.5707963;
+nA = w1;
+nB = w1 * cos(wa_) + w2 * sin(wa_);
+// COLOR: 0 = dark (low-passed at 500 Hz, level-matched) .. 0.5 = white .. 1 = bright (first difference)
+dka = 1 - exp(-twopi * 500 * dt);
+dkg = sqrt((2 - dka) / dka);
+dkA_n = dkA + (nA - dkA) * dka;
+dkB_n = dkB + (nB - dkB) * dka;
+brA = (nA - pnA) * 0.7071;
+brB = (nB - pnB) * 0.7071;
+cw = e_nz_col * 2 - 1;
+wdk = max(0, -cw);
+wbr = max(0, cw);
+wwh = 1 - abs(cw);
+gnz = e_nz_amt * e_nz_amt * 1.4;
+nzA = (dkA_n * dkg * wdk + nA * wwh + brA * wbr) * gnz;
+nzB = (dkB_n * dkg * wdk + nB * wwh + brB * wbr) * gnz;
+
+// ---- TONE: the MIDI note (+ TUNE) rising by RISE (0 .. +36 st) with the build ----
+fbase = 440 * pw2((knote - 69 + (e_tune - 0.5) * 48) / 12);
+rst = e_tn_rise * 36 * pv;
+ftn = min(fbase * pw2(rst / 12), nyq);
+// supersaw: 3 band-limited saws, SPREAD = 0 .. 50 cents apart, the outer two left / right
+dtn = e_tn_spr * 0.5;
+fsa = ftn;
+fsb = min(ftn * pw2(dtn / 12), nyq);
+fsc = min(ftn * pw2(-dtn / 12), nyq);
+ia = fsa * dt;
+ib = fsb * dt;
+ic = fsc * dt;
+oa_n = fract(oa + ia);
+ob_n = fract(ob + ib);
+oc_n = fract(oc + ic);
+sa = 2 * oa_n - 1 - pblep(oa_n, max(ia, 0.000001));
+sb = 2 * ob_n - 1 - pblep(ob_n, max(ib, 0.000001));
+sc = 2 * oc_n - 1 - pblep(oc_n, max(ic, 0.000001));
+ssL = (sa + sb * (0.35 + 0.65 * e_tn_spr) + sc * (1 - wid) * 0.6) * 0.42;
+ssR = (sa + sc * (0.35 + 0.65 * e_tn_spr) + sb * (1 - wid) * 0.6) * 0.42;
+// SHEP: four sines an octave apart over 4 octaves, all gliding up by RISE; each fades in at the bottom and out
+// at the top (raised cosine over its place), so the rise never seems to end. The note is the centre.
+spos = rst / 48;
+q1 = fract(spos);
+q2 = fract(spos + 0.25);
+q3 = fract(spos + 0.5);
+q4 = fract(spos + 0.75);
+h1_n = fract(h1 + min(fbase * pw2(q1 * 4 - 2), nyq) * dt);
+h2_n = fract(h2 + min(fbase * pw2(q2 * 4 - 2), nyq) * dt);
+h3_n = fract(h3 + min(fbase * pw2(q3 * 4 - 2), nyq) * dt);
+h4_n = fract(h4 + min(fbase * pw2(q4 * 4 - 2), nyq) * dt);
+z1 = sin(twopi * h1_n) * (0.5 - 0.5 * cos(twopi * q1));
+z2 = sin(twopi * h2_n) * (0.5 - 0.5 * cos(twopi * q2));
+z3 = sin(twopi * h3_n) * (0.5 - 0.5 * cos(twopi * q3));
+z4 = sin(twopi * h4_n) * (0.5 - 0.5 * cos(twopi * q4));
+shL = (z1 + z3 + (z2 + z4) * (1 - wid)) * 0.55;
+shR = (z2 + z4 + (z1 + z3) * (1 - wid)) * 0.55;
+shp_ = sw_shep > 0.5;
+gtn = e_tn_amt * e_tn_amt;
+tnL = (shp_ ? shL : ssL) * gtn;
+tnR = (shp_ ? shR : ssR) * gtn;
+
+// ---- FILTER: two state-variable stages in series (24 dB/oct), cutoff FROM -> TO along the build (log).
+// Stage 1 is plain (Butterworth-like), stage 2 carries RESO. TYPE morphs LP .. BP .. HP in both. ----
+flog = e_f_from + (e_f_to - e_f_from) * pv;
+fc = min(30 * pw2(flog * 9.3), samplerate * 0.42);
+fg = tan(pi * fc * dt);
+fk = 2 - 1.94 * e_f_res;
+ft = e_f_type;
+wlp = max(0, 1 - ft * 2);
+whp = max(0, ft * 2 - 1);
+wbp = 1 - wlp - whp;
+fb1 = 1 / (1 + fg * (fg + 1.414));
+fb2 = fg * fb1;
+fb3 = fg * fb2;
+fa1 = 1 / (1 + fg * (fg + fk));
+fa2 = fg * fa1;
+fa3 = fg * fa2;
+xA = nzA + tnL;
+xB = nzB + tnR;
+u3A = xA - gA2;
+u1A = fb1 * gA1 + fb2 * u3A;
+u2A = gA2 + fb2 * gA1 + fb3 * u3A;
+u3B = xB - gB2;
+u1B = fb1 * gB1 + fb2 * u3B;
+u2B = gB2 + fb2 * gB1 + fb3 * u3B;
+gA1_n = 2 * u1A - gA1;
+gA2_n = 2 * u2A - gA2;
+gB1_n = 2 * u1B - gB1;
+gB2_n = 2 * u2B - gB2;
+s1A = u2A * wlp + u1A * 1.414 * wbp + (xA - 1.414 * u1A - u2A) * whp;
+s1B = u2B * wlp + u1B * 1.414 * wbp + (xB - 1.414 * u1B - u2B) * whp;
+v3A = s1A - fA2;
+v1A = fa1 * fA1 + fa2 * v3A;
+v2A = fA2 + fa2 * fA1 + fa3 * v3A;
+v3B = s1B - fB2;
+v1B = fa1 * fB1 + fa2 * v3B;
+v2B = fB2 + fa2 * fB1 + fa3 * v3B;
+fA1_n = 2 * v1A - fA1;
+fA2_n = 2 * v2A - fA2;
+fB1_n = 2 * v1B - fB1;
+fB2_n = 2 * v2B - fB2;
+yA = v2A * wlp + v1A * fk * wbp + (s1A - fk * v1A - v2A) * whp;
+yB = v2B * wlp + v1B * fk * wbp + (s1B - fk * v1B - v2B) * whp;
+// level: a resonant LP / HP peak is tamed; a narrow BP (little noise gets through) is lifted
+fcomp = (wlp + whp) / (1 + e_f_res * e_f_res * 2.5) + wbp * min(4, sqrt(2 / fk)) * 1.6;
+fltA = yA * fcomp;
+fltB = yB * fcomp;
+
+// ---- AIR: wind. Two resonant bands on the noise; HEIGHT = 150 Hz .. 4.8 kHz, +2 octaves over the build;
+// they wander (three slow sines each, 0.05 .. 3.2 Hz by MOTION, up to 1.5 octaves), HOWL = how narrow ----
+arate = 0.05 * pw2(e_air_mot * 6);
+adep = 0.25 + 1.25 * e_air_mot;
+wn1_n = fract(wn1 + arate * dt);
+wn2_n = fract(wn2 + arate * 1.618 * dt);
+wn3_n = fract(wn3 + arate * 2.414 * dt);
+wnA = (sin(twopi * wn1_n) + 0.6 * sin(twopi * wn2_n) + 0.4 * cos(twopi * wn3_n)) * 0.5 * adep;
+wnB = (cos(twopi * wn1_n) + 0.6 * cos(twopi * wn2_n + 1) + 0.4 * sin(twopi * wn3_n)) * 0.5 * adep;
+acA = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnA), 40, samplerate * 0.4);
+acB = clamp(150 * pw2(e_air_hi * 5 + 2 * pv + wnB), 40, samplerate * 0.4);
+ak = 1.4 - 1.36 * e_air_howl;
+agA = tan(pi * acA * dt);
+agB = tan(pi * acB * dt);
+aa1A = 1 / (1 + agA * (agA + ak));
+aa2A = agA * aa1A;
+aa1B = 1 / (1 + agB * (agB + ak));
+aa2B = agB * aa1B;
+av3A = nA - aA2;
+av1A = aa1A * aA1 + aa2A * av3A;
+av2A = aA2 + aa2A * aA1 + agA * aa2A * av3A;
+av3B = w2 - aB2;
+av1B = aa1B * aB1 + aa2B * av3B;
+av2B = aB2 + aa2B * aB1 + agB * aa2B * av3B;
+aA1_n = 2 * av1A - aA1;
+aA2_n = 2 * av2A - aA2;
+aB1_n = 2 * av1B - aB1;
+aB2_n = 2 * av2B - aB2;
+anA = min(10, sqrt(0.5 * samplerate / (ak * acA))) * 0.32;   // narrow bands are not much quieter
+anB = min(10, sqrt(0.5 * samplerate / (ak * acB))) * 0.32;
+gair = e_air_amt * e_air_amt * 1.3;
+arA = av1A * ak * anA * gair;
+arB0 = av1B * ak * anB * gair;
+arB = arB0 * wid + arA * (1 - wid);       // WIDTH: the second band is the right channel's own wind
+
+// ---- MOTION: GATE = a chop. RATE 1/2 .. 1/64 note; ACCEL = up to 3 doublings along the build. The speed changes
+// only when a cycle ends (it stays on the grid). PAN = an auto-pan at a quarter of the chop speed. ----
+gri = floor(e_gt_rate * 5.999);
+gaoc = floor(e_gt_acc * 3.999);
+gmt = pw2(min(gaoc, floor((gaoc + 1) * pv)));   // ACCEL x2: half / half, x8: four quarters
+grh = pw2(gri - 1) / beat;
+gin_ = gph + grh * gm * dt;
+gwrap = gin_ >= 1;
+gm_n = trig ? 1 : (gwrap ? gmt : gm);
+gph_n = trig ? 0 : fract(gin_);
+gedg = clamp(0.0015 * grh * gm_n, 0.0001, 0.2);
+gpl = clamp(gph_n / gedg, 0, 1) * clamp((0.5 - gph_n) / gedg, 0, 1);
+gamp = 1 - e_gt_amt * (1 - gpl);
+pph_n = trig ? 0.25 : fract(pph + grh * gm_n * 0.25 * dt);
+pl = sin(twopi * pph_n) * e_pan * (0.4 + 0.6 * pv);
+pgL = sqrt(1 - pl);
+pgR = sqrt(1 + pl);
+
+// ---- the mix, GRIT: DRIVE (tanh, harder as it rises), CRUSH (sample-rate reduction, 48 kHz .. ~600 Hz) ----
+mxA = (fltA + arA) * gamp * am_n;
+mxB = (fltB + arB) * gamp * am_n;
+dgn = pw2(e_drv * 5 * (0.35 + 0.65 * pv));
+dmx = min(1, e_drv * 8);
+drA = mxA + (tanh(dgn * mxA) / tanh(dgn) * 0.9 - mxA) * dmx;
+drB = mxB + (tanh(dgn * mxB) / tanh(dgn) * 0.9 - mxB) * dmx;
+crf = pw2(-e_crush * 6.3 * (0.4 + 0.6 * pv));
+cph0 = cph + crf;
+ctk = cph0 >= 1;
+cph_n = ctk ? cph0 - floor(cph0) : cph0;
+chA_n = ctk ? drA : chA;
+chB_n = ctk ? drB : chB;
+cmx = min(1, e_crush * 10);
+crA = drA + (chA_n - drA) * cmx;
+crB = drB + (chB_n - drB) * cmx;
+dyA = crA * pgL;
+dyB = crB * pgR;
+
+// ---- SPACE: 4 damped combs + 2 allpasses; SIZE = room .. hall (feedback 0.72 .. 0.96); the send grows with the
+// build; the tail rings on after the release ----
+rsc = (0.6 + 1.0 * e_size) * samplerate / 44100;
+rfb = 0.72 + 0.24 * e_size;
+rw = rwi;
+c1 = peek(room, wrapi(rw - floor(1116 * rsc), 8192), 0);
+c2 = peek(room, wrapi(rw - floor(1188 * rsc), 8192), 1);
+c3 = peek(room, wrapi(rw - floor(1277 * rsc), 8192), 2);
+c4 = peek(room, wrapi(rw - floor(1356 * rsc), 8192), 3);
+rl1_n = rl1 + (c1 - rl1) * 0.4;
+rl2_n = rl2 + (c2 - rl2) * 0.4;
+rl3_n = rl3 + (c3 - rl3) * 0.4;
+rl4_n = rl4 + (c4 - rl4) * 0.4;
+rsend = e_verb * (0.5 + 0.5 * pv) * 0.25;
+cw1 = dyA * rsend + rl1_n * rfb;
+cw2 = dyB * rsend + rl2_n * rfb;
+cw3 = dyA * rsend + rl3_n * rfb;
+cw4 = dyB * rsend + rl4_n * rfb;
+poke(room, abs(cw1) < 0.000000001 ? 0 : cw1, rw, 0);
+poke(room, abs(cw2) < 0.000000001 ? 0 : cw2, rw, 1);
+poke(room, abs(cw3) < 0.000000001 ? 0 : cw3, rw, 2);
+poke(room, abs(cw4) < 0.000000001 ? 0 : cw4, rw, 3);
+rmA = c1 + c3;
+rmB = c2 + c4;
+po5 = peek(room, wrapi(rw - floor(556 * rsc), 8192), 4);
+pv5 = rmA + 0.5 * po5;
+pa5 = po5 - 0.5 * pv5;
+po6 = peek(room, wrapi(rw - floor(441 * rsc), 8192), 5);
+pv6 = rmB + 0.5 * po6;
+pa6 = po6 - 0.5 * pv6;
+poke(room, abs(pv5) < 0.000000001 ? 0 : pv5, rw, 4);
+poke(room, abs(pv6) < 0.000000001 ? 0 : pv6, rw, 5);
+rwi_n = wrapi(rw + 1, 8192);
+wetg = 1.6 * (1 - 0.5 * e_size);
+oL = dyA * (1 - 0.4 * e_verb) + pa5 * wetg;
+oR = dyB * (1 - 0.4 * e_verb) + pa6 * wetg;
+
+// ---- OUT: LEVEL -30 .. +6 dB, soft knee: never above 0 dBFS ----
+lvl = pw2((-30 + 36 * e_level) / 6.0206) * 1.6;      // +4 dB: LEVEL 0 dB = a full rise near -12 dBFS RMS
+out1 = sknee(oL * lvl);
+out2 = sknee(oR * lvl);
+out3 = pv;
+out4 = act_n * (1 + rl_n);
+
+// ===== state =====
+tt = tt_n;
+rl = rl_n;
+rt = rt_n;
+px0 = px0_n;
+act = act_n;
+pe = pe_n;
+am = am_n;
+pnA = nA;
+pnB = nB;
+dkA = dkA_n;
+dkB = dkB_n;
+oa = oa_n;
+ob = ob_n;
+oc = oc_n;
+h1 = h1_n;
+h2 = h2_n;
+h3 = h3_n;
+h4 = h4_n;
+fA1 = abs(fA1_n) < 0.000000001 ? 0 : fA1_n;
+fA2 = abs(fA2_n) < 0.000000001 ? 0 : fA2_n;
+fB1 = abs(fB1_n) < 0.000000001 ? 0 : fB1_n;
+fB2 = abs(fB2_n) < 0.000000001 ? 0 : fB2_n;
+gA1 = abs(gA1_n) < 0.000000001 ? 0 : gA1_n;
+gA2 = abs(gA2_n) < 0.000000001 ? 0 : gA2_n;
+gB1 = abs(gB1_n) < 0.000000001 ? 0 : gB1_n;
+gB2 = abs(gB2_n) < 0.000000001 ? 0 : gB2_n;
+wn1 = wn1_n;
+wn2 = wn2_n;
+wn3 = wn3_n;
+aA1 = abs(aA1_n) < 0.000000001 ? 0 : aA1_n;
+aA2 = abs(aA2_n) < 0.000000001 ? 0 : aA2_n;
+aB1 = abs(aB1_n) < 0.000000001 ? 0 : aB1_n;
+aB2 = abs(aB2_n) < 0.000000001 ? 0 : aB2_n;
+gm = gm_n;
+gph = gph_n;
+pph = pph_n;
+cph = cph_n;
+chA = chA_n;
+chB = chB_n;
+rl1 = rl1_n;
+rl2 = rl2_n;
+rl3 = rl3_n;
+rl4 = rl4_n;
+rwi = rwi_n;
