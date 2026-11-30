@@ -198,10 +198,21 @@ test("WIDTH 0 = mono (L = R); WIDTH up = a wide stereo image", () => {
   assert.ok(side(wide) > -12, "side " + side(wide).toFixed(1) + " dB");
 });
 
-test("VERB leaves a tail after the release; VERB 0 is dry", () => {
-  const tail = (verb) => { const g = eng(Object.assign({}, pure, { verb, size: 0.8, len: 0.35, rel: 0.1 })); g.set("bpm", 240); g.on(60, 1, SR); const r = g.release(SR); return db(rms(r[0], SR / 4, SR / 2)); };
-  assert.ok(tail(0) < -120);
-  assert.ok(tail(1) > -60, "tail " + tail(1).toFixed(1));
+test("VERB: reverb sounds during the rise and in the TAIL; VERB 0 is dry", () => {
+  const run = (verb) => { const g = eng(Object.assign({}, pure, { verb, size: 0.8, len: 0.35, rel: 0.8 })); g.set("bpm", 240); g.on(60, 1, SR); return g.release(2 * SR)[0]; };
+  const dry = run(0), wet = run(1), diff = dry.map((v, i) => wet[i] - v);
+  const rel = db(rms(diff, 0.5 * SR, SR)) - db(rms(dry, 0.5 * SR, SR));
+  assert.ok(rel > -12, "reverb in the tail: " + rel.toFixed(1) + " dB");
+});
+
+test("TAIL rules everything after the note-off, reverb included: minimum = cut (silent in ~30 ms), long = a slow fade", () => {
+  const after = (rel) => { const g = eng(Object.assign({}, pure, { verb: 1, size: 1, len: 0.35, rel, drv: 0 })); g.set("bpm", 240); g.on(60, 1, 2 * SR); const top = db(rms(g.run(SR / 10)[0], 0, SR / 10)); const r = g.release(11 * SR); return (t0, t1) => db(rms(r[0], Math.round(t0 * SR), Math.round(t1 * SR))) - top; };
+  const cut = after(0);
+  assert.ok(cut(0.03, 0.06) < -60, "TAIL min: nothing left after 30 ms (" + cut(0.03, 0.06).toFixed(1) + " dB)");
+  const mid = after(0.5);   // 0.32 s
+  assert.ok(mid(0.05, 0.1) > -20 && mid(0.4, 0.5) < -50, "0.32 s: " + mid(0.05, 0.1).toFixed(1) + " / " + mid(0.4, 0.5).toFixed(1));
+  const long = after(1);    // 10 s
+  assert.ok(long(2, 2.5) > -20 && long(5, 5.5) > long(8, 8.5) + 5 && long(10.3, 10.8) < -60, "10 s: a slow fade to silence");
 });
 
 test("WARP: COMB rings at the tone pitch (a peak at the note's harmonics); RING adds new, inharmonic partials", () => {

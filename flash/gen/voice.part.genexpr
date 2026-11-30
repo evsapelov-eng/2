@@ -27,7 +27,7 @@ relgo = man ? offme : (oneshot ? x >= 1 : offme);
 rl_n = trig ? ((offme && (man || !oneshot)) ? 1 : 0) : ((rl > 0.5 || relgo) ? 1 : 0);   // a note shorter than one block still ends
 rt_n = (trig || rl_n < 0.5) ? 0 : min(rt + dt, 3600);
 px0_n = (trig || rl < 0.5) ? pbuild : px0;         // the progress where the release started
-rlen = 0.01 * pw2(e_rel * 10);            // 10 ms .. 10 s
+rlen = 0.01 * pw2(e_rel * 10);            // TAIL: 10 ms .. 10 s, everything after the note-off (reverb too)
 rx = clamp(rt_n / rlen, 0, 1);
 renv = rl_n > 0.5 ? (1 - rx) * (1 - rx) : 1;
 pnow = rl_n > 0.5 ? px0_n * (1 - e_fall * rx) : pbuild;
@@ -262,7 +262,12 @@ dyB = crB * pgR;
 // ---- SPACE: 4 damped combs + 2 allpasses; SIZE = room .. hall (feedback 0.72 .. 0.96); the send grows with the
 // build; the tail rings on after the release ----
 rsc = (0.6 + 1.0 * e_size) * samplerate / 44100;
-rfb = 0.72 + 0.24 * e_size;
+rfb0 = 0.72 + 0.24 * e_size;
+// TAIL also rules the reverb: after the note-off its decay is cut to the TAIL time (-60 dB at TAIL) and its output
+// follows the same fade, so a short TAIL leaves no echo at all and a long one lets everything die away slowly
+rfbt = exp(-6.9078 * 1234 * rsc / (rlen * samplerate));
+rfb = rl_n > 0.5 ? min(rfb0, rfbt) : rfb0;
+tev_n = tev + (renv - tev) * (1 - exp(-dt / 0.004));
 rw = rwi;
 c1 = peek(room, wrapi(rw - floor(1116 * rsc), 8192), 0);
 c2 = peek(room, wrapi(rw - floor(1188 * rsc), 8192), 1);
@@ -292,7 +297,7 @@ pa6 = po6 - 0.5 * pv6;
 poke(room, abs(pv5) < 0.000000001 ? 0 : pv5, rw, 4);
 poke(room, abs(pv6) < 0.000000001 ? 0 : pv6, rw, 5);
 rwi_n = wrapi(rw + 1, 8192);
-wetg = 1.6 * (1 - 0.5 * e_size);
+wetg = 1.6 * (1 - 0.5 * e_size) * tev_n;
 oL = dyA * (1 - 0.4 * e_verb) + pa5 * wetg;
 oR = dyB * (1 - 0.4 * e_verb) + pa6 * wetg;
 
@@ -352,5 +357,6 @@ cdA = abs(cdA_n) < 0.000000001 ? 0 : cdA_n;
 cdB = abs(cdB_n) < 0.000000001 ? 0 : cdB_n;
 cbi = cbi_n;
 rph = rph_n;
+tev = tev_n;
 nms = nms_n;
 ngd = ngd_n;

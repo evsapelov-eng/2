@@ -13,8 +13,8 @@ KNOBS = [
     # BUILD: how the rise moves in time
     ("len", "BUILD", "LENGTH", "Length", 0.667),          # SYNC: 1 beat .. 16 bars (13 steps); free: 0.25 .. 32 s
     ("crv", "BUILD", "CURVE", "Build Curve", 0.62),       # 0 = rises at once .. 0.5 = straight .. 1 = all at the end
-    ("rel", "BUILD", "RELEASE", "Release", 0.35),         # 10 ms .. 10 s
-    ("fall", "BUILD", "FALL", "Fall", 0.0),               # how far the sweep goes back down in the release
+    ("rel", "BUILD", "TAIL", "Tail", 0.45),               # after the note-off: 10 ms (cut) .. 10 s, reverb included
+    ("fall", "BUILD", "FALL", "Fall", 0.0),               # how far the sweep goes back down in the tail
     ("ride", "RIDE", "RIDE", "Ride", 0.0),                # MAN: the rise follows this knob (map it to a fader)
     # NOISE: the core hiss
     ("nz_amt", "NOISE", "NOISE", "Noise", 0.75),

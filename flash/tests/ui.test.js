@@ -9,7 +9,7 @@ function center(ui, name) { ui.svg(); const k = ui.ctx.KNOB_POS[name]; return [k
 
 test("the panel draws every section and the main labels, without a single paint error, in every state", () => {
   const svg = boot().svg();
-  for (const t of ["BUILD", "RIDE", "NOISE", "FILTER", "AIR", "TONE", "MOTION", "GRIT", "SPACE", "OUT", "LENGTH", "RISE", "DICE", "PATCH", "SYNC", "1SHOT", "MAN", "SHEP", "NORM", "WARP", "COMB", "WILD", "AUTO", "VEL", "RND", "4 bars"])
+  for (const t of ["BUILD", "RIDE", "TAIL", "NOISE", "FILTER", "AIR", "TONE", "MOTION", "GRIT", "SPACE", "OUT", "LENGTH", "RISE", "DICE", "PATCH", "SYNC", "1SHOT", "MAN", "SHEP", "NORM", "WARP", "COMB", "WILD", "AUTO", "VEL", "RND", "4 bars"])
     assert.ok(svg.includes(">" + t + "<"), t);
   for (const setup of ["", "hitno(3); state(1); prog(0.4);", "state(2); prog(0.8);", "patchMode = true; selSrc = 1;", "p('gt_amt', 1); p('gt_acc', 1); p('gt_rate', 1); p('len', 1);", "p('sw_man', 1); state(1); prog(0.3);", "p('sw_sync', 0); p('tn_amt', 0.5); p('sw_shep', 1);"]) {
     const ui = boot(setup); ui.svg();
