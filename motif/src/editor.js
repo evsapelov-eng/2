@@ -16,16 +16,17 @@ var C = { bg: [0.155, 0.155, 0.155, 1], well: [0.095, 0.095, 0.095, 1], ctl: [0.
   dim: [0.42, 0.42, 0.42, 1], faint: [0.30, 0.30, 0.30, 1], accent: [1.0, 0.63, 0.23, 1], onInk: [0.10, 0.10, 0.10, 1] };
 var KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 var SCALES = [[0, 2, 3, 5, 7, 8, 10], [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 1, 4, 5, 7, 8, 10], [0, 2, 3, 5, 7, 8, 11]];
-var ROWS = 30;                               // visible rows (2.5 octaves)
+var ROWS = 30;                               // visible rows (2.5 octaves); Shift + wheel: 12 .. 60
 
 var notes = [], incoming = [], steps = 64, key = 9, scale = 0, editedFlag = 0, posStep = -1;
 var viewLo = 36, fitted = false;             // the lowest visible pitch
+var vS = 0, vN = 64;                         // the visible time: from step vS, vN steps wide (the wheel zooms it)
 var hits = [], hover = null, hoverCell = null, drag = null, dirty = true, G = null;
 
 // ---------- messages ----------
 function ed() {
   var a = arrayfromargs(arguments), m = a[0];
-  if (m === "load") { steps = +a[1]; key = +a[2]; scale = +a[3]; editedFlag = +a[4]; incoming = []; }
+  if (m === "load") { var was = steps; steps = +a[1]; key = +a[2]; scale = +a[3]; editedFlag = +a[4]; incoming = []; if (steps !== was || vN > steps) { vS = 0; vN = steps; } clampView(); }
   else if (m === "n") incoming.push({ pitch: +a[1], step: +a[2], start: +a[3], dur: +a[4], vel: +a[5], kind: +a[6] });
   else if (m === "done") { notes = incoming; if (!fitted) { fit(); fitted = true; } dirty = true; }
   else if (m === "pos") { if (+a[1] !== posStep) { posStep = +a[1]; dirty = true; } }
@@ -35,7 +36,21 @@ function fit() {
   var lo = 127, hi = 0;
   for (var i = 0; i < notes.length; i++) { lo = Math.min(lo, notes[i].pitch); hi = Math.max(hi, notes[i].pitch); }
   viewLo = Math.max(0, Math.min(127 - ROWS + 1, Math.round((lo + hi) / 2 - ROWS / 2)));
+  vS = 0; vN = steps;
 }
+// ---------- the view: zoom (wheel) and scroll ----------
+function clampView() { vN = Math.max(8, Math.min(steps, vN)); vS = Math.max(0, Math.min(steps - vN, vS)); }
+function zoomAt(frac, factor) {   // frac = where the mouse is across the grid (0..1): that step stays in place
+  var at = vS + frac * vN;
+  vN = vN * factor; clampView();
+  vS = at - frac * vN; clampView(); dirty = true;
+}
+function rowsZoom(d, frac) {   // more / fewer rows; the row under the mouse stays
+  var at = viewLo + ROWS * (1 - frac);
+  ROWS = Math.max(12, Math.min(60, ROWS + d));
+  viewLo = Math.max(0, Math.min(127 - ROWS + 1, Math.round(at - ROWS * (1 - frac)))); dirty = true;
+}
+function X(st) { return G.gx + (st - vS) / vN * G.gw; }
 function scroll(d) { viewLo = Math.max(0, Math.min(127 - ROWS + 1, viewLo + d)); dirty = true; }
 
 var tick = new Task(function () { if (dirty) { dirty = false; mgraphics.redraw(); } }, this);
@@ -82,7 +97,7 @@ function paint() {
   for (i = 0; i < 4; i++) rect(12 + i * 3.8, 20 - hs[i], 2.4, hs[i], i === 3 ? C.accent : C.ink, i === 3 ? 1 : 0.8);
   text("MOTIF", 32, 20, 12.5, C.ink, true);
   text("Editor", 32 + tw("MOTIF", 12.5, true) + 8, 20, 11, C.label, false);
-  text("Click: add / remove a note \u00b7 drag right: longer \u00b7 keys: drag to scroll", 160, 19.5, 9, C.dim, false);
+  text("Click: add / remove \u00b7 drag: longer \u00b7 wheel: zoom \u00b7 Shift+wheel: rows \u00b7 drag ruler / keys: scroll", 160, 19.5, 9, C.dim, false);
   var bx = W - 12;
   bx -= 80; button(bx, 8, 80, 18, "Clear edits", "clear", editedFlag > 0);
   bx -= 44; button(bx, 8, 40, 18, "Fit", "fit", true);
@@ -96,7 +111,7 @@ function paint() {
   var x0 = 10, y0 = 34, w = W - 20, h = H - 44, KW = 46, RH = 18;
   box(x0, y0, w, h, C.well);
   var gx = x0 + KW + 1, gw = w - KW - 2, gy = y0 + RH, gh = h - RH - 1, rowH = gh / ROWS, hi = viewLo + ROWS - 1;
-  G = { gx: gx, gy: gy, gw: gw, gh: gh, rowH: rowH, hi: hi, kx: x0, kw: KW };
+  G = { gx: gx, gy: gy, gw: gw, gh: gh, rowH: rowH, hi: hi, kx: x0, kw: KW, y0: y0, rh: RH };
   for (i = 0; i < ROWS; i++) {
     var pch = hi - i, ry = gy + i * rowH, pc = ((pch % 12) + 12) % 12, black = [1, 3, 6, 8, 10].indexOf(pc) >= 0;
     rect(x0 + 1, ry, KW - 1, rowH - 0.5, black ? [0.13, 0.13, 0.13, 1] : [0.36, 0.36, 0.36, 1]);
@@ -107,24 +122,34 @@ function paint() {
     if (pc === 0) line(gx, ry + rowH, gx + gw, ry + rowH, C.faint, 1, 0.8);
   }
   hit({ x: x0, y: gy, w: KW, h: gh, kind: "keys", name: "keys" });
-  for (i = 0; i <= steps; i++) {
-    var lx = gx + i / steps * gw;
-    line(lx, gy, lx, gy + gh, i % 16 === 0 ? C.faint : i % 4 === 0 ? C.rule : C.rule, 1, i % 16 === 0 ? 1 : i % 4 === 0 ? 0.9 : 0.35);
+  var px16 = gw / vN;   // pixels per 16th at this zoom
+  for (i = Math.ceil(vS); i <= vS + vN; i++) {
+    var lx = X(i);
+    if (i % 16 === 0) line(lx, gy, lx, gy + gh, C.faint, 1, 1);
+    else if (i % 4 === 0) line(lx, gy, lx, gy + gh, C.rule, 1, 0.9);
+    else if (px16 >= 5) line(lx, gy, lx, gy + gh, C.rule, 1, 0.35);
   }
   rect(x0 + 1, y0 + 1, w - 2, RH - 1, [0.13, 0.13, 0.13, 1]);
-  for (i = 0; i < steps / 16; i++) {
-    var bxx = gx + i * 16 / steps * gw;
-    line(bxx, y0 + 3, bxx, y0 + RH, C.label, 1, 0.8);
-    text(String(i + 1), bxx + 4, y0 + 13, 9.5, C.label, false);
-    for (var b = 1; b < 4; b++) line(bxx + b * 4 / steps * gw, y0 + RH - 5, bxx + b * 4 / steps * gw, y0 + RH, C.dim, 1, 0.8);
+  for (i = 0; i < steps; i += 4) {   // the ruler: bars (numbers), beats (ticks); "1.2" style labels when zoomed in
+    if (i < vS - 0.01 || i > vS + vN) continue;
+    var bxx = X(i);
+    if (i % 16 === 0) { line(bxx, y0 + 3, bxx, y0 + RH, C.label, 1, 0.8); text(String(i / 16 + 1), bxx + 4, y0 + 13, 9.5, C.label, false); }
+    else { line(bxx, y0 + RH - 5, bxx, y0 + RH, C.dim, 1, 0.8); if (px16 * 4 >= 34) text((Math.floor(i / 16) + 1) + "." + (i % 16 / 4 + 1), bxx + 3, y0 + 13, 8.5, C.dim, false); }
   }
+  if (vN < steps) {   // where the view is in the whole pattern: a thin bar under the ruler
+    rect(gx, y0 + RH - 2, gw, 2, C.faint, 1);                                           // the track
+    rect(gx + vS / steps * gw, y0 + RH - 2, Math.max(6, vN / steps * gw), 2, C.accent, 0.8);   // the visible part
+  }
+  hit({ x: gx, y: y0, w: gw, h: RH, kind: "ruler", name: "ruler" });
   hit({ x: gx, y: gy, w: gw, h: gh, kind: "grid", name: "grid" });
-  if (hover === "grid" && hoverCell) rect(gx + hoverCell[1] / steps * gw, gy + (hi - hoverCell[0]) * rowH, gw / steps, rowH, C.ink, 0.12);
+  if (hover === "grid" && hoverCell) rect(X(hoverCell[1]), gy + (hi - hoverCell[0]) * rowH, px16, rowH, C.ink, 0.12);
   // notes
   for (i = 0; i < notes.length; i++) {
     var n = notes[i];
     if (n.pitch < viewLo || n.pitch > hi) continue;
-    var nx = gx + n.start / (steps / 4) * gw, nw = Math.max(3, n.dur / (steps / 4) * gw - 1), ny = gy + (hi - n.pitch) * rowH + 1, nh = rowH - 2;
+    var ns4 = n.start * 4, ne4 = (n.start + n.dur) * 4;
+    if (ne4 <= vS || ns4 >= vS + vN) continue;               // outside the zoomed view
+    var nx = Math.max(gx, X(ns4)), nr = Math.min(gx + gw, X(ne4)), nw = Math.max(3, nr - nx - 1), ny = gy + (hi - n.pitch) * rowH + 1, nh = Math.max(2, rowH - 2);
     var k = n.kind === 2 ? 0.35 : 0.45 + 0.55 * n.vel / 127;
     if (n.kind === 1) rect(nx, ny, nw, nh, C.ink, 0.95);
     else rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1]);
@@ -135,7 +160,7 @@ function paint() {
   for (i = 0; i < notes.length; i++) { if (notes[i].pitch > hi) above++; if (notes[i].pitch < viewLo) below++; }
   if (above) { tri(x0 + KW / 2, gy + 6, 3, true, C.accent); }
   if (below) { tri(x0 + KW / 2, gy + gh - 6, 3, false, C.accent); }
-  if (posStep >= 0) { var px = gx + (posStep + 0.5) / steps * gw; line(px, gy, px, gy + gh, C.ink, 1, 0.55); }
+  if (posStep >= 0 && posStep >= vS && posStep < vS + vN) { var px = X(posStep + 0.5); line(px, gy, px, gy + gh, C.ink, 1, 0.55); }
   frame(x0, y0, w, h, C.edge);
 }
 
@@ -143,7 +168,7 @@ function paint() {
 function find(x, y) { for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; }
 function cellAt(x, y) {
   if (!G || x < G.gx || x > G.gx + G.gw || y < G.gy || y > G.gy + G.gh) return null;
-  return [G.hi - Math.min(ROWS - 1, Math.floor((y - G.gy) / G.rowH)), Math.min(steps - 1, Math.floor((x - G.gx) / G.gw * steps))];
+  return [G.hi - Math.min(ROWS - 1, Math.floor((y - G.gy) / G.rowH)), Math.min(steps - 1, Math.floor(vS + (x - G.gx) / G.gw * vN))];
 }
 function noteAt(pitch, step) {
   for (var i = 0; i < notes.length; i++) { var n = notes[i]; if (n.pitch === pitch && n.step <= step && step < n.step + Math.max(1, Math.round(n.dur * 4))) return n; }
@@ -158,6 +183,7 @@ function onclick(x, y) {
     else { outlet(0, "edadd", c[0], c[1], 1); drag = { kind: "len", pitch: c[0], step: c[1] }; }
   }
   else if (h.kind === "keys") drag = { kind: "scroll", y0: y, lo0: viewLo };
+  else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };
   else if (h.kind === "up") scroll(12);
   else if (h.kind === "down") scroll(-12);
   else if (h.kind === "fit") { fit(); }
@@ -167,8 +193,10 @@ function onclick(x, y) {
 function ondrag(x, y, but) {
   if (!drag) return;
   if (drag.kind === "len") {
-    var st = Math.floor((x - G.gx) / G.gw * steps);
+    var st = Math.floor(vS + (x - G.gx) / G.gw * vN);
     if (st >= drag.step) outlet(0, "edlen", drag.pitch, drag.step, st - drag.step + 1);
+  } else if (drag.kind === "pan") {   // drag the ruler: move along the pattern
+    vS = drag.s0 - (x - drag.x0) / G.gw * vN; clampView(); dirty = true;
   } else if (drag.kind === "scroll") {   // drag the keys: down = higher notes come into view
     viewLo = Math.max(0, Math.min(127 - ROWS + 1, drag.lo0 + Math.round((y - drag.y0) / G.rowH)));
     dirty = true;
@@ -179,6 +207,19 @@ function onidle(x, y) {
   var h = find(x, y), k = h ? h.name : null;
   if (k !== hover) { hover = k; dirty = true; }
   if (k === "grid") { var c = cellAt(x, y); if (!hoverCell || !c || c[0] !== hoverCell[0] || c[1] !== hoverCell[1]) { hoverCell = c; dirty = true; } }
+}
+// the mouse wheel (Max: onwheel(x, y, wheel_inc_x, wheel_inc_y, cmd, shift, caps, option, ctrl)):
+// over the grid = zoom in / out in time around the mouse; Shift = more / fewer rows; over the keys = scroll the
+// octaves; a sideways wheel (trackpad) = move along the pattern
+function onwheel(x, y, wx, wy, cmd, shift) {
+  if (!G) return;
+  var h = find(x, y), k = h ? h.kind : null;
+  if (k === "keys") { scroll(wy > 0 ? 2 : wy < 0 ? -2 : 0); return; }
+  if (k !== "grid" && k !== "ruler") return;
+  var fx = Math.max(0, Math.min(1, (x - G.gx) / G.gw));
+  if (Math.abs(wx) > Math.abs(wy)) { vS += (wx > 0 ? -1 : 1) * Math.max(1, vN / 8); clampView(); dirty = true; return; }
+  if (shift) { rowsZoom(wy > 0 ? -2 : 2, Math.max(0, Math.min(1, (y - G.gy) / G.gh))); return; }
+  if (wy > 0) zoomAt(fx, 0.8); else if (wy < 0) zoomAt(fx, 1.25);
 }
 function onidleout() { hover = null; hoverCell = null; dirty = true; }
 function onresize() { dirty = true; }

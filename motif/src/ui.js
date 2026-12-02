@@ -378,6 +378,7 @@ function toggle(x, y, w, h, name, word, icon) {
 
 // ---- layout (px): left 10..120 | roll 132..436 | dials 448..596 | actions 606..656 ----
 var LX = 10, LW = 108, RX = 132, RW = 304, KX = 448, AX = 604, AW = 52;
+var vS = 0, vN = 64;                         // the inline roll's visible time (16ths): the mouse wheel zooms it
 var rollG = null, hoverCell = null;          // the roll's geometry (for clicks) and the cell under the mouse
 var pop = null;                                // an open menu ("key" / "scale") shows its choices over the roll
 function pct(v) { return Math.round(v * 100) + "%"; }
@@ -417,38 +418,47 @@ function paintRoll() {
     if (((pc - gen.params.key) % 12 + 12) % 12 === 0) rect(gx, ry, gw, rowH, C.accent, 0.07);
   }
   // grid: 16ths when there is room, beats, bars
-  var sixteenth = gw / (total * 4) >= 4;
-  for (i = 0; i <= total * 4; i++) {
-    var lx = gx + i / (total * 4) * gw;
+  // the visible time (the mouse wheel zooms it, the ruler drags it): steps vS .. vS + vN
+  var steps = total * 4;
+  if (vN > steps || vN <= 0) { vS = 0; vN = steps; }
+  vS = Math.max(0, Math.min(steps - vN, vS));
+  var X = function (st) { return gx + (st - vS) / vN * gw; }, px16 = gw / vN;
+  for (i = Math.ceil(vS); i <= vS + vN; i++) {
+    var lx = X(i);
     if (i % 16 === 0) line(lx, gy, lx, gy + gh, C.faint, 1, 1);
     else if (i % 4 === 0) line(lx, gy, lx, gy + gh, C.rule, 1, 1);
-    else if (sixteenth) line(lx, gy, lx, gy + gh, C.rule, 1, 0.4);
+    else if (px16 >= 4) line(lx, gy, lx, gy + gh, C.rule, 1, 0.4);
   }
   // ruler
   rect(x0 + 1, y0 + 1, w - 2, RH - 1, [0.13, 0.13, 0.13, 1]);
   for (i = 0; i < gen.bars; i++) {
-    var bx = gx + i * 16 / (total * 4) * gw;
+    if (i * 16 < vS - 0.01 || i * 16 > vS + vN) continue;
+    var bx = X(i * 16);
     line(bx, y0 + 3, bx, y0 + RH, C.label, 1, 0.8);
     text(String(i + 1), bx + 3, y0 + 10, 8.5, C.label, false);
   }
+  if (vN < steps) { rect(gx, y0 + RH - 2, gw, 2, C.faint, 1); rect(gx + vS / steps * gw, y0 + RH - 2, Math.max(5, vN / steps * gw), 2, C.accent, 0.8); }   // where we are
+  hit({ x: gx, y: y0, w: gw - 24, h: RH, kind: "ruler", name: "ruler" });
   // expand: the big editor in its own window
   var ex = x0 + w - 13, ey = y0 + 6.5, eh = hover === "expand";
   iconExpand(ex, ey, eh ? C.ink : C.label);
   hit({ x: ex - 8, y: y0 + 1, w: 15, h: RH - 1, kind: "expand", name: "expand" });
   // the grid is editable: click an empty cell = a new note (drag right = longer), click a note = remove it
-  rollG = { gx: gx, gy: gy, gw: gw, gh: gh, lo: lo, hi: hi, rowH: rowH, steps: total * 4 };
+  rollG = { gx: gx, gy: gy, gw: gw, gh: gh, lo: lo, hi: hi, rowH: rowH, steps: steps, vS: vS, vN: vN };
   hit({ x: gx, y: gy, w: gw, h: gh, kind: "roll", name: "roll" });
-  if (hover === "roll" && hoverCell) rect(gx + hoverCell[1] / (total * 4) * gw, gy + (hi - hoverCell[0]) * rowH, gw / (total * 4), rowH, C.ink, 0.12);
+  if (hover === "roll" && hoverCell) rect(X(hoverCell[1]), gy + (hi - hoverCell[0]) * rowH, px16, rowH, C.ink, 0.12);
   // notes
   for (i = 0; i < ns.length; i++) {
-    var n = ns[i], nx = gx + n.start / total * gw, nw = Math.max(2, n.dur / total * gw - 0.5), ny = gy + (hi - n.pitch) * rowH + 0.5, nh = Math.max(2.5, rowH - 1);
+    var n = ns[i], s4 = n.start * 4, e4 = (n.start + n.dur) * 4;
+    if (e4 <= vS || s4 >= vS + vN) continue;
+    var nx = Math.max(gx, X(s4)), nw = Math.max(2, Math.min(gx + gw, X(e4)) - nx - 0.5), ny = gy + (hi - n.pitch) * rowH + 0.5, nh = Math.max(2.5, rowH - 1);
     var k = n.ghost ? 0.35 : 0.45 + 0.55 * n.vel / 127;
     if (n.user) rect(nx, ny, nw, nh, C.ink, 0.92);   // your notes: light, with the accent edge
     else rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1]);
     col(n.user ? C.accent : C.edge, n.user ? 1 : 0.8); mgraphics.set_line_width(0.8); mgraphics.rectangle(nx + 0.4, ny + 0.4, nw - 0.8, nh - 0.8); mgraphics.stroke();
   }
   // the playhead: the step MOTIF just played
-  if (posStep >= 0 && playing() && transportOn) { var px = gx + (posStep + 0.5) / (total * 4) * gw; line(px, gy, px, gy + gh, C.ink, 1, 0.55); }
+  if (posStep >= 0 && playing() && transportOn && posStep >= vS && posStep < vS + vN) { var px = X(posStep + 0.5); line(px, gy, px, gy + gh, C.ink, 1, 0.55); }
   frame(x0, y0, w, h, C.edge, 1, 2);
   if (pop) paintPop(x0, y0, w, h);
   // the row under the roll: Key, Scale, Octave, Length, the status line
@@ -530,6 +540,7 @@ function onclick(x, y) {
   else if (h.kind === "write") { flash("write"); writeNew(); }
   else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   else if (h.kind === "expand") openEditor();
+  else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };
   else if (h.kind === "roll") {
     var c = cellAt(x, y);
     if (c) {
@@ -542,12 +553,17 @@ function onclick(x, y) {
 }
 function cellAt(x, y) {   // [pitch, step] under the mouse in the roll, or null
   var g = rollG; if (!g || x < g.gx || x > g.gx + g.gw || y < g.gy || y > g.gy + g.gh) return null;
-  return [g.hi - Math.min(g.hi - g.lo, Math.floor((y - g.gy) / g.rowH)), Math.min(g.steps - 1, Math.floor((x - g.gx) / g.gw * g.steps))];
+  return [g.hi - Math.min(g.hi - g.lo, Math.floor((y - g.gy) / g.rowH)), Math.min(g.steps - 1, Math.floor(g.vS + (x - g.gx) / g.gw * g.vN))];
 }
 function ondrag(x, y, but, cmd, shift) {
   if (!drag) return;
+  if (drag.kind === "pan") {   // drag the ruler: move along the pattern
+    var gg = rollG; vS = Math.max(0, Math.min(gg.steps - vN, drag.s0 - (x / scaleF - drag.x0) / gg.gw * vN)); dirty = true;
+    if (!but) drag = null;
+    return;
+  }
   if (drag.kind === "len") {   // a new note: drag right = longer (in 16ths)
-    var g = rollG, st = Math.floor((x / scaleF - g.gx) / g.gw * g.steps);
+    var g = rollG, st = Math.floor(g.vS + (x / scaleF - g.gx) / g.gw * g.vN);
     edlen(drag.pitch, drag.step, st - drag.step + 1);
     if (!but) drag = null;
     return;
@@ -556,7 +572,24 @@ function ondrag(x, y, but, cmd, shift) {
   setp(drag.name, Math.round(Math.max(0, Math.min(1, drag.v0 + (drag.y0 - y) * (shift ? 0.0008 : 0.008))) * 1000) / 1000);
   if (!but) drag = null;
 }
-function ondblclick(x, y) { var h = find(x / scaleF, y / scaleF); if (h && h.kind === "knob") setp(h.name, specOf(h.name).d); }
+function ondblclick(x, y) {
+  var h = find(x / scaleF, y / scaleF);
+  if (h && h.kind === "knob") setp(h.name, specOf(h.name).d);
+  if (h && h.kind === "ruler") { vS = 0; vN = gen.length * 4; dirty = true; }   // the whole pattern again
+}
+// the mouse wheel over the roll: zoom in / out in time around the mouse; sideways (trackpad) = move along
+function onwheel(x, y, wx, wy) {
+  x /= scaleF; y /= scaleF;
+  var g = rollG, h = find(x, y);
+  if (!g || !h || (h.kind !== "roll" && h.kind !== "ruler")) return;
+  var steps = g.steps, frac = Math.max(0, Math.min(1, (x - g.gx) / g.gw));
+  if (Math.abs(wx) > Math.abs(wy)) { vS = Math.max(0, Math.min(steps - vN, vS + (wx > 0 ? -1 : 1) * Math.max(1, vN / 8))); dirty = true; return; }
+  if (!wy) return;
+  var at = vS + frac * vN;
+  vN = Math.max(8, Math.min(steps, vN * (wy > 0 ? 0.8 : 1.25)));
+  vS = Math.max(0, Math.min(steps - vN, at - frac * vN));
+  dirty = true;
+}
 function onidle(x, y) {
   var h = find(x / scaleF, y / scaleF), k = h ? h.name : null;
   if (k !== hover) { hover = k; dirty = true; }

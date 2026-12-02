@@ -262,3 +262,51 @@ test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come bac
   assert.strictEqual(pe.saved_attribute_attributes.valueof.parameter_type, 3);
   assert.ok(links(pe, 0).includes(ui));
 });
+
+test("wheel zoom (editor): in / out around the mouse, Shift = rows, keys = octaves, ruler drag = move, Fit = all", () => {
+  const a = boot("setp('bars', 3); setp('density', 0.5);"), e = bootEditor();
+  a.ctx.sendEditor(); feed(a, e); e.svg();
+  const G = e.ctx.G, steps = e.ctx.steps;
+  assert.strictEqual(steps, 128); assert.strictEqual(e.ctx.vN, 128);
+  const mx = G.gx + 0.25 * G.gw, my = G.gy + 40;
+  const under = () => e.ctx.vS + 0.25 * e.ctx.vN;
+  const before = under();
+  e.ctx.onwheel(mx, my, 0, 1, 0, 0); e.ctx.onwheel(mx, my, 0, 1, 0, 0);
+  assert.ok(e.ctx.vN < 128 * 0.7, "zoomed in: " + e.ctx.vN);
+  assert.ok(Math.abs(under() - before) < 1e-6, "the step under the mouse stays");
+  for (let i = 0; i < 30; i++) e.ctx.onwheel(mx, my, 0, 1, 0, 0);
+  assert.strictEqual(e.ctx.vN, 8, "at most 8 sixteenths across");
+  // a click at the zoomed grid lands on the right step
+  e.svg();
+  const st = Math.floor(e.ctx.vS) + 3, pitch = e.ctx.G.hi - 1;
+  e.out.length = 0;
+  if (!e.ctx.noteAt(pitch, st)) {
+    e.ctx.onclick(e.ctx.G.gx + (st - e.ctx.vS + 0.5) / e.ctx.vN * e.ctx.G.gw, e.ctx.G.gy + 1.5 * e.ctx.G.rowH);
+    assert.deepStrictEqual(e.out.pop().slice(1), ["edadd", pitch, st, 1]);
+  }
+  // ruler drag moves along
+  const s0 = e.ctx.vS; e.ctx.onclick(e.ctx.G.gx + 100, e.ctx.G.y0 + 8); e.ctx.ondrag(e.ctx.G.gx + 40, e.ctx.G.y0 + 8, 0);
+  assert.ok(e.ctx.vS > s0, "dragged left = later in the pattern");
+  // out again, never past the whole pattern
+  for (let i = 0; i < 40; i++) e.ctx.onwheel(mx, my, 0, -1, 0, 0);
+  assert.strictEqual(e.ctx.vN, 128); assert.strictEqual(e.ctx.vS, 0);
+  // Shift + wheel = rows; keys = scroll
+  const rows = e.ctx.ROWS; e.ctx.onwheel(mx, my, 0, -1, 0, 1); assert.strictEqual(e.ctx.ROWS, rows + 2);
+  const lo = e.ctx.viewLo; e.svg(); e.ctx.onwheel(e.ctx.G.kx + 10, e.ctx.G.gy + 30, 0, 1, 0, 0); assert.strictEqual(e.ctx.viewLo, lo + 2);
+  e.ctx.onwheel(mx, my, 0, 1, 0, 0); e.ctx.fit(); assert.strictEqual(e.ctx.vN, 128);
+  e.svg();
+});
+
+test("wheel zoom (panel roll): around the mouse, clicks still land on the right cell, double-click on the ruler = all", () => {
+  const a = boot("setp('density', 0.4);");
+  a.svg();
+  const g = a.ctx.rollG, mx = g.gx + 0.5 * g.gw, my = g.gy + 20;
+  a.ctx.onwheel(mx, my, 0, 1); a.ctx.onwheel(mx, my, 0, 1); a.ctx.onwheel(mx, my, 0, 1);
+  assert.ok(a.ctx.vN < 64 && Math.abs(a.ctx.vS + 0.5 * a.ctx.vN - 32) < 1e-6, "zoomed around the middle");
+  a.svg();
+  const r = a.ctx.rollG, st = Math.ceil(r.vS) + 2;
+  const c = a.ctx.cellAt(r.gx + (st - r.vS + 0.5) / r.vN * r.gw, r.gy + 0.5 * r.rowH);
+  assert.strictEqual(c[1], st);
+  a.ctx.ondblclick(r.gx + 30, r.gy - 5);
+  assert.strictEqual(a.ctx.vN, 64); assert.strictEqual(a.ctx.vS, 0);
+});
