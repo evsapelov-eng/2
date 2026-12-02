@@ -13,7 +13,7 @@ SPEC = [
     ("accent", "Accent", 0, 1, 0.5, False),
     ("swing", "Swing", 0, 1, 0.25, False),
     ("slide", "Slide", 0, 1, 0.0, False),
-    ("seed", "Seed", 1, 999999, 1, True),
+    ("seed", "Seed", 1, 30000, 1, True),       # a safe integer range for a Live parameter
     ("link", "Link", 0, 1, 1, True),
     ("play", "Play", 0, 1, 1, True),          # plays the pattern with Live's transport
 ]

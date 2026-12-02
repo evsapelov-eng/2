@@ -40,11 +40,11 @@ function fakeLive(slots = 4) {
   };
   return L;
 }
-function boot(setup, live) {
+function boot(setup, live, noEcho) {
   const mg = makeShim(664, 169), out = [];
   const ctx = vm.createContext({ mgraphics: mg, post() {}, Task: function (f) { this.f = f; this.repeat = () => {}; this.cancel = () => {}; this.schedule = () => { ctx.__scheduled = this; }; } });
   // like the device: a value sent to a live.dial comes back as "p <name> <value>"
-  ctx.outlet = (...a) => { out.push(a); if (a.length === 3 && ctx.V && Object.prototype.hasOwnProperty.call(ctx.V, a[1])) ctx.p(a[1], a[2]); };
+  ctx.outlet = (...a) => { out.push(a); if (!noEcho && a.length === 3 && ctx.V && Object.prototype.hasOwnProperty.call(ctx.V, a[1])) ctx.p(a[1], a[2]); };
   vm.runInContext("['tanh','sinh','cosh','log10','log2','sign','cbrt','hypot','trunc','fround','expm1','log1p','imul'].forEach(function (k) { delete Math[k]; });" +
     "delete Array.prototype.includes; delete Array.prototype.find; delete Array.prototype.fill; delete Array.prototype.findIndex; delete String.prototype.includes;" +
     "delete String.prototype.padStart; delete String.prototype.repeat; delete Object.assign; delete Object.entries; delete Object.values;", ctx);
@@ -62,3 +62,17 @@ if (require.main === module) {
   const shots = { motif_bass: "", motif_lead: "setp('part', 1); setp('style', 1); setp('variation', 0.6);", motif_stab: "setp('part', 2); setp('style', 0); setp('bars', 3);" };
   for (const k in shots) { const a = boot(shots[k]); fs.writeFileSync(path.join(dir, k + ".svg"), a.svg()); console.log(k, a.ctx.lastError || "ok"); }
 }
+
+// the editor window's jsui on its own (src/editor.js) — for the tests and screenshots
+function bootEditor(w = 900, h = 420) {
+  const mg = makeShim(w, h), out = [];
+  const ctx = vm.createContext({ mgraphics: mg, post() {}, outlet: (...a) => out.push(a), Task: function () { this.repeat = () => {}; this.cancel = () => {}; } });
+  ctx.arrayfromargs = (args) => Array.prototype.slice.call(args);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "editor.js"), "utf8"), ctx);
+  mg.size = [w, h];
+  return { ctx, mg, out, svg() { mg.reset(); ctx.paint(); return mg.svg(); } };
+}
+// pass what the panel sends ("ed ...") into an editor
+function feed(panel, editor) { for (const m of panel.out) { const a = Array.isArray(m[1]) ? m[1] : m.slice(1); if (a[0] === "ed") editor.ctx.ed.apply(null, a.slice(1)); } }
+module.exports.bootEditor = bootEditor;
+module.exports.feed = feed;

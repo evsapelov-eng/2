@@ -7,7 +7,8 @@ before any instrument (Diva, an External Instrument to a hardware synth …).
 PART (BASS / LEAD / STAB), STYLE, KEY, SCALE (minor, major, Dorian, Phrygian, Phrygian dominant, harmonic minor),
 OCTAVE, LENGTH (1/2/4/8 bars); DENSITY (sparse → dense, a denser pattern contains the sparser one), VARIATION
 (0 = one note, only rhythm → more scale movement), GATE, ACCENT, SWING, SLIDE (overlaps → a mono synth glides).
-NEW = a new seed, BACK = the previous one. WRITE = a new clip; LINK = every change rewrites that clip while it loops.
+Your own notes: click the roll (or the big movable editor window) to add / remove notes; the edits ride on top
+of the generated pattern and are saved with the set. NEW = a new seed, BACK = the previous one. WRITE = a new clip; LINK = every change rewrites that clip while it loops.
 
 The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/STYLE_RESEARCH.md).
 
@@ -15,6 +16,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 |---|---|
 | `src/core.js` | the generator (ES5, runs in Max and in node) |
 | `src/ui.js` | panel + LiveAPI clip writer (jsui) |
+| `src/editor.js` | the big note editor (its own jsui window) |
 | `tools/spec.py` | the settings = Live parameters |
 | `tools/build_device.py` | bundle + patch + `.amxd` (type `mmmm`, MIDI effect) + zip |
 | `tools/preview.js` | the panel in node with a fake Live set (tests, screenshots) |
@@ -22,7 +24,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 36 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 40 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```

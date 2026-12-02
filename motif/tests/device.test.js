@@ -128,7 +128,7 @@ test("patch: metro 16n (transport-locked) -> transport -> 16th step -> % length 
   const mk = one("makenote 100 100"); for (let i = 0; i < 3; i++) assert.ok(links(pp, i).includes(mk));
   const mf = links(links(mk, 0)[0], 0)[0]; assert.strictEqual(mf.text, "midiformat");
   assert.ok(links(mf, 0).includes(one("midiout")));
-  const rt2 = one("route seq len open flush");
+  const rt2 = one("route seq len open flush ed openeditor editsdata");
   assert.ok(links(rt2, 0).includes(seq) && links(rt2, 1).includes(md) && links(rt2, 2).includes(gt));
   // the expr: bar 2, beat 3, the 2nd 16th = (2-1)*16 + (3-1)*4 + 1 = 25 (units 120 of 480)
   const f = ex.text.slice(5).replace(/\$i1/g, 2).replace(/\$i2/g, 3).replace(/\$f3/g, 120.).replace(/\$i4/g, 480).replace(/int\(/g, "Math.floor(");
@@ -183,4 +183,82 @@ test("the panel shows Live's tempo and a Play toggle — no suggested tempo, no 
 test("no panel message name is also a parameter name (the patch routes parameters first)", () => {
   const spec = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps([s[0] for s in spec.SPEC]))"], { cwd: ROOT }));
   for (const m of ["seq", "len", "open", "flush", "pos"]) assert.ok(!spec.includes(m), m);
+});
+
+// ---------- v0.3: the panel does not wait for Live; your notes; the editor window ----------
+const { bootEditor, feed } = require("../tools/preview");
+test("NEW / knobs change the pattern at once, even if the live.dial never reports back", () => {
+  const a = boot("", null, true);
+  const before = JSON.stringify(a.ctx.gen.notes);
+  a.ctx.newSeed();
+  assert.notStrictEqual(JSON.stringify(a.ctx.gen.notes), before, "a new pattern without the echo");
+  assert.ok(a.out.some((m) => m[1] === "seed"), "the seed still goes to its Live parameter");
+  const s = a.ctx.V.seed; assert.ok(s >= 1 && s <= 30000);
+  a.ctx.setp("density", 1); assert.strictEqual(a.ctx.V.density, 1);
+});
+
+test("your notes: click an empty cell in the roll = a note (drag = longer), click a note = gone; knobs keep the edits", () => {
+  const a = boot("setp('density', 0.3);");
+  a.svg();
+  const g = a.ctx.rollG, cell = (pitch, step) => [g.gx + (step + 0.5) / g.steps * g.gw, g.gy + (g.hi - pitch + 0.5) * g.rowH];
+  // a free cell: pitch = the top row, step 1
+  const pitch = g.hi, step = 1;
+  assert.strictEqual(a.ctx.noteAt(pitch, step), null);
+  let [x, y] = cell(pitch, step);
+  a.ctx.onclick(x, y);
+  const [x2] = cell(pitch, step + 3); a.ctx.ondrag(x2, y, 1); a.ctx.ondrag(x2, y, 0);
+  const mine = Array.from(a.ctx.gen.notes).filter((n) => n.user)[0];
+  assert.ok(mine && mine.pitch === pitch && mine.step === step);
+  assert.ok(Math.abs(mine.dur - 4 * 0.25 * 0.92) < 1e-9, "4 sixteenths long");
+  // remove a generated note
+  a.svg();
+  const gnote = Array.from(a.ctx.gen.notes).filter((n) => !n.user)[0], g2 = a.ctx.rollG;
+  a.ctx.onclick(g2.gx + (gnote.step + 0.2) / g2.steps * g2.gw, g2.gy + (g2.hi - gnote.pitch + 0.5) * g2.rowH);
+  assert.ok(!Array.from(a.ctx.gen.notes).some((n) => n.pitch === gnote.pitch && n.step === gnote.step && !n.user), "removed");
+  // a knob: edits stay
+  a.ctx.setp("gate", 0.9);
+  assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.user && n.pitch === pitch));
+  assert.ok(!Array.from(a.ctx.gen.notes).some((n) => n.pitch === gnote.pitch && n.step === gnote.step && !n.user));
+  // they reach the player and are saved
+  assert.ok(a.out.some((m) => Array.isArray(m[1]) && m[1][0] === "seq" && m[1][2] === step && m[1].indexOf(pitch, 3) > 0));
+  const saved = a.out.filter((m) => m[1] === "editsdata").pop()[2];
+  const b = boot(); b.ctx.edits(saved);
+  assert.strictEqual(JSON.stringify(Array.from(b.ctx.gen.notes).filter((n) => n.user).map((n) => [n.pitch, n.step])), JSON.stringify([[pitch, step]]), "restored from the set");
+  // NEW drops them
+  a.ctx.newSeed(); assert.ok(!Array.from(a.ctx.gen.notes).some((n) => n.user));
+});
+
+test("the editor window: it gets the pattern, its clicks edit the panel's pattern, Clear drops the edits", () => {
+  const a = boot("setp('density', 0.4);"), e = bootEditor();
+  a.out.length = 0; a.ctx.openEditor();
+  assert.ok(a.out.some((m) => m[1] === "openeditor"));
+  feed(a, e);
+  assert.strictEqual(e.ctx.notes.length, a.ctx.gen.notes.length);
+  e.svg();
+  const G = e.ctx.G, pitch = G.hi - 2, step = 5;
+  assert.strictEqual(e.ctx.noteAt(pitch, step), null);
+  e.ctx.onclick(G.gx + (step + 0.5) / e.ctx.steps * G.gw, G.gy + 2.5 * G.rowH);
+  const msg = e.out.pop().slice(1);   // outlet(0, ...)
+  assert.deepStrictEqual(msg, ["edadd", pitch, step, 1]);
+  a.ctx[msg[0]].apply(null, msg.slice(1));
+  assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.user && n.pitch === pitch && n.step === step));
+  a.out.length = 0; a.ctx.sendEditor(); feed(a, e);
+  assert.strictEqual(e.ctx.editedFlag, 1);
+  a.ctx.edclear();
+  assert.ok(!Array.from(a.ctx.gen.notes).some((n) => n.user));
+  // the keys scroll by octaves; the editor draws without an error
+  const lo = e.ctx.viewLo; e.ctx.scroll(12); assert.strictEqual(e.ctx.viewLo, Math.min(98, lo + 12));
+  e.svg();
+});
+
+test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come back; your notes in a pattr", () => {
+  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route seq len open flush ed openeditor editsdata");
+  assert.ok(links(pc, 0).includes(edp));
+  assert.ok(links(edp, 0).includes(ui));
+  const ejs = edp.patcher.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
+  assert.ok(/^motif_editor_\d+_\d+_\d+\.js$/.test(ejs.filename));
+  assert.ok(links(links(rt2, 4)[0], 0).includes(edp), "ed -> prepend ed -> editor");
+  const pe = one("pattr motif_edits");
+  assert.strictEqual(pe.saved_attribute_attributes.valueof.parameter_type, 3);
+  assert.ok(links(pe, 0).includes(ui));
 });
