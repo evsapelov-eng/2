@@ -413,21 +413,40 @@ function pct(v) { return Math.round(v * 100) + "%"; }
 
 // the logo: MOTIF SEQUENCER, and a mark of four sequencer steps of different heights (a tiny pattern);
 // the step that is "playing" is the accent colour
+// the logo in pixels, like the sequencer's own cells: a 5 x 7 pixel font for MOTIF and four "faders" (columns of
+// cells of different heights) in front of it; every cell a small white square on a 2 px grid
+var PIXFONT = {
+  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  I: ["111", "010", "010", "010", "010", "010", "111"],
+  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"]
+};
+function pixelLogo(x, top, c) {   // returns the x where the word ends
+  var P = 2.3, S = 1.85, r, k, i, w;   // cell pitch and size: solid little cubes with a thin gap
+  var fad = [2, 5, 3, 7];                 // the four faders, in cells (7 = the full height of the letters)
+  for (i = 0; i < 4; i++) for (r = 0; r < fad[i]; r++) rect(x + i * 2 * P, top + (6 - r) * P, S, S, c);
+  var cx = x + 4 * 2 * P + 2 * P, word = "MOTIF";
+  for (k = 0; k < word.length; k++) {
+    var g = PIXFONT[word.charAt(k)];
+    for (r = 0; r < 7; r++) for (i = 0; i < g[r].length; i++) if (g[r].charAt(i) === "1") rect(cx + i * P, top + r * P, S, S, c);
+    w = g[0].length; cx += (w + 1) * P;
+  }
+  return cx - P;
+}
 function drawLogo(x, base) {
-  var hs = [3.5, 7, 5, 8.8], i;   // the tallest step = the cap height of the word
-  for (i = 0; i < 4; i++) rect(x + i * 3.8, base - hs[i], 2.4, hs[i], i === 3 ? C.accent : C.ink, i === 3 ? 1 : 0.8);
-  text("MOTIF", x + 20, base, 12.5, C.ink, true);
-  text("SEQUENCER", x + 20.5, base + 9, 6.5, C.label, false);   // the full name, small, under the word
+  pixelLogo(x, base - 12, C.ink);
+  text("SEQUENCER", x + 23, base + 12.5, 6.5, C.label, false);   // the full name, small, under the word
 }
 function paintLeft() {
   drawLogo(LX, 17);
-  label("Part", LX, 36);
-  tabs(LX, 40, LW, 16, ["Bass", "Lead", "Stab"], V.part, "part", false);
-  label("Style", LX, 70);
-  tabs(LX, 74, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
+  label("Part", LX, 40);
+  tabs(LX, 44, LW, 16, ["Bass", "Lead", "Stab"], V.part, "part", false);
+  label("Style", LX, 73);
+  tabs(LX, 77, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
   // Play: MOTIF plays its pattern with Live's transport (quiet while a clip plays on this track); Live's own tempo
-  toggle(LX, 136, 52, 20, "play", "Play", iconPlay);
-  label("Tempo", LX + 62, 141); text(Math.round(bpm * 10) / 10 + " BPM", LX + 62, 154, 9.5, C.ink, false);
+  toggle(LX, 139, 52, 20, "play", "Play", iconPlay);
+  label("Tempo", LX + 62, 144); text(Math.round(bpm * 10) / 10 + " BPM", LX + 62, 157, 9.5, C.ink, false);
 }
 
 // the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,

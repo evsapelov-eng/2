@@ -95,6 +95,27 @@ function closeButton(x, y, w, h) {
   text("Close", x + 24, y + h / 2 + 3.4, 9.5, C.ink, false);
   hit({ x: x, y: y, w: w, h: h, kind: "close", name: "close" });
 }
+// the logo in pixels, like the sequencer's own cells: a 5 x 7 pixel font for MOTIF and four "faders" (columns of
+// cells of different heights) in front of it; every cell a small white square on a 2 px grid
+var PIXFONT = {
+  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  I: ["111", "010", "010", "010", "010", "010", "111"],
+  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"]
+};
+function pixelLogo(x, top, c) {   // returns the x where the word ends
+  var P = 2.3, S = 1.85, r, k, i, w;   // cell pitch and size: solid little cubes with a thin gap
+  var fad = [2, 5, 3, 7];                 // the four faders, in cells (7 = the full height of the letters)
+  for (i = 0; i < 4; i++) for (r = 0; r < fad[i]; r++) rect(x + i * 2 * P, top + (6 - r) * P, S, S, c);
+  var cx = x + 4 * 2 * P + 2 * P, word = "MOTIF";
+  for (k = 0; k < word.length; k++) {
+    var g = PIXFONT[word.charAt(k)];
+    for (r = 0; r < 7; r++) for (i = 0; i < g[r].length; i++) if (g[r].charAt(i) === "1") rect(cx + i * P, top + r * P, S, S, c);
+    w = g[0].length; cx += (w + 1) * P;
+  }
+  return cx - P;
+}
 function noteName(p) { return KEYS[p % 12] + (Math.floor(p / 12) - 2); }
 function inScale(p) { return SCALES[scale].indexOf(((p - key) % 12 + 12) % 12) >= 0; }
 
@@ -103,10 +124,8 @@ function paint() {
   hits = [];
   rect(0, 0, W, H, C.bg);
   // top bar: logo, what this is, the tools
-  var hs = [3.5, 7, 5, 8.8];
-  for (i = 0; i < 4; i++) rect(12 + i * 3.8, 20 - hs[i], 2.4, hs[i], i === 3 ? C.accent : C.ink, i === 3 ? 1 : 0.8);
-  text("MOTIF", 32, 20, 12.5, C.ink, true);
-  text("Sequencer \u00b7 Editor", 32 + tw("MOTIF", 12.5, true) + 7, 20, 11, C.label, false);
+  var wend = pixelLogo(12, 6, C.ink);
+  text("Sequencer \u00b7 Editor", wend + 9, 20, 11, C.label, false);
   var bx = W - 12;
   // Close: back to the device (the panel's expand icon opens this window again)
   bx -= 70; closeButton(bx, 8, 70, 18);

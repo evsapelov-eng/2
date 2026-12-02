@@ -70,7 +70,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "motif_0_4_0.js",
+     "filename": "motif_0_4_1.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -1477,7 +1477,7 @@
        {
         "box": {
          "maxclass": "jsui",
-         "filename": "motif_editor_0_4_0.js",
+         "filename": "motif_editor_0_4_1.js",
          "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
