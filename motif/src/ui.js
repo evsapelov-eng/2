@@ -30,7 +30,7 @@ var live = false;
 
 function opts() {
   return { part: V.part, style: V.style, key: V.key, scale: V.scale, oct: V.oct - 2, bars: MOTIF.BARS[V.bars], density: V.density,
-    variation: V.variation, gate: V.gate, accent: V.accent, swing: V.swing, prob: V.prob, seed: V.seed };
+    variation: V.variation, gate: V.gate, accent: V.accent, swing: V.swing, prob: V.prob, seed: V.seed, mut: V.mut };
 }
 function regen() { gen = MOTIF.generate(opts()); applyEdits(gen); applyShift(gen); dirty = true; sendSeq(); sendEditor(); }
 
@@ -129,7 +129,7 @@ function openEditor() { outlet(0, "openeditor", 1); sendEditor(); }
 // unsteady in Live). Every change — knobs, New, your notes, Shift — is written into that clip at once while it loops.
 // Play (on the panel) = launch / stop it; with Play on, Live's own transport start (space bar) launches it too
 // (it enters on Live's launch quantization, e.g. the next bar). PROBABILITY is Live's own note probability.
-var PLAYER = "MOTIF live";
+var PLAYER = "ostinato live", OLD_PLAYER = "MOTIF live";   // (sets made with the earlier name are found too)
 var player = -1, playerPlaying = false, bpm = 120, transportOn = false, posStep = -1, otherPlaying = -1;
 var observers = [], posObs = null;
 function playing() { return playerPlaying; }
@@ -140,9 +140,10 @@ regen();
 function p(name, v) {
   if (!specOf(name)) return;      // only the Live parameters (the seed is not one of them)
   var old = V[name]; V[name] = +v;
-  if (name === "arp") {
+  if (name === "hold") { outlet(0, "holdmode", V.hold > 0.5 ? 1 : 0); }
+  else if (name === "arp") {
     outlet(0, "arpmode", V.arp > 0.5 ? 1 : 0);
-    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : (player >= 0 ? "MOTIF live \u00b7 slot " + (player + 1) : status);
+    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : (player >= 0 ? "ostinato live \u00b7 slot " + (player + 1) : status);
     statusCol = C.ink;
     if (old !== +v) scheduleWrite();
   }
@@ -159,9 +160,14 @@ function setp(name, v) {
 }
 // the SEED is not a Live parameter (a dial could send an old value back and undo New): it lives in a [pattr]
 // ("seeddata" out, "seedval" back when the set loads)
-V.seed = 1;
-function setSeed(n) { n = Math.max(1, Math.round(+n)); if (n === V.seed) return; V.seed = n; regen(); scheduleWrite(); outlet(0, "seeddata", n); dirty = true; }
-function seedval(n) { n = Math.max(1, Math.round(+n)); if (n !== V.seed) { V.seed = n; regen(); dirty = true; } }
+// (with it the MUTATE number: 0 = the seed's own pattern, 1, 2 ... = close variations of it)
+V.seed = 1; V.mut = 0;
+function setSeed(n, m) {
+  n = Math.max(1, Math.round(+n)); m = Math.max(0, Math.round(+m || 0));
+  if (n === V.seed && m === V.mut) return;
+  V.seed = n; V.mut = m; regen(); scheduleWrite(); outlet(0, "seeddata", n, m); dirty = true;
+}
+function seedval(n, m) { n = Math.max(1, Math.round(+n)); m = Math.max(0, Math.round(+m || 0)); if (n !== V.seed || m !== V.mut) { V.seed = n; V.mut = m; regen(); dirty = true; } }
 
 // ---------- LiveAPI ----------
 // a LiveAPI change must never be made from inside an observer's callback: those are run a moment later by this Task
@@ -169,7 +175,7 @@ var later = [];
 var laterTask = new Task(function () { var q = later; later = []; for (var i = 0; i < q.length; i++) { try { q[i](); } catch (e) { } } }, this);
 function defer(fn) { later.push(fn); laterTask.cancel(); laterTask.schedule(1); }
 function liveinit() {
-  live = true; status = "Ready \u00b7 Play starts MOTIF's own clip"; statusCol = C.label; dirty = true;
+  live = true; status = "Ready \u00b7 Play starts the ostinato clip"; statusCol = C.label; dirty = true;
   try {
     var t = new LiveAPI(function (a) { if (a && a[0] === "tempo" && +a[1] > 0) { bpm = +a[1]; dirty = true; } }, "live_set");
     t.property = "tempo";
@@ -194,7 +200,7 @@ function liveinit() {
     observers = [t, pl, tr];
     bpm = +t.get("tempo") || bpm;
     findPlayer();
-  } catch (e) { if (typeof post === "function") post("MOTIF: observers: " + e + "\n"); }
+  } catch (e) { if (typeof post === "function") post("ostinato: observers: " + e + "\n"); }
 }
 function api(path) { return new LiveAPI(null, path); }
 function trackPath() { return api("this_device canonical_parent").unquotedpath; }
@@ -247,7 +253,7 @@ function findPlayer() {
   for (i = 0; i < n; i++) {
     if (slotEmpty(tp, i)) continue;
     var nm = String(api(tp + " clip_slots " + i + " clip").get("name"));
-    if (nm.indexOf(PLAYER) === 0) { player = i; break; }
+    if (nm.indexOf(PLAYER) === 0 || nm.indexOf(OLD_PLAYER) === 0) { player = i; break; }
   }
   watchPlayer();
   return player;
@@ -293,8 +299,8 @@ function launch(fromPanel) {
     ensurePlayer(); updatePlayer();
     api(trackPath() + " clip_slots " + player).call("fire");
     if (fromPanel && V.play <= 0.5) setp("play", 1);
-    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : "MOTIF live \u00b7 slot " + (player + 1); statusCol = C.ink;
-  } catch (e) { status = "Not started: " + e; statusCol = C.warn; if (typeof post === "function") post("MOTIF: " + e + "\n"); }
+    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : "ostinato live \u00b7 slot " + (player + 1); statusCol = C.ink;
+  } catch (e) { status = "Not started: " + e; statusCol = C.warn; if (typeof post === "function") post("ostinato: " + e + "\n"); }
   dirty = true;
 }
 function stopPlayer() {
@@ -313,7 +319,7 @@ function writeNew() {
     clip.set("name", gen.name);
     putNotes(clip, gen);
     status = "A copy in slot " + (slot + 1); statusCol = C.ink;
-  } catch (e) { status = "Not written: " + e; statusCol = C.warn; if (typeof post === "function") post("MOTIF: " + e + "\n"); slot = -1; }
+  } catch (e) { status = "Not written: " + e; statusCol = C.warn; if (typeof post === "function") post("ostinato: " + e + "\n"); slot = -1; }
   dirty = true;
   return slot;
 }
@@ -323,14 +329,23 @@ var writer = new Task(function () { if (pending) { pending = false; updatePlayer
 writer.interval = 120;
 function scheduleWrite() { if (player >= 0) { pending = true; writer.cancel(); writer.schedule(120); } }
 
-var ticker = new Task(function () { if (dirty || flashing("new") || flashing("back") || flashing("write") || flashing("left") || flashing("right")) { dirty = false; mgraphics.redraw(); } }, this);
+var ticker = new Task(function () { if (dirty || flashing("new") || flashing("back") || flashing("write") || flashing("left") || flashing("right") || flashing("mutate")) { dirty = false; mgraphics.redraw(); } }, this);
 ticker.interval = 40;
 ticker.repeat();
 function notifydeleted() { ticker.cancel(); writer.cancel(); laterTask.cancel(); }
 
 // ---------- actions ----------
-function newSeed() { flash("new"); ED = { add: [], del: {} }; saveEdits(); if (V.shift) setp("shift", 0); seedHist.push(V.seed); if (seedHist.length > 50) seedHist.shift(); var n; do { n = 1 + Math.floor(Math.random() * 999998); } while (n === V.seed); setSeed(n); }
-function backSeed() { flash("back"); if (seedHist.length) setSeed(seedHist.pop()); }
+function newSeed() { flash("new"); ED = { add: [], del: {} }; saveEdits(); if (V.shift) setp("shift", 0); remember(); var n; do { n = 1 + Math.floor(Math.random() * 999998); } while (n === V.seed); setSeed(n, 0); }
+function remember() { seedHist.push([V.seed, V.mut]); if (seedHist.length > 50) seedHist.shift(); }
+// MUTATE: a close variation of this pattern (a few notes / steps change; your notes and Shift stay)
+function mutate() {
+  flash("mutate"); remember();
+  var sig = function (g) { var r = []; for (var i = 0; i < g.notes.length; i++) r.push(g.notes[i].step + ":" + g.notes[i].pitch); return r.join(" "); };
+  var was = sig(gen), m = V.mut;   // a mutation must change notes or rhythm (not only a velocity)
+  for (var k = 0; k < 24; k++) { m++; var t = MOTIF.generate((function () { var o = opts(); o.mut = m; return o; })()); applyEdits(t); applyShift(t); if (sig(t) !== was) break; }
+  setSeed(V.seed, m);
+}
+function backSeed() { flash("back"); if (seedHist.length) { var h = seedHist.pop(); setSeed(h[0], h[1]); } }
 
 // ---------- drawing: the visual language of Live's own devices ----------
 // small type (labels above, values below), thin section rules, flat controls with a 1 px dark edge,
@@ -397,6 +412,18 @@ function arrowBtn(x, y, w, h, name, dir) {
   tri(x + w / 2, y + h / 2, 3.2, dir, fl ? C.onInk : C.ink);
   hit({ x: x, y: y, w: w, h: h, kind: "nudge", name: name, d: dir === 1 ? -1 : 1 });
 }
+function iconMutate(cx, cy, c) {   // a small dice with one pip moved: a little change
+  col(c); mgraphics.set_line_width(1.1); rr(cx - 4.5, cy - 4.5, 9, 9, 1.8); mgraphics.stroke();
+  mgraphics.ellipse(cx - 2.6, cy - 2.6, 2, 2); mgraphics.fill(); mgraphics.ellipse(cx + 0.6, cy + 0.6, 2, 2); mgraphics.fill();
+}
+// HOLD (with ARP): the chord stays after you let go, until you play the next one; grey while ARP is off
+function holdToggle(x, y, w, h) {
+  var on = V.hold > 0.5, act = V.arp > 0.5, hv = hover === "hold";
+  box(x, y, w, h, on && act ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
+  frame(x, y, w, h, on && !act ? C.accent : C.edge, 1, 2);
+  textC("Hold", x + w / 2, y + h / 2 + 3.2, 9, on && act ? C.onInk : act ? C.ink : C.dim, false);
+  hit({ x: x, y: y, w: w, h: h, kind: "toggle", name: "hold" });
+}
 function iconArp(cx, cy, c) {   // three notes going up
   rect(cx - 6, cy + 1.5, 3, 3, c); rect(cx - 1.5, cy - 1.5, 3, 3, c); rect(cx + 3, cy - 4.5, 3, 3, c);
 }
@@ -456,8 +483,9 @@ function action(x, y, w, h, name, word, icon, kind, enabled) {
   box(x, y, w, h, fl ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
   frame(x, y, w, h, C.edge, 1, 2);
   var ic = fl ? C.onInk : enabled ? C.ink : C.dim, tx = x + 24;
-  icon(x + 13, y + h / 2, ic);
-  text(word, tx, y + h / 2 + 3.4, 9.5, ic, false);
+  icon(x + 12, y + h / 2, ic);
+  var fs = 9.5; while (fs > 7.5 && tw(word, fs, false) > x + w - tx - 3) fs -= 0.5;   // a long word gets smaller
+  text(word, tx - 2, y + h / 2 + 3.4, fs, ic, false);
   hit({ x: x, y: y, w: w, h: h, kind: kind, name: name });
 }
 // Play: lit while MOTIF's clip plays (accent), outlined while it waits for Live to start / for the next bar
@@ -490,30 +518,12 @@ function pct(v) { return Math.round(v * 100) + "%"; }
 
 // the logo: MOTIF SEQUENCER, and a mark of four sequencer steps of different heights (a tiny pattern);
 // the step that is "playing" is the accent colour
-// the logo in pixels, like the sequencer's own cells: a 5 x 7 pixel font for MOTIF and four "faders" (columns of
-// cells of different heights) in front of it; every cell a small white square on a 2 px grid
-var PIXFONT = {
-  M: ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
-  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
-  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
-  I: ["111", "010", "010", "010", "010", "010", "111"],
-  F: ["11111", "10000", "10000", "11110", "10000", "10000", "10000"]
-};
-function pixelLogo(x, top, c) {   // returns the x where the word ends
-  var P = 2.3, S = 1.85, r, k, i, w;   // cell pitch and size: solid little cubes with a thin gap
-  var fad = [2, 5, 3, 7];                 // the four faders, in cells (7 = the full height of the letters)
-  for (i = 0; i < 4; i++) for (r = 0; r < fad[i]; r++) rect(x + i * 2 * P, top + (6 - r) * P, S, S, c);
-  var cx = x + 4 * 2 * P + 2 * P, word = "MOTIF";
-  for (k = 0; k < word.length; k++) {
-    var g = PIXFONT[word.charAt(k)];
-    for (r = 0; r < 7; r++) for (i = 0; i < g[r].length; i++) if (g[r].charAt(i) === "1") rect(cx + i * P, top + r * P, S, S, c);
-    w = g[0].length; cx += (w + 1) * P;
-  }
-  return cx - P;
-}
+// the logo, in the spirit of small hardware: an orange indicator dot, "ostinato" in lowercase, "sequencer" small
+// under it like a printed model label
 function drawLogo(x, base) {
-  pixelLogo(x, base - 12, C.ink);
-  text("SEQUENCER", x + 23, base + 12.5, 6.5, C.label, false);   // the full name, small, under the word
+  var d = mgraphics; col(C.accent); d.ellipse(x + 0.5, base - 8.5, 6.5, 6.5); d.fill();
+  text("ostinato", x + 12, base, 14, C.ink, false);
+  text("sequencer", x + 12.5, base + 11, 7.5, C.label, false);
 }
 function paintLeft() {
   drawLogo(LX, 17);
@@ -635,10 +645,10 @@ function paintDials() {
 function paintActions() {
   action(AX, 8, AW, 26, "new", "New", iconDice, "new", true);
   action(AX, 38, AW, 20, "back", "Back", iconBack, "back", seedHist.length > 0);
-  action(AX, 86, AW, 26, "write", "Write", iconClip, "write", true);
-  toggle(AX, 118, AW, 20, "arp", "Arp", iconArp);
-  textC("Seed", AX + AW / 2, 69, 8.5, C.label, false);
-  textC(String(V.seed), AX + AW / 2, 80, 9, C.ink, false);
+  action(AX, 62, AW, 20, "mutate", "Mutate", iconMutate, "mutate", true);
+  action(AX, 90, AW, 26, "write", "Write", iconClip, "write", true);
+  toggle(AX, 122, AW, 20, "arp", "Arp", iconArp);
+  holdToggle(AX, 145, AW, 18);
 }
 
 function paint() {
@@ -653,7 +663,7 @@ function paint() {
   safe(paintLeft); safe(paintDials); safe(paintActions); safe(paintRoll);
 }
 var lastError = "", reported = {};
-function safe(fn) { try { fn(); } catch (e) { var m = "MOTIF panel: " + e; lastError = m; if (!reported[m]) { reported[m] = 1; if (typeof post === "function") post(m + "\n"); } } }
+function safe(fn) { try { fn(); } catch (e) { var m = "ostinato panel: " + e; lastError = m; if (!reported[m]) { reported[m] = 1; if (typeof post === "function") post(m + "\n"); } } }
 
 // ---------- mouse ----------
 function find(x, y) {
@@ -677,6 +687,7 @@ function onclick(x, y) {
   else if (h.kind === "write") { flash("write"); writeNew(); }
   else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   else if (h.kind === "play") playClick();
+  else if (h.kind === "mutate") mutate();
   else if (h.kind === "expand") openEditor();
   else if (h.kind === "nudge") nudge(h.d);
   else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };

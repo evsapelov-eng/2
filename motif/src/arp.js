@@ -5,11 +5,13 @@
 //   - notes below 24 come from MOTIF's clip: each is a ROLE, the rank of the pattern's note among its pitches
 //     (0 = its lowest). Role r plays your held note number r (low to high), going up an octave each time the
 //     held notes run out — so the arp follows the melody's shape, in the clip's exact timing, velocity and length.
-// With no key held the arp is quiet. Messages from the panel: "arp 0|1".
+// With no key held the arp is quiet (HOLD: the last chord stays until you play a new one).
+// Messages from the panel: "arp 0|1", "hold 0|1".
 inlets = 1;
 outlets = 1;
 
-var ON = 0;
+var ON = 0, HOLD = 0;
+var down = [];               // the keys physically down now (HOLD keeps 'held' after they are let go)
 var held = [];                // your keys, low to high: [pitch, ...]
 var sounding = {};            // role pitch -> the note it plays now (for its note-off), per channel: "ch:role"
 var st = 0, need = 0, data = [];   // the MIDI parser: running status, data bytes still to come
@@ -22,9 +24,16 @@ function note(stat, p, v) {
   var ch = stat & 0x0f, on = (stat & 0xf0) === 0x90 && v > 0;
   if (!ON) { out3(stat, p, v); return; }
   if (p >= KEYS_FROM) {                         // your keys: the chord
-    var i = held.indexOf(p);
-    if (on) { if (i < 0) { held.push(p); held.sort(function (a, b) { return a - b; }); } }
-    else if (i >= 0) held.splice(i, 1);
+    var di = down.indexOf(p);
+    if (on) {
+      if (HOLD && !down.length) held = [];       // HOLD: a new chord (after all keys were up) replaces the old one
+      if (di < 0) down.push(p);
+      if (held.indexOf(p) < 0) { held.push(p); held.sort(function (a, b) { return a - b; }); }
+    } else {
+      if (di >= 0) down.splice(di, 1);
+      var i = held.indexOf(p);
+      if (!HOLD && i >= 0) held.splice(i, 1);   // without HOLD a released key leaves the chord
+    }
     return;
   }
   var k = ch + ":" + p;                         // a role from the clip
@@ -67,7 +76,12 @@ function arp(v) {
   if (on === ON) return;
   allOff();
   ON = on;
-  held = [];
+  held = []; down = [];
+}
+// HOLD on / off: off = only the keys still down stay in the chord
+function hold(v) {
+  HOLD = +v > 0.5 ? 1 : 0;
+  if (!HOLD) held = down.slice().sort(function (a, b) { return a - b; });
 }
 function allOff() {
   for (var k in sounding) { var ch = +k.split(":")[0]; out3(0x80 | ch, sounding[k], 0); }

@@ -1,7 +1,9 @@
-# MOTIF Sequencer — techno / organic pattern generator and sequencer (Max for Live MIDI effect)
+# ostinato sequencer — techno / organic pattern generator and sequencer (Max for Live MIDI effect)
+
+(the code and its folder keep the working name MOTIF)
 
 Generates bass lines, lead / arpeggio sequences and chord stabs in the style of **minimal techno**, **organic house**
-and **organic techno**, writes them into its own Session clip "MOTIF live", which Live plays (sample-accurate, in time with the click); every change
+and **organic techno**, writes them into its own Session clip "ostinato live", which Live plays (sample-accurate, in time with the click); every change
 goes into that clip while it loops; Write keeps a copy as a new clip. Put it on a MIDI track
 before any instrument (Diva, an External Instrument to a hardware synth …).
 
@@ -10,8 +12,8 @@ OCTAVE, LENGTH (1/2/4/8 bars); DENSITY (sparse → dense, a denser pattern conta
 (0 = one note, only rhythm → more scale movement), GATE, ACCENT, SWING (0 = on the grid), PROBABILITY (each note its own chance, drawn anew every pass),
 SHIFT arrows (the pattern one 16th left / right).
 Your own notes: click the roll (or the big movable editor window) to add / remove notes; the edits ride on top
-of the generated pattern and are saved with the set. NEW = a new seed (kept in a pattr, not a Live dial), BACK = the previous one. PLAY = launch / stop MOTIF's clip;
-WRITE = a copy as a new clip. ARP: the pattern's rhythm (and shape) plays the keys you hold — MOTIF's clip then
+of the generated pattern and are saved with the set. NEW = a new seed (kept in a pattr, not a Live dial, not shown), MUTATE = a close variation, BACK = the previous one. PLAY = launch / stop MOTIF's clip;
+WRITE = a copy as a new clip. ARP: the pattern's rhythm (and shape) plays the keys you hold (HOLD = latch) — MOTIF's clip then
 carries roles (notes 0..23) and src/arp.js (a js in the MIDI path, immediate) turns each role into your held note.
 
 The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/STYLE_RESEARCH.md).
@@ -29,7 +31,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 53 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 56 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```

@@ -67,12 +67,12 @@ test("WRITE: a copy in a new clip (the selected empty slot, else the first empty
 });
 
 // ---------- PLAYBACK: Live plays MOTIF's own clip ----------
-test("Play: makes MOTIF's own clip ('MOTIF live'), writes the pattern into it and launches it; Stop stops it", () => {
+test("Play: makes the own clip ('ostinato live'), writes the pattern into it and launches it; Stop stops it", () => {
   const L = fakeLive(4), a = boot("liveinit();", L);
   a.svg();
   const pb = a.ctx.hits.filter((h) => h.kind === "play")[0];
   a.ctx.onclick(pb.x + 5, pb.y + 5);
-  const k = L.slots.findIndex((c) => c && c.name === "MOTIF live");
+  const k = L.slots.findIndex((c) => c && c.name === "ostinato live");
   assert.ok(k >= 0, "the clip exists");
   assert.strictEqual(L.slots[k].notes.length, a.ctx.gen.notes.length);
   assert.ok(L.slots[k].fired, "launched");
@@ -95,7 +95,7 @@ test("every change goes into MOTIF's clip while it loops: knobs, New, your notes
   a.ctx.setp("bars", 3); a.flush();
   assert.strictEqual(L.slots[k].loop_end, 32); assert.strictEqual(L.slots[k].end_marker, 32);
   assert.strictEqual(L.slots[k].notes.length, a.ctx.gen.notes.length);
-  assert.strictEqual(L.slots[k].name, "MOTIF live", "it keeps its name");
+  assert.strictEqual(L.slots[k].name, "ostinato live", "it keeps its name");
 });
 
 test("the space bar: with Play on, Live's transport start launches MOTIF's clip (after the observer, not inside it)", () => {
@@ -113,14 +113,14 @@ test("the space bar: with Play on, Live's transport start launches MOTIF's clip 
 });
 
 test("MOTIF finds its clip again by name when the set loads; a deleted clip is made again on Play", () => {
-  const L = fakeLive(4); L.slots[3] = { name: "MOTIF live", notes: [], loop_end: 16, end_marker: 16 };
+  const L = fakeLive(4); L.slots[3] = { name: "MOTIF live", notes: [], loop_end: 16, end_marker: 16 };   // a set made with the earlier name
   const a = boot("liveinit();", L);
   assert.strictEqual(a.ctx.player, 3);
   L.slots[3] = null; a.ctx.setp("density", 1); a.flush();
   assert.strictEqual(a.ctx.player, -1, "gone: nothing is written anywhere");
   assert.ok(L.slots.every((x) => x === null));
   a.ctx.launch(true);
-  assert.ok(L.slots.some((c) => c && c.name === "MOTIF live" && c.fired));
+  assert.ok(L.slots.some((c) => c && c.name === "ostinato live" && c.fired));
 });
 test("WRITE with every slot full makes a new scene", () => {
   const L = fakeLive(2); L.slots = [{ notes: [] }, { notes: [] }];
@@ -225,7 +225,7 @@ test("the editor window: it gets the pattern, its clicks edit the panel's patter
 });
 
 test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come back; your notes in a pattr", () => {
-  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata arpmode");
+  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode");
   assert.ok(links(pc, 0).includes(edp));
   assert.ok(links(edp, 0).includes(ui));
   const ejs = edp.patcher.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
@@ -414,7 +414,7 @@ test("ARP on: MOTIF's clip carries the roles (0 = the lowest pitch) in the same 
     assert.strictEqual(rl[i].pitch, Math.min(23, ps.indexOf(real[i].pitch)), "role = rank");
   }
   a.ctx.writeNew();
-  const copy = L.slots.filter((c) => c && c.name !== "MOTIF live")[0];
+  const copy = L.slots.filter((c) => c && c.name !== "ostinato live")[0];
   assert.deepStrictEqual(JSON.parse(JSON.stringify(copy.notes.map((n) => n.pitch))), real.map((n) => n.pitch), "a copy has the real notes");
   a.ctx.setp("arp", 0); a.flush();
   assert.deepStrictEqual(JSON.parse(JSON.stringify(L.slots[k].notes.map((n) => n.pitch))), real.map((n) => n.pitch), "ARP off: the real notes again");
@@ -422,6 +422,41 @@ test("ARP on: MOTIF's clip carries the roles (0 = the lowest pitch) in the same 
 });
 
 test("patch: the panel's arpmode reaches the arp script (route -> prepend arp -> js)", () => {
-  const rt2 = one("route ed openeditor editsdata seeddata arpmode"), aj = links(one("midiin"), 0)[0];
+  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode"), aj = links(one("midiin"), 0)[0];
   const pa = links(rt2, 4)[0]; assert.strictEqual(pa.text, "prepend arp"); assert.ok(links(pa, 0).includes(aj));
+});
+
+test("arp script HOLD: the chord stays after you let go; a new chord (after all keys were up) replaces it", () => {
+  const a = bootArp(); a.ctx.arp(1); a.ctx.hold(1);
+  a.send(0x90, 60, 100, 0x90, 64, 100, 0x80, 60, 0, 0x80, 64, 0);   // C E, let go
+  a.send(0x90, 1, 90); assert.deepStrictEqual(a.notes().pop(), [0x90, 64, 90], "still C E");
+  a.send(0x80, 1, 0);
+  a.send(0x90, 62, 100, 0x90, 65, 100, 0x90, 69, 100);              // D F A, a new chord
+  a.send(0x90, 2, 90); assert.deepStrictEqual(a.notes().pop(), [0x90, 69, 90], "now D F A");
+  a.send(0x80, 2, 0, 0x80, 62, 0);                                   // D up, F A still down
+  a.ctx.hold(0);                                                     // off: only the keys still down
+  a.send(0x90, 0, 80); assert.deepStrictEqual(a.notes().pop(), [0x90, 65, 80]);
+});
+
+test("Mutate: a close variation (most notes stay), not a new pattern; Back goes back to it; no seed number on the panel", () => {
+  const a = boot("setp('density', 0.7);"), key = () => Array.from(a.ctx.gen.notes).map((n) => n.step + ":" + n.pitch);
+  for (const part of [0, 1, 2]) {
+    a.ctx.setp("part", part);
+    const before = key(), s0 = a.ctx.V.seed, m0 = a.ctx.V.mut;
+    a.ctx.mutate();
+    const after = key(), same = after.filter((x) => before.includes(x)).length / Math.max(before.length, after.length);
+    assert.notDeepStrictEqual(after, before, "something changed");
+    assert.ok(same >= 0.5, "close: " + same.toFixed(2));
+    assert.strictEqual(a.ctx.V.seed, s0, "the same seed");
+    a.ctx.backSeed(); assert.deepStrictEqual(key(), before); assert.strictEqual(a.ctx.V.mut, m0);
+  }
+  const sd = a.out.filter((m) => m[1] === "seeddata").pop(); assert.strictEqual(sd.length, 4, "seed and mutation saved together");
+  const svg = a.svg();
+  assert.ok(svg.includes(">Mutate<") && svg.includes(">Hold<") && svg.includes(">Write<"));
+  assert.ok(!svg.includes(">Seed<"), "the seed is under the hood");
+});
+
+test("patch: hold reaches the arp script", () => {
+  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode"), aj = links(one("midiin"), 0)[0];
+  const ph = links(rt2, 5)[0]; assert.strictEqual(ph.text, "prepend hold"); assert.ok(links(ph, 0).includes(aj));
 });

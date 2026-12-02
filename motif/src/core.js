@@ -34,14 +34,22 @@ var MOTIF = (function () {
   function mul32(a, b) { return ((((a >>> 16) * b) & 0xffff) * 65536 + (a & 0xffff) * b) >>> 0; }
   function mix(h) { h = (h ^ (h >>> 16)) >>> 0; h = mul32(h, 0x85ebca6b); h = (h ^ (h >>> 13)) >>> 0; h = mul32(h, 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; }
   // R(seed, salt, a, b) -> 0..1, stable
+  // MUTATE: with a mutation number, about a fifth of the small decisions (which steps, which pitch, accents) are
+  // drawn from another stream — a pattern close to this one, not a new one. The big choices (the groove archetype,
+  // the cycle, the arp order: pick()) stay. 0 = the pattern of the seed itself.
+  var MUT = 0;
   function R(seed, salt, a, b) {
+    if (MUT > 0 && Rraw(seed ^ 0x5bd1e995, salt + 1000 * MUT, a, b) < 0.2) seed = (seed + MUT * 104729) >>> 0;
+    return Rraw(seed, salt, a, b);
+  }
+  function Rraw(seed, salt, a, b) {
     var h = mix((seed >>> 0) ^ 0x9e3779b9);
     h = mix(h ^ mul32((salt | 0) + 1, 0x27d4eb2f));
     h = mix(h ^ mul32(((a | 0) + 7) >>> 0, 0x165667b1));
     h = mix(h ^ mul32(((b | 0) + 13) >>> 0, 0xd3a2646c));
     return h / 4294967296;
   }
-  function pick(seed, salt, n) { return Math.floor(R(seed, salt, 0, 0) * n) % n; }
+  function pick(seed, salt, n) { return Math.floor(Rraw(seed, salt, 0, 0) * n) % n; }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
 
   // ---------- rhythm archetypes: weights for the 16 sixteenths of a bar (0 = beat 1, 4 = beat 2 ...) ----------
@@ -171,6 +179,7 @@ var MOTIF = (function () {
     p.swing = clamp(o.swing === undefined ? 0 : +o.swing, 0, 1);
     p.slide = clamp(o.slide === undefined ? 0 : +o.slide, 0, 1);
     p.seed = Math.max(0, Math.round(o.seed || 1)) % 1000000;
+    p.mut = Math.max(0, Math.round(o.mut || 0));
     return p;
   }
 
@@ -346,6 +355,7 @@ var MOTIF = (function () {
 
   function generate(o) {
     var p = normalize(o || {});
+    MUT = p.mut;
     var part = p.part === 0 ? bassPart(p) : p.part === 1 ? leadPart(p) : stabPart(p);
     var notes = render(p, part);
     return {
