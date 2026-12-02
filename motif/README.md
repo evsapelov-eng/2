@@ -1,0 +1,28 @@
+# MOTIF — techno / organic pattern generator (Max for Live MIDI effect)
+
+Generates bass lines, lead / arpeggio sequences and chord stabs in the style of **minimal techno**, **organic house**
+and **organic techno**, and writes them as **MIDI clips** into its own track (Session view). Put it on a MIDI track
+before any instrument (Diva, an External Instrument to a hardware synth …).
+
+PART (BASS / LEAD / STAB), STYLE, KEY, SCALE (minor, major, Dorian, Phrygian, Phrygian dominant, harmonic minor),
+OCTAVE, LENGTH (1/2/4/8 bars); DENSITY (sparse → dense, a denser pattern contains the sparser one), VARIATION
+(0 = one note, only rhythm → more scale movement), GATE, ACCENT, SWING, SLIDE (overlaps → a mono synth glides).
+NEW = a new seed, BACK = the previous one. WRITE = a new clip; LINK = every change rewrites that clip while it loops.
+
+The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/STYLE_RESEARCH.md).
+
+| Path | What |
+|---|---|
+| `src/core.js` | the generator (ES5, runs in Max and in node) |
+| `src/ui.js` | panel + LiveAPI clip writer (jsui) |
+| `tools/spec.py` | the settings = Live parameters |
+| `tools/build_device.py` | bundle + patch + `.amxd` (type `mmmm`, MIDI effect) + zip |
+| `tools/preview.js` | the panel in node with a fake Live set (tests, screenshots) |
+| `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
+
+```
+npm test      # 26 tests: style rules, generator, patch, clip writing (fake Live)
+npm run dist  # dist/MOTIF_v<version>_test_build.zip
+node tools/examples.js
+```
+Status: STATIC VALID + tests. Not yet opened in Max / Live.

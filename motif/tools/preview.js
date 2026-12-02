@@ -1,0 +1,60 @@
+// The panel (the same bundle the device loads) in node: an mgraphics shim and a small fake Live set
+// (tracks / clip slots / clips) behind LiveAPI — for the tests and screenshots. NOT Max, NOT Live.
+"use strict";
+const fs = require("fs"), path = require("path"), vm = require("vm"), cp = require("child_process");
+const { makeShim } = require("../tests/shim");
+const ROOT = path.join(__dirname, "..");
+function bundleText() {
+  return cp.execFileSync("python3", ["-c", "import sys;sys.path.insert(0,'tools');import build_device as b;sys.stdout.write(b.bundle())"], { cwd: ROOT }).toString();
+}
+// a fake Live set: one track with `slots` clip slots, at path "live_set tracks 0"
+function fakeLive(slots = 4) {
+  const L = { slots: [], playing: 0, highlighted: "live_set tracks 0 clip_slots 0", scenes: slots, calls: [] };
+  for (let i = 0; i < slots; i++) L.slots.push(null);
+  L.API = function (cb, p) {
+    if (p === "this_device canonical_parent") p = "live_set tracks 0";
+    if (p === "live_set view highlighted_clip_slot") p = L.highlighted;
+    this.unquotedpath = p; this.path = '"' + p + '"';
+    const m = p.match(/^live_set tracks 0 clip_slots (\d+)( clip)?$/);
+    this.get = (k) => {
+      if (p === "live_set" && k === "is_playing") return [L.playing];
+      if (m && !m[2] && k === "has_clip") return [L.slots[+m[1]] ? 1 : 0];
+      if (m && m[2]) return [L.slots[+m[1]][k]];
+      return [0];
+    };
+    this.set = (k, v) => { if (m && m[2]) L.slots[+m[1]][k] = v; L.calls.push(["set", p, k, v]); };
+    this.getcount = (k) => (k === "clip_slots" ? L.slots.length : 0);
+    this.call = (fn, ...a) => {
+      L.calls.push([fn, p].concat(a));
+      if (p === "live_set" && fn === "create_scene") L.slots.push(null);
+      else if (m && !m[2] && fn === "create_clip") L.slots[+m[1]] = { name: "", notes: [], loop_end: a[0], end_marker: a[0], fired: false };
+      else if (m && !m[2] && fn === "fire") L.slots[+m[1]].fired = true;
+      else if (m && m[2] && fn === "remove_notes_extended") L.slots[+m[1]].notes = [];
+      else if (m && m[2] && fn === "add_new_notes") L.slots[+m[1]].notes = a[0].notes.slice();
+      else if (fn !== "create_scene") throw new Error("fake Live: unknown call " + fn + " on " + p);
+    };
+  };
+  return L;
+}
+function boot(setup, live) {
+  const mg = makeShim(700, 169), out = [];
+  const ctx = vm.createContext({ mgraphics: mg, post() {}, Task: function (f) { this.f = f; this.repeat = () => {}; this.cancel = () => {}; this.schedule = () => { ctx.__scheduled = this; }; } });
+  // like the device: a value sent to a live.dial comes back as "p <name> <value>"
+  ctx.outlet = (...a) => { out.push(a); if (a.length === 3 && ctx.V && Object.prototype.hasOwnProperty.call(ctx.V, a[1])) ctx.p(a[1], a[2]); };
+  vm.runInContext("['tanh','sinh','cosh','log10','log2','sign','cbrt','hypot','trunc','fround','expm1','log1p','imul'].forEach(function (k) { delete Math[k]; });" +
+    "delete Array.prototype.includes; delete Array.prototype.find; delete Array.prototype.fill; delete Array.prototype.findIndex; delete String.prototype.includes;" +
+    "delete String.prototype.padStart; delete String.prototype.repeat; delete Object.assign; delete Object.entries; delete Object.values;", ctx);
+  if (live) ctx.LiveAPI = live.API;
+  vm.runInContext(bundleText(), ctx);
+  mg.size = [ctx.W0, 169];
+  if (setup) vm.runInContext(setup, ctx);
+  // run the debounced clip writer now (Max would after 120 ms)
+  const flush = () => { if (ctx.__scheduled) { const t = ctx.__scheduled; ctx.__scheduled = null; t.f(); } };
+  return { ctx, mg, out, flush, svg() { mg.reset(); ctx.paint(); return mg.svg(); } };
+}
+module.exports = { boot, fakeLive, bundleText };
+if (require.main === module) {
+  const dir = process.argv[2] || ".";
+  const shots = { motif_bass: "", motif_lead: "setp('part', 1); setp('style', 1); setp('variation', 0.6);", motif_stab: "setp('part', 2); setp('style', 0); setp('bars', 3);" };
+  for (const k in shots) { const a = boot(shots[k]); fs.writeFileSync(path.join(dir, k + ".svg"), a.svg()); console.log(k, a.ctx.lastError || "ok"); }
+}
