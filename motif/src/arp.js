@@ -6,14 +6,17 @@
 //     (0 = its lowest). Role r plays your held note number r (low to high), going up an octave each time the
 //     held notes run out — so the arp follows the melody's shape, in the clip's exact timing, velocity and length.
 // With no key held the arp is quiet (HOLD: the last chord stays until you play a new one).
-// Messages from the panel: "arp 0|1", "hold 0|1".
+// Role 23 (a STAB pattern) plays your whole held chord. Messages from the panel: "arp 0|1", "hold 0|1", "roles <n>".
 inlets = 1;
 outlets = 1;
 
 var ON = 0, HOLD = 0;
 var down = [];               // the keys physically down now (HOLD keeps 'held' after they are let go)
 var held = [];                // your keys, low to high: [pitch, ...]
-var sounding = {};            // role pitch -> the note it plays now (for its note-off), per channel: "ch:role"
+var sounding = {};            // "ch:role" -> the notes it plays now (for its note-off)
+var count = {};               // "ch:note" -> how many roles hold this note now
+var ROLES = 0;                // how many different roles the pattern has (the panel says: "roles <n>"; 0 = not told)
+var CHORD = 23;               // the STAB role: play your whole chord
 var st = 0, need = 0, data = [];   // the MIDI parser: running status, data bytes still to come
 var KEYS_FROM = 24;
 
@@ -39,15 +42,35 @@ function note(stat, p, v) {
   var k = ch + ":" + p;                         // a role from the clip
   if (on) {
     if (!held.length) return;
-    var n = held.length, q = held[p % n] + 12 * Math.floor(p / n);
-    if (q > 127) q = 127;
-    if (sounding[k] !== undefined) out3(0x80 | ch, sounding[k], 0);   // the same role again: end the last one
-    sounding[k] = q;
-    out3(0x90 | ch, q, v);
-  } else if (sounding[k] !== undefined) {
-    out3(0x80 | ch, sounding[k], 0);
-    delete sounding[k];
+    if (sounding[k]) { var old = sounding[k]; delete sounding[k]; for (var o = 0; o < old.length; o++) release(ch, old[o]); }
+    var qs = p === CHORD ? held.slice() : [place(p)];   // role 23: your whole chord (STAB)
+    sounding[k] = qs;
+    for (var j = 0; j < qs.length; j++) press(ch, qs[j], v);
+  } else if (sounding[k]) {
+    var was = sounding[k]; delete sounding[k];
+    for (var m = 0; m < was.length; m++) release(ch, was[m]);
   }
+}
+// role r -> your note. With few roles each is one of your notes, octave by octave; with more roles than two octaves
+// of your notes the melody's shape is squeezed into those two octaves (it never flies off into the top register)
+function place(r) {
+  var n = held.length, span = n * 2, idx = r;
+  if (ROLES > span) idx = Math.round(r * (span - 1) / Math.max(1, ROLES - 1));
+  var q = held[idx % n] + 12 * Math.floor(idx / n);
+  return q > 127 ? 127 : q;
+}
+// two roles can land on the same note: it is struck again, and ends only when the last of them ends
+function press(ch, q, v) {
+  var key = ch + ":" + q;
+  if (count[key]) out3(0x80 | ch, q, 0);
+  count[key] = (count[key] || 0) + 1;
+  out3(0x90 | ch, q, v);
+}
+function release(ch, q) {
+  var key = ch + ":" + q;
+  if (!count[key]) return;
+  count[key]--;
+  if (!count[key]) { delete count[key]; out3(0x80 | ch, q, 0); }
 }
 
 function msg_int(b) {
@@ -84,6 +107,7 @@ function hold(v) {
   if (!HOLD) held = down.slice().sort(function (a, b) { return a - b; });
 }
 function allOff() {
-  for (var k in sounding) { var ch = +k.split(":")[0]; out3(0x80 | ch, sounding[k], 0); }
-  sounding = {};
+  for (var key in count) { var a = key.split(":"); out3(0x80 | +a[0], +a[1], 0); }
+  sounding = {}; count = {};
 }
+function roles(n) { ROLES = Math.max(0, +n || 0); }

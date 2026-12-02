@@ -224,12 +224,25 @@ function roles(g) {
   var ps = [], r = {}, i;
   for (i = 0; i < g.notes.length; i++) if (ps.indexOf(g.notes[i].pitch) < 0) ps.push(g.notes[i].pitch);
   ps.sort(function (a, b) { return a - b; });
-  for (i = 0; i < ps.length; i++) r[ps[i]] = Math.min(23, i);
+  for (i = 0; i < ps.length; i++) r[ps[i]] = Math.min(22, i);   // (23 is the chord role)
+  r.count = Math.min(23, ps.length);
   return r;
 }
+var CHORD_ROLE = 23;
 function noteDicts(g, asRoles) {
-  var out = [], rk = asRoles ? roles(g) : null;
-  for (var i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: rk ? rk[x.pitch] : x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0, probability: x.chance === undefined ? 1 : x.chance }); }
+  var out = [], rk = asRoles ? roles(g) : null, i;
+  if (rk && V.part === 2) {
+    // STAB: one chord role per hit — the arp plays your whole held chord in the stab's rhythm
+    var by = {}, order = [];
+    for (i = 0; i < g.notes.length; i++) {
+      var n = g.notes[i], o = by[n.step];
+      if (!o) { o = by[n.step] = { start: n.start, dur: n.dur, vel: n.vel, chance: n.chance === undefined ? 1 : n.chance }; order.push(n.step); }
+      else { o.dur = Math.max(o.dur, n.dur); o.vel = Math.max(o.vel, n.vel); }
+    }
+    for (i = 0; i < order.length; i++) { var c = by[order[i]]; out.push({ pitch: CHORD_ROLE, start_time: c.start, duration: c.dur, velocity: c.vel, mute: 0, probability: c.chance }); }
+    return out;
+  }
+  for (i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: rk ? rk[x.pitch] : x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0, probability: x.chance === undefined ? 1 : x.chance }); }
   return out;
 }
 function putNotes(clip, g, asRoles) {
@@ -289,6 +302,7 @@ function updatePlayer() {   // the pattern into MOTIF's clip (it keeps playing)
     var clip = api(tp + " clip_slots " + player + " clip");
     setLength(clip, gen.length);
     putNotes(clip, gen, V.arp > 0.5);
+    if (V.arp > 0.5) outlet(0, "arproles", V.part === 2 ? 1 : roles(gen).count);   // the arp squeezes long melodies
     if (V.arp > 0.5) { status = "Arp \u00b7 hold notes on your keyboard (track armed)"; statusCol = C.ink; dirty = true; }
   } catch (e) { status = "Not updated: " + e; statusCol = C.warn; dirty = true; }
 }
@@ -308,6 +322,42 @@ function stopPlayer() {
   setp("play", 0); posStep = -1; dirty = true;
 }
 function playClick() { if (playerPlaying || (V.play > 0.5 && transportOn)) stopPlayer(); else launch(true); }
+// ---------- REC: Live records a track's INPUT, not what a MIDI effect on it plays. So REC sets up the Live way:
+// a MIDI track "ostinato rec" right after this one, its input = this track, Post FX (the notes ostinato plays,
+// the arp included), armed. Then Record + Space: everything that plays lands there as MIDI. Knob moves are
+// recorded by Live itself as automation of this device (Automation Arm on).
+var REC = "ostinato rec", recReady = false;
+function dictOf(v) {   // a LiveAPI dict property comes back as a JSON string (sometimes inside an array)
+  if (v && typeof v !== "string" && v.length !== undefined) v = Array.prototype.join.call(v, " ");
+  try { return JSON.parse(String(v)); } catch (e) { return null; }
+}
+function setDict(obj, prop, item) {
+  try { obj.set(prop, { identifier: item.identifier }); } catch (e) { obj.set(prop, JSON.stringify({ identifier: item.identifier })); }
+}
+function setupRec() {
+  if (!live) { status = "Live is not ready yet"; statusCol = C.warn; dirty = true; return false; }
+  try {
+    var tp = trackPath(), me = +tp.split(" ")[2], song = api("live_set"), n = song.getcount("tracks"), i, rp = null;
+    var myName = String(api(tp).get("name"));
+    for (i = 0; i < n; i++) if (String(api("live_set tracks " + i).get("name")) === REC) { rp = "live_set tracks " + i; break; }
+    if (!rp) { song.call("create_midi_track", me + 1); rp = "live_set tracks " + (me + 1); api(rp).set("name", REC); }
+    var rt = api(rp);
+    var types = dictOf(rt.get("available_input_routing_types")), t = null;
+    var tl = types && (types.available_input_routing_types || types);
+    for (i = 0; tl && i < tl.length; i++) if (tl[i].display_name === myName) { t = tl[i]; break; }
+    if (!t) throw "no input '" + myName + "'";
+    setDict(rt, "input_routing_type", t);
+    var chs = dictOf(rt.get("available_input_routing_channels")), c = null, cl = chs && (chs.available_input_routing_channels || chs);
+    for (i = 0; cl && i < cl.length; i++) if (/post/i.test(cl[i].display_name)) { c = cl[i]; break; }
+    if (c) setDict(rt, "input_routing_channel", c);
+    rt.set("arm", 1);
+    recReady = true;
+    status = "Rec ready: track '" + REC + "' \u00b7 press Record + Space"; statusCol = C.ink;
+  } catch (e) { recReady = false; status = "Rec not set up: " + e; statusCol = C.warn; if (typeof post === "function") post("ostinato: rec: " + e + "\n"); }
+  dirty = true;
+  return recReady;
+}
+
 // WRITE: a copy of the pattern as it is now, in a new clip (MOTIF's own clip keeps changing; this one stays)
 function writeNew() {
   if (!live) { status = "Live is not ready yet"; statusCol = C.warn; dirty = true; return -1; }
@@ -498,6 +548,15 @@ function playButton(x, y, w, h) {
   text(on ? "Stop" : "Play", x + 24, y + h / 2 + 3.4, 9.5, ic, false);
   hit({ x: x, y: y, w: w, h: h, kind: "play", name: "play" });
 }
+// REC: a red dot; outlined in red once the record track is set up
+function recButton(x, y, w, h) {
+  var hv = hover === "rec", red = [0.95, 0.33, 0.30, 1];
+  box(x, y, w, h, hv ? C.ctlHi : C.ctl, undefined, 2);
+  frame(x, y, w, h, recReady ? red : C.edge, 1, 2);
+  col(red); mgraphics.ellipse(x + 9, y + h / 2 - 4, 8, 8); mgraphics.fill();
+  text("Rec", x + 24, y + h / 2 + 3.4, 9.5, C.ink, false);
+  hit({ x: x, y: y, w: w, h: h, kind: "rec", name: "rec" });
+}
 function toggle(x, y, w, h, name, word, icon) {
   var on = V[name] > 0.5, hv = hover === name;
   box(x, y, w, h, on ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
@@ -533,7 +592,7 @@ function paintLeft() {
   tabs(LX, 77, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
   // Play: MOTIF plays its pattern with Live's transport (quiet while a clip plays on this track); Live's own tempo
   playButton(LX, 139, 52, 20);
-  label("Tempo", LX + 62, 144); text(Math.round(bpm * 10) / 10 + " BPM", LX + 62, 157, 9.5, C.ink, false);
+  recButton(LX + 56, 139, 52, 20);
 }
 
 // the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,
@@ -579,6 +638,7 @@ function paintRoll() {
   }
   if (vN < steps) { rect(gx, y0 + RH - 2, gw, 2, C.faint, 1); rect(gx + vS / steps * gw, y0 + RH - 2, Math.max(5, vN / steps * gw), 2, C.accent, 0.8); }   // where we are
   hit({ x: gx, y: y0, w: gw - 24, h: RH, kind: "ruler", name: "ruler" });
+  textR(Math.round(bpm * 10) / 10 + " BPM", x0 + w - 24, y0 + 10, 8, C.dim, false);   // Live's tempo
   // expand: the big editor in its own window
   var ex = x0 + w - 13, ey = y0 + 6.5, eh = hover === "expand";
   iconExpand(ex, ey, eh ? C.ink : C.label);
@@ -688,6 +748,7 @@ function onclick(x, y) {
   else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   else if (h.kind === "play") playClick();
   else if (h.kind === "mutate") mutate();
+  else if (h.kind === "rec") setupRec();
   else if (h.kind === "expand") openEditor();
   else if (h.kind === "nudge") nudge(h.d);
   else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };

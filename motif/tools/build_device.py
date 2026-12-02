@@ -131,7 +131,7 @@ def build():
         P.connect(d, 0, to_ui, 0)
         P.connect(to_ui, 0, ui, 0)
     # ---- playback: Live plays MOTIF's own clip (sample-accurate); the panel writes it through LiveAPI ----
-    rt2 = P.obj("route ed openeditor editsdata seeddata arpmode holdmode", 7, 7, x=1300, y=250, w=380)
+    rt2 = P.obj("route ed openeditor editsdata seeddata arpmode holdmode arproles", 8, 8, x=1300, y=250, w=420)
     P.connect(rt, len(names), rt2, 0)
     parp = P.obj("prepend arp", 1, 1, x=200, y=40, w=90)
     P.connect(rt2, 4, parp, 0)
@@ -139,6 +139,9 @@ def build():
     phold = P.obj("prepend hold", 1, 1, x=300, y=40, w=90)
     P.connect(rt2, 5, phold, 0)
     P.connect(phold, 0, arpjs, 0)
+    prol = P.obj("prepend roles", 1, 1, x=400, y=40, w=90)
+    P.connect(rt2, 6, prol, 0)
+    P.connect(prol, 0, arpjs, 0)
     # the seed is kept by a [pattr] (not a Live dial: a dial could send an old value back and undo New)
     psd = P.add({"maxclass": "newobj", "text": "pattr motif_seed", "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", ""],
                  "patching_rect": [1640, 360, 120, 22], "varname": "motif_seed", "parameter_enable": 1,

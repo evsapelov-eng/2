@@ -225,7 +225,7 @@ test("the editor window: it gets the pattern, its clicks edit the panel's patter
 });
 
 test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come back; your notes in a pattr", () => {
-  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode");
+  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode arproles");
   assert.ok(links(pc, 0).includes(edp));
   assert.ok(links(edp, 0).includes(ui));
   const ejs = edp.patcher.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
@@ -422,7 +422,7 @@ test("ARP on: MOTIF's clip carries the roles (0 = the lowest pitch) in the same 
 });
 
 test("patch: the panel's arpmode reaches the arp script (route -> prepend arp -> js)", () => {
-  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode"), aj = links(one("midiin"), 0)[0];
+  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode arproles"), aj = links(one("midiin"), 0)[0];
   const pa = links(rt2, 4)[0]; assert.strictEqual(pa.text, "prepend arp"); assert.ok(links(pa, 0).includes(aj));
 });
 
@@ -457,6 +457,62 @@ test("Mutate: a close variation (most notes stay), not a new pattern; Back goes 
 });
 
 test("patch: hold reaches the arp script", () => {
-  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode"), aj = links(one("midiin"), 0)[0];
+  const rt2 = one("route ed openeditor editsdata seeddata arpmode holdmode arproles"), aj = links(one("midiin"), 0)[0];
   const ph = links(rt2, 5)[0]; assert.strictEqual(ph.text, "prepend hold"); assert.ok(links(ph, 0).includes(aj));
+});
+
+test("arp script: a long melody (many roles) is squeezed into two octaves of your notes; it never flies off", () => {
+  const a = bootArp(); a.ctx.arp(1); a.ctx.roles(20);
+  a.send(0x90, 57, 100, 0x90, 60, 100, 0x90, 64, 100);            // A C E
+  for (let r = 0; r < 20; r++) { a.send(0x90, r, 90); a.send(0x80, r, 0); }
+  const ons = a.notes().filter((m) => m[0] === 0x90).map((m) => m[1]);
+  assert.ok(Math.max(...ons) <= 64 + 12, "the top: " + Math.max(...ons));
+  assert.ok(Math.min(...ons) === 57);
+  for (let i = 1; i < ons.length; i++) assert.ok(ons[i] >= ons[i - 1], "the shape (going up) is kept");
+});
+
+test("arp script: two roles on the same note — it is struck again, and ends only when the last role ends (no cut-offs)", () => {
+  const a = bootArp(); a.ctx.arp(1);
+  a.send(0x90, 60, 100, 0x90, 72, 100);                             // C3 C4: role 1 = C4, role 2 = C3 + an octave = C4
+  a.send(0x90, 1, 90, 0x90, 2, 90);
+  const ons = a.notes().filter((m) => m[0] === 0x90).map((m) => m[1]);
+  assert.deepStrictEqual(ons, [72, 72]);
+  a.out.length = 0; a.send(0x80, 1, 0);
+  assert.deepStrictEqual(a.out, [], "the first role ending does not cut the note");
+  a.send(0x80, 2, 0);
+  assert.deepStrictEqual(a.notes(), [[0x80, 72, 0]], "the last one ends it");
+});
+test("arp script: the chord role (23) plays your whole held chord — full or not — in the stab's rhythm", () => {
+  const a = bootArp(); a.ctx.arp(1);
+  a.send(0x90, 57, 100, 0x90, 64, 100);                             // A E (an open fifth)
+  a.send(0x90, 23, 110);
+  assert.deepStrictEqual(a.notes().map((m) => m.join(",")).sort(), ["144,57,110", "144,64,110"]);
+  a.out.length = 0; a.send(0x80, 23, 0);
+  assert.deepStrictEqual(a.notes().map((m) => m.join(",")).sort(), ["128,57,0", "128,64,0"]);
+});
+
+test("STAB with ARP: the clip gets one chord role per stab hit (its rhythm, the loudest velocity, the longest length)", () => {
+  const L = fakeLive(4), a = boot("liveinit(); setp('part', 2); setp('density', 0.8);", L);
+  a.ctx.launch(true); a.ctx.setp("arp", 1); a.flush();
+  const k = a.ctx.player, notes = L.slots[k].notes, steps = [...new Set(Array.from(a.ctx.gen.notes).map((n) => n.step))];
+  assert.strictEqual(notes.length, steps.length);
+  assert.ok(notes.every((n) => n.pitch === 23));
+  assert.ok(a.out.some((m) => m[1] === "arproles"), "the script is told how many roles");
+});
+
+test("REC: makes a MIDI track 'ostinato rec' after this one, input = this track Post FX, armed; a second click reuses it", () => {
+  const L = fakeLive(4); L.tracks = [{ name: "Bass" }, { name: "Drums" }];
+  const a = boot("liveinit();", L);
+  a.svg(); const rb = a.ctx.hits.filter((h) => h.kind === "rec")[0];
+  a.ctx.onclick(rb.x + 5, rb.y + 5);
+  assert.strictEqual(L.tracks.length, 3);
+  const r = L.tracks[1];
+  assert.strictEqual(r.name, "ostinato rec");
+  assert.strictEqual(JSON.stringify(r.input_routing_type).includes("100"), true, "from track 1 (" + JSON.stringify(r.input_routing_type) + ")");
+  assert.ok(JSON.stringify(r.input_routing_channel).includes("2"), "Post FX");
+  assert.strictEqual(r.arm, 1);
+  assert.ok(a.ctx.recReady && /Rec ready/.test(a.ctx.status));
+  a.ctx.setupRec();
+  assert.strictEqual(L.tracks.length, 3, "found again, not made twice");
+  assert.ok(a.svg().includes(">Rec<"));
 });

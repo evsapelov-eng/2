@@ -9,7 +9,7 @@ function bundleText() {
 }
 // a fake Live set: one track with `slots` clip slots, at path "live_set tracks 0"
 function fakeLive(slots = 4) {
-  const L = { slots: [], playing: 0, tempo: 120, highlighted: "live_set tracks 0 clip_slots 0", scenes: slots, calls: [], observers: [] };
+  const L = { tracks: [{ name: "1-MIDI" }], slots: [], playing: 0, tempo: 120, highlighted: "live_set tracks 0 clip_slots 0", scenes: slots, calls: [], observers: [] };
   // fire an observer like Live does: L.notify("tempo", 126)
   L.notify = (prop, v) => { for (const o of L.observers) if (o.property === prop && o.cb) o.cb([prop, v]); };
   for (let i = 0; i < slots; i++) L.slots.push(null);
@@ -18,19 +18,25 @@ function fakeLive(slots = 4) {
     if (p === "live_set view highlighted_clip_slot") p = L.highlighted;
     this.unquotedpath = p; this.path = '"' + p + '"';
     this.cb = cb; L.observers.push(this);
-    const m = p.match(/^live_set tracks 0 clip_slots (\d+)( clip)?$/);
+    const m = p.match(/^live_set tracks 0 clip_slots (\d+)( clip)?$/), tk = p.match(/^live_set tracks (\d+)$/);
+    const T = tk ? L.tracks[+tk[1]] : null;
     this.get = (k) => {
       if (p === "live_set" && k === "is_playing") return [L.playing];
       if (p === "live_set" && k === "tempo") return [L.tempo];
+      if (T && k === "name") return [T.name];
+      if (T && k === "available_input_routing_types") return [JSON.stringify({ available_input_routing_types: [{ display_name: "All Ins", identifier: 1 }].concat(L.tracks.map((t, i) => ({ display_name: t.name, identifier: 100 + i }))) })];
+      if (T && k === "available_input_routing_channels") return [JSON.stringify({ available_input_routing_channels: [{ display_name: "Pre FX", identifier: 1 }, { display_name: "Post FX", identifier: 2 }, { display_name: "Post Mixer", identifier: 3 }] })];
+      if (T && k in T) return [T[k]];
       if (m && !m[2] && k === "has_clip") return [L.slots[+m[1]] ? 1 : 0];
       if (m && m[2]) return [L.slots[+m[1]][k]];
       return [0];
     };
-    this.set = (k, v) => { if (m && m[2]) L.slots[+m[1]][k] = v; L.calls.push(["set", p, k, v]); };
-    this.getcount = (k) => (k === "clip_slots" ? L.slots.length : 0);
+    this.set = (k, v) => { if (m && m[2]) L.slots[+m[1]][k] = v; if (T) T[k] = v; L.calls.push(["set", p, k, v]); };
+    this.getcount = (k) => (k === "clip_slots" ? L.slots.length : k === "tracks" ? L.tracks.length : 0);
     this.call = (fn, ...a) => {
       L.calls.push([fn, p].concat(a));
       if (p === "live_set" && fn === "create_scene") L.slots.push(null);
+      else if (p === "live_set" && fn === "create_midi_track") L.tracks.splice(a[0], 0, { name: (a[0] + 1) + "-MIDI" });
       else if (m && !m[2] && fn === "create_clip") L.slots[+m[1]] = { name: "", notes: [], loop_end: a[0], end_marker: a[0], fired: false };
       else if (m && !m[2] && fn === "fire") { L.slots[+m[1]].fired = true; L.fires = (L.fires || 0) + 1; }
       else if (m && !m[2] && fn === "stop") { if (L.slots[+m[1]]) L.slots[+m[1]].fired = false; L.stops = (L.stops || 0) + 1; }
