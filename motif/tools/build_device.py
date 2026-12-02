@@ -177,9 +177,16 @@ def build():
     ejs = E.add({"maxclass": "jsui", "filename": EDNAME, "numinlets": 1, "numoutlets": 1, "outlettype": [""],
                  "parameter_enable": 0, "border": 0, "patching_rect": [10, 40, ED_W, ED_H],
                  "presentation": 1, "presentation_rect": [0, 0, ED_W, ED_H], "varname": "motif_editor_ui"})
-    eout = E.obj("outlet", 1, 0, [], x=10, y=ED_H + 60)
+    eout = E.obj("outlet", 1, 0, [], x=10, y=ED_H + 90)
     E.connect(ein, 0, ejs, 0)
-    E.connect(ejs, 0, eout, 0)
+    # "close" (the editor's Close button) shuts this window; everything else goes back to the panel
+    erc = E.obj("route close", 2, 2, ["", ""], x=10, y=ED_H + 30, w=80)
+    ewc = E.msg("wclose", 110, ED_H + 30)
+    etp = E.obj("thispatcher", 1, 2, ["", ""], x=110, y=ED_H + 60, w=80)
+    E.connect(ejs, 0, erc, 0)
+    E.connect(erc, 0, ewc, 0)
+    E.connect(ewc, 0, etp, 0)
+    E.connect(erc, 1, eout, 0)
     esub = {"fileversion": 1, "appversion": APPV, "classnamespace": "box", "rect": [120, 120, 120 + ED_W, 120 + ED_H],
             "openinpresentation": 1, "toolbarvisible": 0, "boxes": E.boxes, "lines": E.lines}
     edp = P.obj("p motif_editor", 1, 1, [""], x=1300, y=360, w=120, patcher=esub)

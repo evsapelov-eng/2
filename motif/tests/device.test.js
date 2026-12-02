@@ -310,3 +310,42 @@ test("wheel zoom (panel roll): around the mouse, clicks still land on the right 
   a.ctx.ondblclick(r.gx + 30, r.gy - 5);
   assert.strictEqual(a.ctx.vN, 64); assert.strictEqual(a.ctx.vS, 0);
 });
+
+test("the editor's Close button closes its window (route close -> wclose -> thispatcher); edits still reach the panel", () => {
+  const e = bootEditor(); e.svg();
+  const h = e.ctx.hits.filter((x) => x.kind === "close")[0];
+  e.ctx.onclick(h.x + 5, h.y + 5);
+  assert.deepStrictEqual(e.out.pop().slice(1), ["close"]);
+  const edp = one("p motif_editor"), sb = edp.patcher.boxes.map((b) => b.box), sl = edp.patcher.lines.map((l) => l.patchline);
+  const id = (t) => sb.find((b) => b.text === t).id, lk = (a, o) => sl.filter((l) => l.source[0] === a && l.source[1] === o).map((l) => l.destination[0]);
+  const ejs = sb.find((b) => b.maxclass === "jsui").id;
+  assert.ok(lk(ejs, 0).includes(id("route close")));
+  assert.ok(lk(id("route close"), 0).includes(id("wclose")) && lk(id("wclose"), 0).includes(id("thispatcher")));
+  assert.ok(lk(id("route close"), 1).includes(id("outlet")));
+});
+
+test("dragging the keys scrolls the rows smoothly with the mouse (editor and panel roll); clicks stay exact", () => {
+  const a = boot("setp('density', 0.5);"), e = bootEditor();
+  a.ctx.sendEditor(); feed(a, e); e.svg();
+  const G = e.ctx.G, lo0 = e.ctx.viewLo;
+  e.ctx.onclick(G.kx + 10, G.gy + 100);
+  e.ctx.ondrag(G.kx + 10, G.gy + 100 + G.rowH * 0.5, 1);
+  assert.ok(Math.abs(e.ctx.viewLo - (lo0 + 0.5)) < 1e-9, "half a row: " + (e.ctx.viewLo - lo0));
+  e.ctx.ondrag(G.kx + 10, G.gy + 100 + G.rowH * 3.25, 0);
+  assert.ok(Math.abs(e.ctx.viewLo - (lo0 + 3.25)) < 1e-9);
+  e.svg();
+  const G2 = e.ctx.G, p = Math.ceil(G2.hi) - 2;                // a row in the middle of the scrolled view
+  const yc = G2.gy + (G2.hi - p + 0.5) * G2.rowH;
+  assert.strictEqual(e.ctx.cellAt(G2.gx + 5, yc)[0], p);
+  // the panel roll
+  a.svg();
+  const r = a.ctx.rollG, plo = r.lo;
+  a.ctx.onclick(r.gx - 4, r.gy + 30);
+  a.ctx.ondrag(r.gx - 4, r.gy + 30 + r.rowH * 1.5, 0);
+  assert.ok(Math.abs(a.ctx.rollLo - (plo + 1.5)) < 1e-9);
+  a.svg();
+  const r2 = a.ctx.rollG, q = Math.ceil(r2.hi) - 1;
+  assert.strictEqual(a.ctx.cellAt(r2.gx + 5, r2.gy + (r2.hi - q + 0.5) * r2.rowH)[0], q);
+  a.ctx.ondblclick(r2.gx + 30, r2.gy - 5);
+  assert.strictEqual(a.ctx.rollLo, null, "double-click on the ruler: the automatic view again");
+});

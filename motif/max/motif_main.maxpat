@@ -70,7 +70,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "motif_0_3_3.js",
+     "filename": "motif_0_3_4.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -1350,7 +1350,7 @@
        {
         "box": {
          "maxclass": "jsui",
-         "filename": "motif_editor_0_3_3.js",
+         "filename": "motif_editor_0_3_4.js",
          "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
@@ -1384,11 +1384,67 @@
          "outlettype": [],
          "patching_rect": [
           10,
-          480,
+          510,
           56,
           22
          ],
          "id": "obj-3"
+        }
+       },
+       {
+        "box": {
+         "maxclass": "newobj",
+         "text": "route close",
+         "numinlets": 2,
+         "numoutlets": 2,
+         "outlettype": [
+          "",
+          ""
+         ],
+         "patching_rect": [
+          10,
+          450,
+          80,
+          22
+         ],
+         "id": "obj-4"
+        }
+       },
+       {
+        "box": {
+         "maxclass": "message",
+         "text": "wclose",
+         "numinlets": 2,
+         "numoutlets": 1,
+         "outlettype": [
+          ""
+         ],
+         "patching_rect": [
+          110,
+          450,
+          56,
+          22
+         ],
+         "id": "obj-5"
+        }
+       },
+       {
+        "box": {
+         "maxclass": "newobj",
+         "text": "thispatcher",
+         "numinlets": 1,
+         "numoutlets": 2,
+         "outlettype": [
+          "",
+          ""
+         ],
+         "patching_rect": [
+          110,
+          480,
+          80,
+          22
+         ],
+         "id": "obj-6"
         }
        }
       ],
@@ -1410,6 +1466,42 @@
          "source": [
           "obj-2",
           0
+         ],
+         "destination": [
+          "obj-4",
+          0
+         ]
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-4",
+          0
+         ],
+         "destination": [
+          "obj-5",
+          0
+         ]
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-5",
+          0
+         ],
+         "destination": [
+          "obj-6",
+          0
+         ]
+        }
+       },
+       {
+        "patchline": {
+         "source": [
+          "obj-4",
+          1
          ],
          "destination": [
           "obj-3",
