@@ -11,7 +11,8 @@ OCTAVE, LENGTH (1/2/4/8 bars); DENSITY (sparse → dense, a denser pattern conta
 SHIFT arrows (the pattern one 16th left / right).
 Your own notes: click the roll (or the big movable editor window) to add / remove notes; the edits ride on top
 of the generated pattern and are saved with the set. NEW = a new seed (kept in a pattr, not a Live dial), BACK = the previous one. PLAY = launch / stop MOTIF's clip;
-WRITE = a copy as a new clip.
+WRITE = a copy as a new clip. ARP: the pattern's rhythm (and shape) plays the keys you hold — MOTIF's clip then
+carries roles (notes 0..23) and src/arp.js (a js in the MIDI path, immediate) turns each role into your held note.
 
 The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/STYLE_RESEARCH.md).
 
@@ -19,6 +20,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 |---|---|
 | `src/core.js` | the generator (ES5, runs in Max and in node) |
 | `src/ui.js` | panel + LiveAPI clip writer (jsui) |
+| `src/arp.js` | the arp: roles from MOTIF's clip -> your held keys (a [js] between midiin and midiout) |
 | `src/editor.js` | the big note editor (its own jsui window) |
 | `tools/spec.py` | the settings = Live parameters |
 | `tools/build_device.py` | bundle + patch + `.amxd` (type `mmmm`, MIDI effect) + zip |
@@ -27,7 +29,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 48 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 53 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```

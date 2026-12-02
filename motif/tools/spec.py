@@ -14,5 +14,6 @@ SPEC = [
     ("swing", "Swing", 0, 1, 0.0, False),      # 0 = on the grid .. 100 % = heavy swing of the off 16ths
     ("prob", "Probability", 0, 1, 0.0, False),   # 0 = every note plays .. up = notes drop out at random, each pass anew
     ("play", "Play", 0, 1, 0, True),          # MOTIF's own clip plays (and starts again with Live's transport)
-    ("shift", "Shift", 0, 127, 0, True),      # the pattern moved by this many 16ths (the arrows under the dials)
+    ("shift", "Shift", 0, 127, 0, True),
+    ("arp", "Arp", 0, 1, 0, True),            # the pattern's rhythm plays the keys you hold      # the pattern moved by this many 16ths (the arrows under the dials)
 ]

@@ -140,7 +140,13 @@ regen();
 function p(name, v) {
   if (!specOf(name)) return;      // only the Live parameters (the seed is not one of them)
   var old = V[name]; V[name] = +v;
-  if (name !== "play") { regen(); if (old !== +v) scheduleWrite(); }
+  if (name === "arp") {
+    outlet(0, "arpmode", V.arp > 0.5 ? 1 : 0);
+    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : (player >= 0 ? "MOTIF live \u00b7 slot " + (player + 1) : status);
+    statusCol = C.ink;
+    if (old !== +v) scheduleWrite();
+  }
+  else if (name !== "play") { regen(); if (old !== +v) scheduleWrite(); }
   dirty = true;
 }
 function send(name, v) { outlet(0, name, v); }
@@ -205,13 +211,23 @@ function findSlot(tp) {
   api("live_set").call("create_scene", -1);
   return n;
 }
-function noteDicts(g) {
-  var out = [];
-  for (var i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0, probability: x.chance === undefined ? 1 : x.chance }); }
+// ARP: MOTIF's clip carries ROLES instead of pitches — the rank of each note among the pattern's pitches (0 = the
+// lowest), as notes 0..23 (C-2 .. B-1, below any key you play). The arp script (src/arp.js) turns role r into your
+// held note r, octave by octave: the clip keeps the rhythm, velocity, length and probability, your keys the notes.
+function roles(g) {
+  var ps = [], r = {}, i;
+  for (i = 0; i < g.notes.length; i++) if (ps.indexOf(g.notes[i].pitch) < 0) ps.push(g.notes[i].pitch);
+  ps.sort(function (a, b) { return a - b; });
+  for (i = 0; i < ps.length; i++) r[ps[i]] = Math.min(23, i);
+  return r;
+}
+function noteDicts(g, asRoles) {
+  var out = [], rk = asRoles ? roles(g) : null;
+  for (var i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: rk ? rk[x.pitch] : x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0, probability: x.chance === undefined ? 1 : x.chance }); }
   return out;
 }
-function putNotes(clip, g) {
-  var notes = noteDicts(g);
+function putNotes(clip, g, asRoles) {
+  var notes = noteDicts(g, asRoles);
   try { clip.call("remove_notes_extended", 0, 128, -1, g.length + 64); } catch (e1) { }
   try { clip.call("add_new_notes", { notes: notes }); return; } catch (e2) { }
   // older Live: the set_notes protocol
@@ -266,7 +282,8 @@ function updatePlayer() {   // the pattern into MOTIF's clip (it keeps playing)
     if (slotEmpty(tp, player)) { player = -1; posObs = null; return; }
     var clip = api(tp + " clip_slots " + player + " clip");
     setLength(clip, gen.length);
-    putNotes(clip, gen);
+    putNotes(clip, gen, V.arp > 0.5);
+    if (V.arp > 0.5) { status = "Arp \u00b7 hold notes on your keyboard (track armed)"; statusCol = C.ink; dirty = true; }
   } catch (e) { status = "Not updated: " + e; statusCol = C.warn; dirty = true; }
 }
 // Play on the panel: launch MOTIF's clip (writing the pattern first) or stop it
@@ -276,7 +293,7 @@ function launch(fromPanel) {
     ensurePlayer(); updatePlayer();
     api(trackPath() + " clip_slots " + player).call("fire");
     if (fromPanel && V.play <= 0.5) setp("play", 1);
-    status = "MOTIF live \u00b7 slot " + (player + 1); statusCol = C.ink;
+    status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : "MOTIF live \u00b7 slot " + (player + 1); statusCol = C.ink;
   } catch (e) { status = "Not started: " + e; statusCol = C.warn; if (typeof post === "function") post("MOTIF: " + e + "\n"); }
   dirty = true;
 }
@@ -379,6 +396,9 @@ function arrowBtn(x, y, w, h, name, dir) {
   box(x, y, w, h, fl ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2); frame(x, y, w, h, C.edge, 1, 2);
   tri(x + w / 2, y + h / 2, 3.2, dir, fl ? C.onInk : C.ink);
   hit({ x: x, y: y, w: w, h: h, kind: "nudge", name: name, d: dir === 1 ? -1 : 1 });
+}
+function iconArp(cx, cy, c) {   // three notes going up
+  rect(cx - 6, cy + 1.5, 3, 3, c); rect(cx - 1.5, cy - 1.5, 3, 3, c); rect(cx + 3, cy - 4.5, 3, 3, c);
 }
 function iconPlay(cx, cy, c) { col(c); mgraphics.move_to(cx - 3, cy - 4.5); mgraphics.line_to(cx + 4.5, cy); mgraphics.line_to(cx - 3, cy + 4.5); mgraphics.fill(); }
 function iconLink(cx, cy, c) {   // two chain links
@@ -616,7 +636,7 @@ function paintActions() {
   action(AX, 8, AW, 26, "new", "New", iconDice, "new", true);
   action(AX, 38, AW, 20, "back", "Back", iconBack, "back", seedHist.length > 0);
   action(AX, 86, AW, 26, "write", "Write", iconClip, "write", true);
-  textC("a copy", AX + AW / 2, 125, 7.5, C.dim, false);
+  toggle(AX, 118, AW, 20, "arp", "Arp", iconArp);
   textC("Seed", AX + AW / 2, 69, 8.5, C.label, false);
   textC(String(V.seed), AX + AW / 2, 80, 9, C.ink, false);
 }

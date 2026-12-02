@@ -17,7 +17,9 @@ const links = (from, o) => pat.lines.map((l) => l.patchline).filter((l) => l.sou
 const ui = pat.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
 
 test("patch: MIDI passes through (midiin -> midiout); every setting is a Live parameter that reports to the panel", () => {
-  assert.ok(links(one("midiin"), 0).includes(one("midiout")));
+  const aj = links(one("midiin"), 0)[0];
+  assert.ok(/^js motif_arp_\d+_\d+_\d+\.js$/.test(aj.text), "midiin -> the arp script");
+  assert.ok(links(aj, 0).includes(one("midiout")), "-> midiout");
   const spec = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps(spec.SPEC))"], { cwd: ROOT }));
   const dials = pat.boxes.map((b) => b.box).filter((b) => b.maxclass === "live.dial");
   assert.strictEqual(dials.length, spec.length);
@@ -223,7 +225,7 @@ test("the editor window: it gets the pattern, its clicks edit the panel's patter
 });
 
 test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come back; your notes in a pattr", () => {
-  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata");
+  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata arpmode");
   assert.ok(links(pc, 0).includes(edp));
   assert.ok(links(edp, 0).includes(ui));
   const ejs = edp.patcher.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
@@ -357,4 +359,69 @@ test("PROBABILITY goes into MOTIF's clip as Live's own note probability (drawn a
   a.ctx.setp("prob", 0); a.flush();
   assert.ok(L.slots[k].notes.every((n) => n.probability === 1), "0 = every note plays");
   const svg = a.svg(); assert.ok(svg.includes(">Probability<") && svg.includes(">Shift<") && !svg.includes(">Slide<"));
+});
+
+// ---------- ARP ----------
+const fs2 = require("fs");
+function bootArp() {
+  const out = [], ctx = require("vm").createContext({ outlet: (o, b) => out.push(b), post() {} });
+  require("vm").runInContext(fs2.readFileSync(path.join(ROOT, "src", "arp.js"), "utf8"), ctx);
+  const send = (...bytes) => { for (const b of bytes) ctx.msg_int(b); };
+  const notes = () => { const r = []; for (let i = 0; i + 2 < out.length; i += 3) r.push(out.slice(i, i + 3)); return r; };
+  return { ctx, out, send, notes };
+}
+
+test("arp script: ARP off = every byte passes through unchanged (notes, CC, pitch bend, clock, running status)", () => {
+  const a = bootArp();
+  const stream = [0x90, 60, 100, 64, 90, 0x80, 60, 0, 0xb0, 1, 64, 0xe0, 0, 64, 0xf8, 0xc0, 5];
+  a.send(...stream);
+  assert.deepStrictEqual(a.out, [0x90, 60, 100, 0x90, 64, 90, 0x80, 60, 0, 0xb0, 1, 64, 0xe0, 0, 64, 0xf8, 0xc0, 5]);
+});
+
+test("arp script: ARP on = your keys are held (not played), the clip's roles play them in its rhythm", () => {
+  const a = bootArp(); a.ctx.arp(1);
+  a.send(0x90, 62, 100, 0x90, 57, 100, 0x90, 65, 100);          // you hold A2 D3 F3 (57 62 65)
+  assert.deepStrictEqual(a.out, [], "your keys alone make no sound");
+  a.send(0x90, 0, 110); assert.deepStrictEqual(a.notes().pop(), [0x90, 57, 110], "role 0 = your lowest note, the clip's velocity");
+  a.send(0x80, 0, 0); assert.deepStrictEqual(a.notes().pop(), [0x80, 57, 0], "its note-off");
+  a.send(0x90, 2, 90); assert.deepStrictEqual(a.notes().pop(), [0x90, 65, 90], "role 2 = your 3rd note");
+  a.send(0x90, 4, 90); assert.deepStrictEqual(a.notes().pop(), [0x90, 62 + 12, 90], "role 4 = your 2nd note an octave up");
+  a.send(0x80, 62, 0);                                           // you let go of D3
+  a.send(0x80, 2, 0); assert.deepStrictEqual(a.notes().pop(), [0x80, 65, 0], "the note that sounded is ended");
+  a.send(0x90, 1, 80); assert.deepStrictEqual(a.notes().pop(), [0x90, 65, 80], "now A2 F3: role 1 = F3");
+  a.send(0x80, 57, 0, 0x80, 65, 0); a.out.length = 0;
+  a.send(0x90, 3, 99); assert.deepStrictEqual(a.out.filter((b, i) => i % 3 === 0 && b === 0x90), [], "no key held = quiet");
+  a.send(0xb0, 74, 20); assert.deepStrictEqual(a.out.slice(-3), [0xb0, 74, 20], "CC still passes");
+});
+
+test("arp script: switching ARP off ends every arp note (no hanging notes)", () => {
+  const a = bootArp(); a.ctx.arp(1);
+  a.send(0x90, 60, 100, 0x90, 0, 100, 0x90, 1, 100);
+  a.out.length = 0; a.ctx.arp(0);
+  assert.deepStrictEqual(a.notes().sort(), [[0x80, 60, 0], [0x80, 72, 0]].sort());
+});
+
+test("ARP on: MOTIF's clip carries the roles (0 = the lowest pitch) in the same rhythm; Write still copies real notes", () => {
+  const L = fakeLive(4), a = boot("liveinit(); setp('part', 1); setp('style', 1); setp('variation', 0.8);", L);
+  a.ctx.launch(true);
+  const k = a.ctx.player, real = JSON.parse(JSON.stringify(L.slots[k].notes));
+  a.ctx.setp("arp", 1); a.flush();
+  assert.ok(a.out.some((m) => m[1] === "arpmode" && m[2] === 1), "the script is told");
+  const rl = L.slots[k].notes, ps = [...new Set(real.map((n) => n.pitch))].sort((x, y) => x - y);
+  assert.strictEqual(rl.length, real.length);
+  for (let i = 0; i < rl.length; i++) {
+    assert.strictEqual(rl[i].start_time, real[i].start_time); assert.strictEqual(rl[i].duration, real[i].duration); assert.strictEqual(rl[i].velocity, real[i].velocity);
+    assert.strictEqual(rl[i].pitch, Math.min(23, ps.indexOf(real[i].pitch)), "role = rank");
+  }
+  a.ctx.writeNew();
+  const copy = L.slots.filter((c) => c && c.name !== "MOTIF live")[0];
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(copy.notes.map((n) => n.pitch))), real.map((n) => n.pitch), "a copy has the real notes");
+  a.ctx.setp("arp", 0); a.flush();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(L.slots[k].notes.map((n) => n.pitch))), real.map((n) => n.pitch), "ARP off: the real notes again");
+  assert.ok(a.svg().includes(">Arp<"));
+});
+
+test("patch: the panel's arpmode reaches the arp script (route -> prepend arp -> js)", () => {
+  const rt2 = one("route ed openeditor editsdata seeddata arpmode"), aj = links(one("midiin"), 0)[0];
+  const pa = links(rt2, 4)[0]; assert.strictEqual(pa.text, "prepend arp"); assert.ok(links(pa, 0).includes(aj));
 });
