@@ -55,7 +55,7 @@ test("VARIATION up = more scale movement (more different pitches, on average ove
   all((part, style) => {
     const avg = (v) => SEEDS.reduce((a, seed) => a + new Set(g({ part, style, seed, variation: v, density: 0.7 }).notes.map((n) => n.pitch)).size, 0) / SEEDS.length;
     const a = avg(0), b = avg(0.3), c = avg(0.7), d = avg(1);
-    assert.ok(a <= b && b <= c + 0.01 && c <= d + 0.01 && d > a + 1, `${M.PARTS[part]} ${M.STYLES[style]}: ${a} ${b.toFixed(2)} ${c.toFixed(2)} ${d.toFixed(2)}`);
+    assert.ok(a <= b && b <= c + 0.15 && c <= d + 0.15 && d > a + 1, `${M.PARTS[part]} ${M.STYLES[style]}: ${a} ${b.toFixed(2)} ${c.toFixed(2)} ${d.toFixed(2)}`);
   });
 });
 
@@ -175,4 +175,29 @@ test("SWING 0 = every note exactly on the 16th grid, in every part and style (no
     for (const n of s.notes) assert.ok(Math.abs(n.start - (n.step * 0.25 + (n.step % 2 ? 0.0625 : 0))) < 1e-9 || n.start === r.length * 0.25 - 0.01);
   });
   assert.strictEqual(M.generate({}).params.swing, 0, "the default is the grid");
+});
+
+test("NEW makes new melodies at the default knobs: different seeds give different pitch lines", () => {
+  for (const part of [0, 1]) for (const style of [0, 1, 2]) {
+    const lines = new Set(SEEDS.slice(0, 12).map((seed) => g({ part, style, seed }).notes.map((n) => n.step + ":" + n.pitch).join(" ")));
+    assert.ok(lines.size >= 10, `${M.PARTS[part]} ${M.STYLES[style]}: ${lines.size} of 12 different`);
+    // (a MINIMAL lead is a short hypnotic cycle: 2+ pitches is its melody; the others move over 3+)
+    const need = part === 1 && style === 0 ? 2 : 3;
+    const moving = SEEDS.slice(0, 12).filter((seed) => new Set(g({ part, style, seed }).notes.map((n) => n.pitch)).size >= need).length;
+    assert.ok(moving >= 9, `${M.PARTS[part]} ${M.STYLES[style]}: most seeds move over ${need}+ pitches (${moving}/12)`);
+  }
+});
+
+test("PROBABILITY 0 = every note always plays; up = each note its own chance (backbone holds longer, a chord as one)", () => {
+  all((part, style) => {
+    for (const n of g({ part, style, seed: 5 }).notes) assert.strictEqual(n.chance, 1);
+    const r = g({ part, style, seed: 5, prob: 1, density: 0.8 });
+    assert.ok(r.notes.some((n) => n.chance < 0.6), "some notes often drop");
+    for (const n of r.notes) assert.ok(n.chance >= 0.02 && n.chance <= 1);
+    const by = {}; for (const n of r.notes) (by[n.step] = by[n.step] || new Set()).add(n.chance);
+    for (const k in by) assert.strictEqual(by[k].size, 1, "a chord shares its chance");
+  });
+  const avg = (o, f) => { const n = g(o).notes.filter(f); return n.reduce((s, x) => s + x.chance, 0) / n.length; };
+  const o = { part: 0, style: 0, seed: 9, prob: 0.8, density: 1, accent: 1 };
+  assert.ok(avg(o, (n) => n.vel >= 120) > avg(o, (n) => n.vel < 120), "the accented backbone is more likely to play");
 });

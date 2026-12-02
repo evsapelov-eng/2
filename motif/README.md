@@ -6,7 +6,8 @@ before any instrument (Diva, an External Instrument to a hardware synth …).
 
 PART (BASS / LEAD / STAB), STYLE, KEY, SCALE (minor, major, Dorian, Phrygian, Phrygian dominant, harmonic minor),
 OCTAVE, LENGTH (1/2/4/8 bars); DENSITY (sparse → dense, a denser pattern contains the sparser one), VARIATION
-(0 = one note, only rhythm → more scale movement), GATE, ACCENT, SWING, SLIDE (overlaps → a mono synth glides).
+(0 = one note, only rhythm → more scale movement), GATE, ACCENT, SWING (0 = on the grid), PROBABILITY (each note its own chance, drawn anew every pass),
+SHIFT arrows (the pattern one 16th left / right).
 Your own notes: click the roll (or the big movable editor window) to add / remove notes; the edits ride on top
 of the generated pattern and are saved with the set. NEW = a new seed, BACK = the previous one. WRITE = a new clip; LINK = every change rewrites that clip while it loops.
 
@@ -24,7 +25,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 40 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 49 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```

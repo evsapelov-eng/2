@@ -30,9 +30,26 @@ var target = -1, live = false;               // target: the clip slot (index on 
 
 function opts() {
   return { part: V.part, style: V.style, key: V.key, scale: V.scale, oct: V.oct - 2, bars: MOTIF.BARS[V.bars], density: V.density,
-    variation: V.variation, gate: V.gate, accent: V.accent, swing: V.swing, slide: V.slide, seed: V.seed };
+    variation: V.variation, gate: V.gate, accent: V.accent, swing: V.swing, prob: V.prob, seed: V.seed };
 }
-function regen() { gen = MOTIF.generate(opts()); applyEdits(gen); dirty = true; sendSeq(); sendEditor(); }
+function regen() { gen = MOTIF.generate(opts()); applyEdits(gen); applyShift(gen); dirty = true; sendSeq(); sendEditor(); }
+
+// ---------- SHIFT: the whole pattern moved by n sixteenths, round the loop (the arrows under the dials) ----------
+// Your edits are kept in the pattern's own steps: a click on the shown (shifted) grid is moved back first.
+function shiftN() { var t = gen ? gen.length * 4 : 64; return ((V.shift % t) + t) % t; }
+function base(step) { var t = gen.length * 4; return ((step - shiftN()) % t + t) % t; }
+function applyShift(g) {
+  var t = g.length * 4, sh = shiftN(), i;
+  if (!sh) return;
+  for (i = 0; i < g.notes.length; i++) {
+    var n = g.notes[i], st = (n.step + sh) % t;
+    var start = st * 0.25 + (st % 2 === 1 ? 0.125 * V.swing : 0);   // the swing belongs to the new place
+    n.step = st; n.start = Math.round(start * 10000) / 10000;
+    if (n.start + n.dur > g.length) n.dur = Math.max(0.03, Math.round((g.length - n.start) * 10000) / 10000);
+  }
+  g.notes.sort(function (x, y) { return x.start - y.start || x.pitch - y.pitch; });
+}
+function nudge(d) { var t = gen.length * 4; setp("shift", ((V.shift + d) % t + t) % t); flash(d < 0 ? "left" : "right"); }
 
 // ---------- YOUR NOTES: edits on top of the generated pattern ----------
 // ED.add = notes you placed {pitch, step, len (16ths), vel}; ED.del = generated notes you removed ("pitch@step").
@@ -60,15 +77,17 @@ function edited() { regen(); saveEdits(); scheduleWrite(); }
 function edadd(pitch, step, len) {
   pitch = +pitch; step = +step; len = Math.max(1, +len || 1);
   if (pitch < 0 || pitch > 127 || step < 0 || step >= gen.length * 4 || noteAt(pitch, step)) return;
+  step = base(step);
   delete ED.del[nkey(pitch, step)];
   ED.add.push({ pitch: pitch, step: step, len: len, vel: 100 });
   edited();
 }
 function edlen(pitch, step, len) {   // a note you placed gets longer / shorter while you drag
-  for (var i = 0; i < ED.add.length; i++) if (ED.add[i].pitch === +pitch && ED.add[i].step === +step) { var l = Math.max(1, Math.min(+len, gen.length * 4 - step)); if (l !== ED.add[i].len) { ED.add[i].len = l; edited(); } return; }
+  var shown = +step; step = base(shown);
+  for (var i = 0; i < ED.add.length; i++) if (ED.add[i].pitch === +pitch && ED.add[i].step === +step) { var l = Math.max(1, Math.min(+len, gen.length * 4 - shown)); if (l !== ED.add[i].len) { ED.add[i].len = l; edited(); } return; }
 }
 function eddel(pitch, step) {
-  pitch = +pitch; step = +step;
+  pitch = +pitch; step = base(+step);
   for (var i = 0; i < ED.add.length; i++) if (ED.add[i].pitch === pitch && ED.add[i].step === step) { ED.add.splice(i, 1); edited(); return; }
   ED.del[nkey(pitch, step)] = 1;
   edited();
@@ -107,7 +126,9 @@ function openEditor() { outlet(0, "openeditor", 1); sendEditor(); }
 // ---------- LIVE PLAYBACK: the pattern plays in time with Live's transport ----------
 // The timing is done by Max objects in the high-priority thread (tools/build_device.py): a [metro 16n] locked to the
 // transport asks [transport] where we are, the 16th step (modulo the pattern length) looks up a [coll]; every note
-// there is "pitch velocity duration(ms) delay(ms)": the delay is the swing inside the 16th (0 at SWING 0).
+// there is "pitch velocity duration(ms) delay(ms) chance(%)": the delay is the swing inside the 16th (0 at SWING 0);
+// the chance is drawn anew every time the note comes round ([random 100] < chance), so PROBABILITY sounds different
+// on every pass.
 // The panel only fills the coll ("seq ..."), sets the length ("len"), and opens / closes the gate ("open"):
 // MOTIF is quiet while a clip plays on its track (so a written clip and MOTIF never double), and when Play is off.
 var bpm = 120, transportOn = false, clipPlaying = -1, posStep = -1;
@@ -117,7 +138,7 @@ function sendSeq() {
   var total = gen.length * 4, mb = msPerBeat(), by = {}, i, k;
   for (i = 0; i < gen.notes.length; i++) {
     var n = gen.notes[i], st = n.step % total;
-    (by[st] = by[st] || []).push(n.pitch, n.vel, Math.max(10, Math.round(n.dur * mb)), Math.max(0, Math.round((n.start - n.step * 0.25) * mb)));
+    (by[st] = by[st] || []).push(n.pitch, n.vel, Math.max(10, Math.round(n.dur * mb)), Math.max(0, Math.round((n.start - n.step * 0.25) * mb)), Math.round(100 * (n.chance === undefined ? 1 : n.chance)));
   }
   outlet(0, "seq", "clear");
   for (k in by) outlet(0, ["seq", "store", +k].concat(by[k]));
@@ -187,7 +208,7 @@ function findSlot(tp) {
 }
 function noteDicts(g) {
   var out = [];
-  for (var i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0 }); }
+  for (var i = 0; i < g.notes.length; i++) { var x = g.notes[i]; out.push({ pitch: x.pitch, start_time: x.start, duration: x.dur, velocity: x.vel, mute: 0, probability: x.chance === undefined ? 1 : x.chance }); }
   return out;
 }
 function putNotes(clip, g) {
@@ -238,13 +259,13 @@ var writer = new Task(function () { if (pending) { pending = false; rewrite(); }
 writer.interval = 120;
 function scheduleWrite() { if (target >= 0 && V.link > 0.5) { pending = true; writer.cancel(); writer.schedule(120); } }
 
-var ticker = new Task(function () { if (dirty || flashing("new") || flashing("back") || flashing("write")) { dirty = false; mgraphics.redraw(); } }, this);
+var ticker = new Task(function () { if (dirty || flashing("new") || flashing("back") || flashing("write") || flashing("left") || flashing("right")) { dirty = false; mgraphics.redraw(); } }, this);
 ticker.interval = 40;
 ticker.repeat();
 function notifydeleted() { ticker.cancel(); writer.cancel(); }
 
 // ---------- actions ----------
-function newSeed() { flash("new"); ED = { add: [], del: {} }; saveEdits(); seedHist.push(V.seed); if (seedHist.length > 50) seedHist.shift(); setp("seed", 1 + Math.floor(Math.random() * 29999)); }
+function newSeed() { flash("new"); ED = { add: [], del: {} }; saveEdits(); if (V.shift) setp("shift", 0); seedHist.push(V.seed); if (seedHist.length > 50) seedHist.shift(); setp("seed", 1 + Math.floor(Math.random() * 29999)); }
 function backSeed() { flash("back"); if (seedHist.length) setp("seed", seedHist.pop()); }
 
 // ---------- drawing: the visual language of Live's own devices ----------
@@ -305,6 +326,12 @@ function iconExpand(cx, cy, c) {   // two corner arrows: open bigger
   line(cx - 4, cy + 4, cx + 4, cy - 4, c, 1.2);
   line(cx + 0.5, cy - 4, cx + 4, cy - 4, c, 1.2); line(cx + 4, cy - 4, cx + 4, cy - 0.5, c, 1.2);
   line(cx - 4, cy + 0.5, cx - 4, cy + 4, c, 1.2); line(cx - 4, cy + 4, cx - 0.5, cy + 4, c, 1.2);
+}
+function arrowBtn(x, y, w, h, name, dir) {
+  var fl = flashing(name), hv = hover === name;
+  box(x, y, w, h, fl ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2); frame(x, y, w, h, C.edge, 1, 2);
+  tri(x + w / 2, y + h / 2, 3.2, dir, fl ? C.onInk : C.ink);
+  hit({ x: x, y: y, w: w, h: h, kind: "nudge", name: name, d: dir === 1 ? -1 : 1 });
 }
 function iconPlay(cx, cy, c) { col(c); mgraphics.move_to(cx - 3, cy - 4.5); mgraphics.line_to(cx + 4.5, cy); mgraphics.line_to(cx - 3, cy + 4.5); mgraphics.fill(); }
 function iconLink(cx, cy, c) {   // two chain links
@@ -461,8 +488,9 @@ function paintRoll() {
     var nx = Math.max(gx, X(s4)), nw = Math.max(2, Math.min(gx + gw, X(e4)) - nx - 0.5), ny = gy + (hi - n.pitch) * rowH + 0.5, nh = Math.max(2.5, rowH - 1);
     var nt = Math.max(ny, gy), nb = Math.min(ny + nh, gy + gh); if (nb - nt < 1) continue; ny = nt; nh = nb - nt;   // cut at the edges
     var k = n.ghost ? 0.35 : 0.45 + 0.55 * n.vel / 127;
-    if (n.user) rect(nx, ny, nw, nh, C.ink, 0.92);   // your notes: light, with the accent edge
-    else rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1]);
+    var ca = n.chance === undefined ? 1 : 0.35 + 0.65 * n.chance;   // a note that may not play: fainter
+    if (n.user) rect(nx, ny, nw, nh, C.ink, 0.92 * ca);   // your notes: light, with the accent edge
+    else rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1], ca);
     col(n.user ? C.accent : C.edge, n.user ? 1 : 0.8); mgraphics.set_line_width(0.8); mgraphics.rectangle(nx + 0.4, ny + 0.4, nw - 0.8, nh - 0.8); mgraphics.stroke();
   }
   // the playhead: the step MOTIF just played
@@ -501,7 +529,12 @@ function paintDials() {
   dial(c[2], 6, "gate", "Gate", pct(V.gate));
   dial(c[0], 86, "accent", "Accent", pct(V.accent));
   dial(c[1], 86, "swing", "Swing", V.swing <= 0 ? "Grid" : pct(V.swing));
-  dial(c[2], 86, "slide", "Slide", V.part === 2 ? "\u2013" : V.slide <= 0 ? "Off" : pct(V.slide), V.part === 2);
+  dial(c[2], 86, "prob", "Probability", V.prob <= 0 ? "All" : pct(V.prob));
+  // SHIFT: the pattern one 16th left / right per click (round the loop)
+  var sy = 148, sw = 26, cx = KX + 74, sh = shiftN();
+  label("Shift", KX + 6, sy + 11);
+  arrowBtn(cx - 30, sy, sw, 16, "left", 1); arrowBtn(cx + 4, sy, sw, 16, "right", 2);
+  textR(sh ? (sh > gen.length * 2 ? "-" + (gen.length * 4 - sh) : "+" + sh) : "0", KX + 144, sy + 11.5, 9.5, sh ? C.accent : C.ink, false);
 }
 function paintActions() {
   action(AX, 8, AW, 26, "new", "New", iconDice, "new", true);
@@ -548,6 +581,7 @@ function onclick(x, y) {
   else if (h.kind === "write") { flash("write"); writeNew(); }
   else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   else if (h.kind === "expand") openEditor();
+  else if (h.kind === "nudge") nudge(h.d);
   else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };
   else if (h.kind === "rkeys") { if (rollLo === null) rollLo = rollG.lo; drag = { kind: "keys", y0: y, lo0: rollLo }; }
   else if (h.kind === "roll") {

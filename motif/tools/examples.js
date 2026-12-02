@@ -58,7 +58,7 @@ if (require.main === module) {
     [2, 0, 0, 0.2, 0.3, 71, "dub"], [2, 1, 0, 0.7, 0.5, 81, "plucked"], [2, 2, 3, 0.3, 0.5, 91, "perc"]
   ];
   for (const [part, style, scale, variation, density, seed, label] of SET) {
-    const r = M.generate({ part, style, scale, key: 9, variation, density, seed, bars: 4, swing: 0, gate: 0.5, accent: 0.6, slide: part === 0 && style === 1 ? 0.3 : 0 });
+    const r = M.generate({ part, style, scale, key: 9, variation, density, seed, bars: 4, swing: 0, gate: 0.5, accent: 0.6 });
     const name = `${M.PARTS[part]}_${M.STYLES[style].replace(" ", "")}_${label}`.toLowerCase();
     fs.writeFileSync(path.join(OUT, name + ".mid"), smf(r.notes, BPM[style], name));
     all.push(sketch(r, BPM[style], part, 2), new Float64Array(Math.round(0.6 * SR)));

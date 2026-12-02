@@ -133,8 +133,9 @@ var MOTIF = (function () {
   // choose a pitch candidate for a note: below the VARIATION gate it is the root; above it, one of the
   // candidates whose cost the VARIATION allows (cheaper ones more likely)
   function choose(cands, v, u1, u2) {
-    if (v <= 0 || u1 >= Math.min(0.92, v * 1.15)) return null;
-    var lim = 0.15 + 0.85 * v, tot = 0, i, ok = [];
+    // how often a note leaves the root: 0 at VARIATION 0 (one note), then 35 % already at 20 %, up to 90 %
+    if (v <= 0 || u1 >= Math.min(0.9, 0.15 + v)) return null;
+    var lim = 0.25 + 0.85 * v, tot = 0, i, ok = [];
     for (i = 0; i < cands.length; i++) if (cands[i].c <= lim) { ok.push(cands[i]); tot += 1.15 - cands[i].c; }
     if (!ok.length) return cands[0];
     var x = u2 * tot;
@@ -163,7 +164,8 @@ var MOTIF = (function () {
     p.oct = clamp(Math.round(o.oct || 0), -2, 2);
     p.bars = BARS.indexOf(o.bars) >= 0 ? o.bars : 4;
     p.density = clamp(o.density === undefined ? 0.5 : +o.density, 0, 1);
-    p.variation = clamp(o.variation === undefined ? 0.3 : +o.variation, 0, 1);
+    p.variation = clamp(o.variation === undefined ? 0.5 : +o.variation, 0, 1);
+    p.prob = clamp(o.prob === undefined ? 0 : +o.prob, 0, 1);
     p.gate = clamp(o.gate === undefined ? 0.5 : +o.gate, 0, 1);
     p.accent = clamp(o.accent === undefined ? 0.5 : +o.accent, 0, 1);
     p.swing = clamp(o.swing === undefined ? 0 : +o.swing, 0, 1);
@@ -218,7 +220,7 @@ var MOTIF = (function () {
       var L = [3, 5, 6, 7][pick(p.seed, 51, 4)], hits = [0], order = [];
       for (i = 1; i < L; i++) order.push({ k: i, r: R(p.seed, 52, i, 0) });
       order.sort(function (x, y) { return x.r - y.r; });
-      var n = Math.round(p.density * (L - 1) * 0.8);
+      var n = Math.round((0.2 + 0.7 * p.density) * (L - 1));   // the anchor + more hits as DENSITY grows
       for (i = 0; i < n; i++) hits.push(order[i].k);
       // the motif must really be L long: a hit set that repeats faster (6 with 0, 2, 4 = every 2) gets one more hit
       while (subPeriod(hits, L) && hits.length < L) { for (i = 0; i < order.length; i++) if (hits.indexOf(order[i].k) < 0) { hits.push(order[i].k); break; } }
@@ -333,7 +335,11 @@ var MOTIF = (function () {
       var key = pitch + "@" + e.step;
       if (lastPitch[key]) continue;      // never two of the same note at once
       lastPitch[key] = 1;
-      out.push({ pitch: pitch, start: Math.round(start * 10000) / 10000, dur: Math.round(dur * 10000) / 10000, vel: clamp(Math.round(vel), 1, 127), step: e.step, ghost: !!e.ghost });
+      // PROBABILITY: each note gets its own chance to play (a chord shares one); the backbone holds on longer,
+      // ghost notes go first. 0 = every note always plays.
+      var chance = 1;
+      if (p.prob > 0) chance = clamp(1 - p.prob * (0.3 + 0.7 * R(p.seed, 95, e.step, 0)) * (e.ghost ? 1.3 : e.acc >= 0.95 ? 0.55 : 1), 0.02, 1);
+      out.push({ pitch: pitch, start: Math.round(start * 10000) / 10000, dur: Math.round(dur * 10000) / 10000, vel: clamp(Math.round(vel), 1, 127), step: e.step, ghost: !!e.ghost, chance: Math.round(chance * 100) / 100 });
     }
     return out;
   }

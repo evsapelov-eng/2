@@ -141,13 +141,26 @@ def build():
     P.connect(tii, 0, seq, 0)
     gt = P.obj("gate 1 1", 2, 1, x=1100, y=250)
     P.connect(seq, 0, gt, 1)
-    zi = P.obj("zl iter 4", 2, 2, ["", ""], x=1100, y=280)
+    zi = P.obj("zl iter 5", 2, 2, ["", ""], x=1100, y=280)
     P.connect(gt, 0, zi, 0)
-    up = P.obj("unpack 0 0 0 0", 1, 4, ["int", "int", "int", "int"], x=1100, y=310)
+    up = P.obj("unpack 0 0 0 0 0", 1, 5, ["int", "int", "int", "int", "int"], x=1100, y=310)
     P.connect(zi, 0, up, 0)
-    pp = P.obj("pipe 0 0 0", 4, 3, ["int", "int", "int"], x=1100, y=340)
-    for i in (3, 2, 1, 0):
-        P.connect(up, i, pp, i)        # unpack fires right to left: the delay first, the pitch (which triggers) last
+    pp = P.obj("pipe 0 0 0", 4, 3, ["int", "int", "int"], x=1100, y=370)
+    # PROBABILITY: unpack fires right to left, so the chance (%) comes first: [random 100] < chance opens or closes
+    # this note's own gate, then the delay, length and velocity are set, and the pitch (which triggers) passes or not
+    tbi2 = P.obj("t b i", 1, 2, ["bang", "int"], x=1300, y=310)
+    P.connect(up, 4, tbi2, 0)
+    rnd = P.obj("random 100", 2, 1, ["int"], x=1300, y=340, w=80)
+    lt = P.obj("< 100", 2, 1, ["int"], x=1300, y=370)
+    P.connect(tbi2, 1, lt, 1)
+    P.connect(tbi2, 0, rnd, 0)
+    P.connect(rnd, 0, lt, 0)
+    ng = P.obj("gate 1 1", 2, 1, x=1220, y=340, w=60)
+    P.connect(lt, 0, ng, 0)
+    for i in (3, 2, 1):
+        P.connect(up, i, pp, i)
+    P.connect(up, 0, ng, 1)
+    P.connect(ng, 0, pp, 0)
     mk = P.obj("makenote 100 100", 3, 2, ["float", "float"], x=1100, y=370, w=120)
     for i in range(3):
         P.connect(pp, i, mk, i)

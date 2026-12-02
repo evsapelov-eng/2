@@ -44,7 +44,7 @@ test("the panel draws in every part and style without an error (ES5 only, like M
 
 test("the panel's pattern IS the generator's (same knobs -> same notes)", () => {
   const a = boot("setp('part', 1); setp('style', 2); setp('density', 0.7); setp('seed', 777); setp('key', 3);");
-  const want = M.generate({ part: 1, style: 2, density: 0.7, seed: 777, key: 3, scale: 0, oct: 0, bars: 4, variation: 0.3, gate: 0.5, accent: 0.5, swing: 0, slide: 0 });
+  const want = M.generate({ part: 1, style: 2, density: 0.7, seed: 777, key: 3, scale: 0, oct: 0, bars: 4, variation: 0.5, gate: 0.5, accent: 0.5, swing: 0, prob: 0 });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(a.ctx.gen.notes)), want.notes);
 });
 
@@ -56,7 +56,7 @@ test("WRITE: a new clip in the selected empty slot, length = bars, all the notes
   assert.ok(c, "slot 3");
   assert.strictEqual(c.loop_end, 16);
   assert.strictEqual(c.notes.length, a.ctx.gen.notes.length);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.notes[0])), { pitch: a.ctx.gen.notes[0].pitch, start_time: a.ctx.gen.notes[0].start, duration: a.ctx.gen.notes[0].dur, velocity: a.ctx.gen.notes[0].vel, mute: 0 });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.notes[0])), { pitch: a.ctx.gen.notes[0].pitch, start_time: a.ctx.gen.notes[0].start, duration: a.ctx.gen.notes[0].dur, velocity: a.ctx.gen.notes[0].vel, mute: 0, probability: 1 });
   assert.ok(/^BASS MINIMAL A minor #1$/.test(c.name), c.name);
   assert.strictEqual(c.fired, false, "transport stopped: not fired");
   L.playing = 1; L.highlighted = "live_set tracks 0 clip_slots 2";
@@ -122,9 +122,14 @@ test("patch: metro 16n (transport-locked) -> transport -> 16th step -> % length 
   const md = links(ex, 0)[0]; assert.strictEqual(md.text, "% 64");
   const tii = links(md, 0)[0], seq = one("coll motif_seq");
   assert.ok(links(tii, 0).includes(seq) && links(tii, 1).some((b) => b.text === "prepend pos" && links(b, 0).includes(ui)));
-  const gt = one("gate 1 1"); assert.ok(links(seq, 0).includes(gt));
-  const up = links(links(gt, 0)[0], 0)[0]; assert.strictEqual(up.text, "unpack 0 0 0 0");
-  const pp = one("pipe 0 0 0"); for (let i = 0; i < 4; i++) assert.ok(links(up, i).includes(pp));
+  const gt = links(seq, 0)[0]; assert.strictEqual(gt.text, "gate 1 1");
+  const up = links(links(gt, 0)[0], 0)[0]; assert.strictEqual(up.text, "unpack 0 0 0 0 0");
+  const pp = one("pipe 0 0 0"); for (let i = 1; i < 4; i++) assert.ok(links(up, i).includes(pp));
+  // PROBABILITY: the chance (outlet 4, first) -> t b i -> random 100 < chance -> this note's gate; the pitch passes it
+  const tb = links(up, 4)[0]; assert.strictEqual(tb.text, "t b i");
+  const lt = links(tb, 1)[0], rnd = links(tb, 0)[0]; assert.strictEqual(lt.text, "< 100"); assert.strictEqual(rnd.text, "random 100");
+  assert.ok(links(rnd, 0).includes(lt));
+  const ng = links(lt, 0)[0]; assert.ok(links(up, 0).includes(ng) && links(ng, 0).includes(pp));
   const mk = one("makenote 100 100"); for (let i = 0; i < 3; i++) assert.ok(links(pp, i).includes(mk));
   const mf = links(links(mk, 0)[0], 0)[0]; assert.strictEqual(mf.text, "midiformat");
   assert.ok(links(mf, 0).includes(one("midiout")));
@@ -348,4 +353,41 @@ test("dragging the keys scrolls the rows smoothly with the mouse (editor and pan
   assert.strictEqual(a.ctx.cellAt(r2.gx + 5, r2.gy + (r2.hi - q + 0.5) * r2.rowH)[0], q);
   a.ctx.ondblclick(r2.gx + 30, r2.gy - 5);
   assert.strictEqual(a.ctx.rollLo, null, "double-click on the ruler: the automatic view again");
+});
+
+test("SHIFT arrows: the pattern moves one 16th per click (right / left), round the loop; your notes move with it", () => {
+  const a = boot("setp('density', 0.5);");
+  a.svg();
+  const steps0 = Array.from(a.ctx.gen.notes).map((n) => n.step + ":" + n.pitch);
+  const right = a.ctx.hits.filter((h) => h.name === "right")[0], left = a.ctx.hits.filter((h) => h.name === "left")[0];
+  a.ctx.onclick(right.x + 5, right.y + 5);
+  assert.strictEqual(a.ctx.V.shift, 1);
+  const moved = Array.from(a.ctx.gen.notes).map((n) => n.step + ":" + n.pitch);
+  assert.deepStrictEqual(moved.slice().sort(), steps0.map((x) => { const [s, p] = x.split(":"); return ((+s + 1) % 64) + ":" + p; }).sort());
+  for (const n of a.ctx.gen.notes) assert.strictEqual(n.start, n.step * 0.25, "still on the grid");
+  // a note placed on the shifted grid stays where it was put, and moves with the next shifts
+  a.svg(); a.ctx.edadd(100, 10, 1);
+  assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.pitch === 100 && n.step === 10));
+  a.svg(); a.ctx.onclick(left.x + 5, left.y + 5); a.ctx.onclick(left.x + 5, left.y + 5);
+  assert.strictEqual(a.ctx.V.shift, 63, "round the loop");
+  assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.pitch === 100 && n.step === 8));
+  // the player and the clip get the shifted pattern
+  a.out.length = 0; a.ctx.sendSeq();
+  const st = Array.from(a.ctx.gen.notes)[0].step;
+  assert.ok(a.out.some((m) => Array.isArray(m[1]) && m[1][1] === "store" && m[1][2] === st));
+  // NEW starts again from 0
+  a.ctx.newSeed(); assert.strictEqual(a.ctx.V.shift, 0);
+});
+
+test("PROBABILITY reaches the player (a chance % per note) and the clip (Live's note probability)", () => {
+  const L = fakeLive(4), a = boot("liveinit(); setp('prob', 0.9); setp('density', 0.8);", L);
+  a.out.length = 0; a.ctx.sendSeq();
+  const stores = a.out.filter((m) => Array.isArray(m[1]) && m[1][1] === "store").map((m) => m[1].slice(3));
+  for (const v of stores) { assert.strictEqual(v.length % 5, 0); for (let i = 4; i < v.length; i += 5) assert.ok(v[i] >= 2 && v[i] <= 100); }
+  assert.ok(stores.some((v) => { for (let i = 4; i < v.length; i += 5) if (v[i] < 60) return true; return false; }));
+  a.ctx.writeNew();
+  assert.ok(L.slots[0].notes.some((n) => n.probability < 0.6), "clip notes carry their probability");
+  a.ctx.setp("prob", 0); a.flush();
+  assert.ok(L.slots[0].notes.every((n) => n.probability === 1), "0 = every note plays");
+  const svg = a.svg(); assert.ok(svg.includes(">Probability<") && svg.includes(">Shift<") && !svg.includes(">Slide<"));
 });
