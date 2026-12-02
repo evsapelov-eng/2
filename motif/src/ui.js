@@ -107,7 +107,7 @@ function openEditor() { outlet(0, "openeditor", 1); sendEditor(); }
 // ---------- LIVE PLAYBACK: the pattern plays in time with Live's transport ----------
 // The timing is done by Max objects in the high-priority thread (tools/build_device.py): a [metro 16n] locked to the
 // transport asks [transport] where we are, the 16th step (modulo the pattern length) looks up a [coll]; every note
-// there is "pitch velocity duration(ms) delay(ms)": the delay is the swing / looseness inside the 16th.
+// there is "pitch velocity duration(ms) delay(ms)": the delay is the swing inside the 16th (0 at SWING 0).
 // The panel only fills the coll ("seq ..."), sets the length ("len"), and opens / closes the gate ("open"):
 // MOTIF is quiet while a clip plays on its track (so a written clip and MOTIF never double), and when Play is off.
 var bpm = 120, transportOn = false, clipPlaying = -1, posStep = -1;
@@ -493,7 +493,7 @@ function paintDials() {
   dial(c[1], 6, "variation", "Variation", V.variation <= 0 ? "One note" : pct(V.variation));
   dial(c[2], 6, "gate", "Gate", pct(V.gate));
   dial(c[0], 86, "accent", "Accent", pct(V.accent));
-  dial(c[1], 86, "swing", "Swing", Math.round(50 + 25 * V.swing) + "%");
+  dial(c[1], 86, "swing", "Swing", V.swing <= 0 ? "Grid" : pct(V.swing));
   dial(c[2], 86, "slide", "Slide", V.part === 2 ? "\u2013" : V.slide <= 0 ? "Off" : pct(V.slide), V.part === 2);
 }
 function paintActions() {

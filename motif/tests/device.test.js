@@ -44,7 +44,7 @@ test("the panel draws in every part and style without an error (ES5 only, like M
 
 test("the panel's pattern IS the generator's (same knobs -> same notes)", () => {
   const a = boot("setp('part', 1); setp('style', 2); setp('density', 0.7); setp('seed', 777); setp('key', 3);");
-  const want = M.generate({ part: 1, style: 2, density: 0.7, seed: 777, key: 3, scale: 0, oct: 0, bars: 4, variation: 0.3, gate: 0.5, accent: 0.5, swing: 0.25, slide: 0 });
+  const want = M.generate({ part: 1, style: 2, density: 0.7, seed: 777, key: 3, scale: 0, oct: 0, bars: 4, variation: 0.3, gate: 0.5, accent: 0.5, swing: 0, slide: 0 });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(a.ctx.gen.notes)), want.notes);
 });
 

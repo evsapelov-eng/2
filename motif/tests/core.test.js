@@ -166,3 +166,13 @@ test("leads keep their anchor: the MINIMAL cycle and the ORG TECHNO ostinato sta
     assert.strictEqual(r.notes[0].pitch % 12, 9, M.STYLES[style] + " seed " + seed);
   }
 });
+
+test("SWING 0 = every note exactly on the 16th grid, in every part and style (no random timing); swing moves only the off 16ths", () => {
+  for (const seed of SEEDS) all((part, style) => {
+    const r = g({ part, style, seed, swing: 0, density: 1, variation: 1 });
+    for (const n of r.notes) assert.strictEqual(n.start, n.step * 0.25, `${M.PARTS[part]} ${M.STYLES[style]}: step ${n.step} at ${n.start}`);
+    const s = g({ part, style, seed, swing: 0.5, density: 1, variation: 1 });
+    for (const n of s.notes) assert.ok(Math.abs(n.start - (n.step * 0.25 + (n.step % 2 ? 0.0625 : 0))) < 1e-9 || n.start === r.length * 0.25 - 0.01);
+  });
+  assert.strictEqual(M.generate({}).params.swing, 0, "the default is the grid");
+});

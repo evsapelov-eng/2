@@ -166,7 +166,7 @@ var MOTIF = (function () {
     p.variation = clamp(o.variation === undefined ? 0.3 : +o.variation, 0, 1);
     p.gate = clamp(o.gate === undefined ? 0.5 : +o.gate, 0, 1);
     p.accent = clamp(o.accent === undefined ? 0.5 : +o.accent, 0, 1);
-    p.swing = clamp(o.swing === undefined ? 0.25 : +o.swing, 0, 1);
+    p.swing = clamp(o.swing === undefined ? 0 : +o.swing, 0, 1);
     p.slide = clamp(o.slide === undefined ? 0 : +o.slide, 0, 1);
     p.seed = Math.max(0, Math.round(o.seed || 1)) % 1000000;
     return p;
@@ -306,7 +306,9 @@ var MOTIF = (function () {
     var cap = p.part === 1 ? 2 : 4;   // the longest a note may get (16ths): leads stay short, bass / stabs may sustain
     // GATE per style: MINIMAL a little tighter, ORG HOUSE rounder and longer (never past the next note)
     var frac = (0.12 + 0.88 * p.gate) * [0.85, 1.2, 1][p.style], organic = p.style === 1 ? 1 : p.style === 2 ? 0.5 : 0;
-    var swingD = 0.125 * p.swing;     // beats: 0 .. 1/8 (straight .. 75 % swing)
+    // SWING 0 = exactly on the grid (every style); up to 100 % the off 16ths move late, up to 1/8 beat (= 75 % MPC swing).
+    // No random timing anywhere: the groove comes from the notes, the swing knob alone moves them in time.
+    var swingD = 0.125 * p.swing;
     var lastPitch = {};
     for (i = 0; i < ev.length; i++) {
       var e = ev[i], oi = onsets.indexOf(e.step), next = oi + 1 < onsets.length ? onsets[oi + 1] : onsets[0] + total;
@@ -324,7 +326,6 @@ var MOTIF = (function () {
       else vel = 100 - 45 * p.accent * (1 - e.acc);
       vel += Math.round((R(p.seed, 92, e.step, e.pitch) - 0.5) * 6 * (0.4 + organic));
       var start = e.step * 0.25 + (e.step % 2 === 1 ? swingD : 0);
-      start += organic * (R(p.seed, 93, e.step, 0) - 0.5) * 0.012;   // a little human looseness in the organic styles
       start = clamp(start, 0, total * 0.25 - 0.01);
       dur = dur * 0.25;
       if (start + dur > total * 0.25) dur = total * 0.25 - start;

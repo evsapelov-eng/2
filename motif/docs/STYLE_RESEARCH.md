@@ -39,4 +39,5 @@ kick, rolling 16ths) with the organic palette (Phrygian colours, hypnotic ostina
   push, charleston; ORG TECHNO = 5th + octave percussive hits. Voicing stays in one register.
 - **VARIATION 0** = one note (one chord) — only rhythm. **DENSITY** only adds hits (a denser pattern contains the sparser one).
 - Phrase ends (every 4th bar and the last bar) may change in the last beat (a note added / dropped, a turnaround).
-- SWING delays the off-16ths by up to 1/8 beat (75 %); ORG styles get a little timing looseness.
+- SWING 0 = exactly on the grid in every style; up to 100 % it delays the off-16ths by up to 1/8 beat (75 % MPC swing).
+  No random timing (an earlier "organic looseness" made every pattern limp and was removed).

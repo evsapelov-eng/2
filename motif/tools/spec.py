@@ -11,7 +11,7 @@ SPEC = [
     ("variation", "Variation", 0, 1, 0.3, False),
     ("gate", "Gate", 0, 1, 0.5, False),
     ("accent", "Accent", 0, 1, 0.5, False),
-    ("swing", "Swing", 0, 1, 0.25, False),
+    ("swing", "Swing", 0, 1, 0.0, False),      # 0 = on the grid .. 100 % = heavy swing of the off 16ths
     ("slide", "Slide", 0, 1, 0.0, False),
     ("seed", "Seed", 1, 30000, 1, True),       # a safe integer range for a Live parameter
     ("link", "Link", 0, 1, 1, True),
