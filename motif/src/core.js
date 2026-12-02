@@ -223,7 +223,8 @@ var MOTIF = (function () {
       // the motif must really be L long: a hit set that repeats faster (6 with 0, 2, 4 = every 2) gets one more hit
       while (subPeriod(hits, L) && hits.length < L) { for (i = 0; i < order.length; i++) if (hits.indexOf(order[i].k) < 0) { hits.push(order[i].k); break; } }
       var pit = [];
-      for (i = 0; i < L; i++) { c = choose(cands, p.variation, R(p.seed, 53, i, 0), R(p.seed, 54, i, 0)); pit.push(c ? degPitch(p.scale, root, c.d, c.o) : root); }
+      // the first note of the cycle is always the tonic: the motif keeps its anchor however far VARIATION goes
+      for (i = 0; i < L; i++) { c = i === 0 ? null : choose(cands, p.variation, R(p.seed, 53, i, 0), R(p.seed, 54, i, 0)); pit.push(c ? degPitch(p.scale, root, c.d, c.o) : root); }
       for (s = 0; s < total; s++) if (hits.indexOf(s % L) >= 0) ev.push({ step: s, pitch: pit[s % L], acc: s % L === 0 ? 1 : 0.5 });
       return { ev: ev, arch: "cycle " + L + "/16" };
     }
@@ -255,7 +256,8 @@ var MOTIF = (function () {
     var g = GROUPS[pick(p.seed, 71, GROUPS.length)], cyc = 0, starts = [];
     for (i = 0; i < g.length; i++) { starts.push(cyc); cyc += g[i]; }
     var gp = [];
-    for (i = 0; i < cyc; i++) { c = choose(cands, p.variation, R(p.seed, 72, i, 0), R(p.seed, 73, i, 0)); gp.push(c ? degPitch(p.scale, root, c.d, c.o) : root); }
+    // the ostinato starts on the tonic (its anchor); the other group starts may take the octave
+    for (i = 0; i < cyc; i++) { c = i === 0 ? null : choose(cands, p.variation, R(p.seed, 72, i, 0), R(p.seed, 73, i, 0)); gp.push(c ? degPitch(p.scale, root, c.d, c.o) : root); }
     for (s = 0; s < total; s++) {
       var pos = s % cyc, isStart = starts.indexOf(pos) >= 0;
       if (isStart || R(p.seed, 74, pos, 0) < 0.15 + 0.85 * p.density) ev.push({ step: s, pitch: gp[pos], acc: isStart ? 1 : 0.35 });

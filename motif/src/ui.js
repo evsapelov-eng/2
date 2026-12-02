@@ -255,13 +255,21 @@ var LX = 10, LW = 108, RX = 132, RW = 304, KX = 448, AX = 604, AW = 52;
 var pop = null;                                // an open menu ("key" / "scale") shows its choices over the roll
 function pct(v) { return Math.round(v * 100) + "%"; }
 
+// the logo: MOTIF, and a mark of four sequencer steps of different heights (a tiny pattern);
+// the step that is "playing" is the accent colour
+function drawLogo(x, base) {
+  var hs = [3.5, 7, 5, 8.8], i;   // the tallest step = the cap height of the word
+  for (i = 0; i < 4; i++) rect(x + i * 3.8, base - hs[i], 2.4, hs[i], i === 3 ? C.accent : C.ink, i === 3 ? 1 : 0.8);
+  text("MOTIF", x + 20, base, 12.5, C.ink, true);
+}
 function paintLeft() {
-  label("Part", LX, 15);
-  tabs(LX, 20, LW, 17, ["Bass", "Lead", "Stab"], V.part, "part", false);
-  label("Style", LX, 53);
-  tabs(LX, 58, LW, 56, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
-  label("Tempo", LX, 133); textR(MOTIF.STYLE_BPM[V.style] + " BPM", LX + LW, 133, 9.5, C.ink, false);
-  label("Groove", LX, 149); fitR(gen.arch, LX + 44, LX + LW, 149);
+  drawLogo(LX, 17);
+  label("Part", LX, 36);
+  tabs(LX, 40, LW, 16, ["Bass", "Lead", "Stab"], V.part, "part", false);
+  label("Style", LX, 70);
+  tabs(LX, 74, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
+  label("Tempo", LX, 144); textR(MOTIF.STYLE_BPM[V.style] + " BPM", LX + LW, 144, 9.5, C.ink, false);
+  label("Groove", LX, 159); fitR(gen.arch, LX + 44, LX + LW, 159);
 }
 
 // the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,

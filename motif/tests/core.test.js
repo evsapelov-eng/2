@@ -159,3 +159,10 @@ test("ACCENT 0 = flat velocities; ACCENT 100 % = strong contrast between backbon
   assert.ok(spread(0) <= 6, "flat: " + spread(0));
   assert.ok(spread(1) >= 40, "contrast: " + spread(1));
 });
+
+test("leads keep their anchor: the MINIMAL cycle and the ORG TECHNO ostinato start on the tonic", () => {
+  for (const seed of SEEDS) for (const style of [0, 2]) {
+    const r = g({ part: 1, style, seed, variation: 1, density: 0.8, key: 9 });
+    assert.strictEqual(r.notes[0].pitch % 12, 9, M.STYLES[style] + " seed " + seed);
+  }
+});

@@ -18,10 +18,11 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/spec.py` | the settings = Live parameters |
 | `tools/build_device.py` | bundle + patch + `.amxd` (type `mmmm`, MIDI effect) + zip |
 | `tools/preview.js` | the panel in node with a fake Live set (tests, screenshots) |
+| `tools/analyze.js` | analysis of real tracks' MIDI (grid, cycle, degrees, lengths, swing, accents) → archetypes — see [docs/REAL_TRACKS.md](docs/REAL_TRACKS.md) |
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 26 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 31 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```
