@@ -1,6 +1,6 @@
 {
   "name": "motif",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "MOTIF — minimal techno / organic house / organic techno pattern generator that writes MIDI clips (Max for Live MIDI effect)",
   "scripts": {

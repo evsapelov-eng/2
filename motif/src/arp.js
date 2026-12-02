@@ -8,7 +8,7 @@
 // With no key held the arp is quiet (HOLD: the last chord stays until you play a new one).
 // Role 23 (a STAB pattern) plays your whole held chord. Messages from the panel: "arp 0|1", "hold 0|1", "roles <n>".
 inlets = 1;
-outlets = 1;
+outlets = 2;                  // 0: MIDI bytes; 1: "held <notes>" for the panel (what you hold, for recording)
 
 var ON = 0, HOLD = 0;
 var down = [];               // the keys physically down now (HOLD keeps 'held' after they are let go)
@@ -37,6 +37,7 @@ function note(stat, p, v) {
       var i = held.indexOf(p);
       if (!HOLD && i >= 0) held.splice(i, 1);   // without HOLD a released key leaves the chord
     }
+    tellHeld();
     return;
   }
   var k = ch + ":" + p;                         // a role from the clip
@@ -110,4 +111,5 @@ function allOff() {
   for (var key in count) { var a = key.split(":"); out3(0x80 | +a[0], +a[1], 0); }
   sounding = {}; count = {};
 }
+function tellHeld() { outlet(1, ["held"].concat(held)); }
 function roles(n) { ROLES = Math.max(0, +n || 0); }

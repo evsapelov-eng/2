@@ -49,7 +49,7 @@ function fakeLive(slots = 4) {
 }
 function boot(setup, live, noEcho) {
   const mg = makeShim(664, 169), out = [];
-  const ctx = vm.createContext({ mgraphics: mg, post() {}, Task: function (f) { this.f = f; this.repeat = () => {}; this.cancel = () => {}; this.schedule = () => { ctx.__scheduled = this; }; } });
+  const ctx = vm.createContext({ mgraphics: mg, post() {}, arrayfromargs: (args) => Array.prototype.slice.call(args), Task: function (f) { this.f = f; this.repeat = () => {}; this.cancel = () => {}; this.schedule = () => { ctx.__scheduled = this; }; } });
   // like the device: a value sent to a live.dial comes back as "p <name> <value>"
   ctx.outlet = (...a) => { out.push(a); if (!noEcho && a.length === 3 && ctx.V && Object.prototype.hasOwnProperty.call(ctx.V, a[1])) ctx.p(a[1], a[2]); };
   vm.runInContext("['tanh','sinh','cosh','log10','log2','sign','cbrt','hypot','trunc','fround','expm1','log1p','imul'].forEach(function (k) { delete Math[k]; });" +

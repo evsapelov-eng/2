@@ -111,7 +111,7 @@ def build():
     mi = P.obj("midiin", 1, 1, ["int"], x=20, y=40)
     mo = P.obj("midiout", 1, 0, [], x=20, y=110)
     # a MIDI effect: everything goes through the ARP script (src/arp.js) — unchanged while ARP is off
-    arpjs = P.obj("js " + ARPNAME, 1, 1, [""], x=20, y=75, w=160)
+    arpjs = P.obj("js " + ARPNAME, 1, 2, ["", ""], x=20, y=75, w=160)
     P.connect(mi, 0, arpjs, 0)
     P.connect(arpjs, 0, mo, 0)
     ui = P.add({"maxclass": "jsui", "filename": JSNAME, "numinlets": 1, "numoutlets": 1, "outlettype": [""],
@@ -142,6 +142,7 @@ def build():
     prol = P.obj("prepend roles", 1, 1, x=400, y=40, w=90)
     P.connect(rt2, 6, prol, 0)
     P.connect(prol, 0, arpjs, 0)
+    P.connect(arpjs, 1, ui, 0)                     # "held ..." (the chord you hold) -> the panel, for recording
     # the seed is kept by a [pattr] (not a Live dial: a dial could send an old value back and undo New)
     psd = P.add({"maxclass": "newobj", "text": "pattr motif_seed", "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", ""],
                  "patching_rect": [1640, 360, 120, 22], "varname": "motif_seed", "parameter_enable": 1,

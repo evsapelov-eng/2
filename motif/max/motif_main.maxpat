@@ -70,10 +70,11 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "js motif_arp_0_8_0.js",
+     "text": "js motif_arp_0_9_0.js",
      "numinlets": 1,
-     "numoutlets": 1,
+     "numoutlets": 2,
      "outlettype": [
+      "",
       ""
      ],
      "patching_rect": [
@@ -88,7 +89,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "motif_0_8_0.js",
+     "filename": "motif_0_9_0.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -1179,7 +1180,7 @@
        {
         "box": {
          "maxclass": "jsui",
-         "filename": "motif_editor_0_8_0.js",
+         "filename": "motif_editor_0_9_0.js",
          "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
@@ -2423,6 +2424,18 @@
      ],
      "destination": [
       "obj-4",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-4",
+      1
+     ],
+     "destination": [
+      "obj-5",
       0
      ]
     }

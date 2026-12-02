@@ -197,7 +197,19 @@ function liveinit() {
       dirty = true;
     }, "this_device canonical_parent");
     tr.property = "playing_slot_index";
-    observers = [t, pl, tr];
+    var rec = new LiveAPI(function (a) {
+      if (!a || a[0] !== "record_mode") return;
+      var on = +a[1] === 1;
+      if (on && !recOn) {
+        printed = 0; lastPos = -1;
+        // an armed ostinato track would record your keys over the print: say so (the arp needs Monitor In, not Arm)
+        try { if (+api(trackPath()).get("arm") === 1) { status = "Recording \u00b7 disarm this track (use Monitor In) so Live does not record over ostinato"; statusCol = C.warn; } } catch (e) { }
+      }
+      if (!on && recOn) defer(dropPrintClip);       // the recording ended: the helper clip goes
+      recOn = on; dirty = true;
+    }, "live_set");
+    rec.property = "record_mode";
+    observers = [t, pl, tr, rec];
     bpm = +t.get("tempo") || bpm;
     findPlayer();
   } catch (e) { if (typeof post === "function") post("ostinato: observers: " + e + "\n"); }
@@ -277,7 +289,10 @@ function watchPlayer() {   // the playhead: where in MOTIF's clip Live is (in be
   try {
     posObs = new LiveAPI(function (a) {
       if (!a || a[0] !== "playing_position" || !playerPlaying) return;
-      var st = Math.floor(+a[1] * 4) % (gen.length * 4);
+      var pos = +a[1];
+      if (lastPos >= 0 && pos < lastPos - 0.5) passEnded(pos);   // the loop went round
+      lastPos = pos;
+      var st = Math.floor(pos * 4) % (gen.length * 4);
       if (st !== posStep) { posStep = st; dirty = true; outlet(0, "ed", "pos", st); }
     }, trackPath() + " clip_slots " + player + " clip");
     posObs.property = "playing_position";
@@ -322,40 +337,59 @@ function stopPlayer() {
   setp("play", 0); posStep = -1; dirty = true;
 }
 function playClick() { if (playerPlaying || (V.play > 0.5 && transportOn)) stopPlayer(); else launch(true); }
-// ---------- REC: Live records a track's INPUT, not what a MIDI effect on it plays. So REC sets up the Live way:
-// a MIDI track "ostinato rec" right after this one, its input = this track, Post FX (the notes ostinato plays,
-// the arp included), armed. Then Record + Space: everything that plays lands there as MIDI. Knob moves are
-// recorded by Live itself as automation of this device (Automation Arm on).
-var REC = "ostinato rec", recReady = false;
-function dictOf(v) {   // a LiveAPI dict property comes back as a JSON string (sometimes inside an array)
-  if (v && typeof v !== "string" && v.length !== undefined) v = Array.prototype.join.call(v, " ");
-  try { return JSON.parse(String(v)); } catch (e) { return null; }
+// ---------- RECORDING: Live records a track's INPUT (your keys), not what a MIDI effect on it plays. So while Live
+// records into the Arrangement (its Record button) and ostinato's clip plays, ostinato PRINTS itself onto its own
+// track: after every pass of the pattern, that pass — the notes as they sounded then (with ARP: your held chord) —
+// is written into the Arrangement at the exact place it played (a hidden helper clip, "ostinato print", is copied
+// there with Live's duplicate_clip_to_arrangement and removed when the recording stops). Knob moves are recorded
+// by Live itself as automation of the device (Automation Arm).
+var PRINT = "ostinato print", recOn = false, lastPos = -1, printed = 0;
+var heldKeys = [];                             // the chord you hold (from the arp script: "held ...")
+function held() { heldKeys = arrayfromargs(arguments).map(function (x) { return +x; }).sort(function (a, b) { return a - b; }); }
+// the notes as the arp plays them with your chord (the same mapping as src/arp.js)
+function arpNotes(g) {
+  var out = [], n = heldKeys.length, i, j;
+  if (!n) return out;
+  var rk = roles(g), R = rk.count, span = n * 2;
+  if (V.part === 2) {   // STAB: the whole chord on every hit
+    var seen = {};
+    for (i = 0; i < g.notes.length; i++) { var x = g.notes[i]; if (seen[x.step]) continue; seen[x.step] = 1; for (j = 0; j < n; j++) out.push({ pitch: heldKeys[j], start: x.start, dur: x.dur, vel: x.vel, chance: x.chance }); }
+    return out;
+  }
+  for (i = 0; i < g.notes.length; i++) {
+    var y = g.notes[i], r = rk[y.pitch], idx = R > span ? Math.round(r * (span - 1) / Math.max(1, R - 1)) : r;
+    out.push({ pitch: Math.min(127, heldKeys[idx % n] + 12 * Math.floor(idx / n)), start: y.start, dur: y.dur, vel: y.vel, chance: y.chance });
+  }
+  return out;
 }
-function setDict(obj, prop, item) {
-  try { obj.set(prop, { identifier: item.identifier }); } catch (e) { obj.set(prop, JSON.stringify({ identifier: item.identifier })); }
-}
-function setupRec() {
-  if (!live) { status = "Live is not ready yet"; statusCol = C.warn; dirty = true; return false; }
+function printPass(at) {   // one pass of the pattern into the Arrangement, starting at song time `at` (beats)
+  if (!live) return;
   try {
-    var tp = trackPath(), me = +tp.split(" ")[2], song = api("live_set"), n = song.getcount("tracks"), i, rp = null;
-    var myName = String(api(tp).get("name"));
-    for (i = 0; i < n; i++) if (String(api("live_set tracks " + i).get("name")) === REC) { rp = "live_set tracks " + i; break; }
-    if (!rp) { song.call("create_midi_track", me + 1); rp = "live_set tracks " + (me + 1); api(rp).set("name", REC); }
-    var rt = api(rp);
-    var types = dictOf(rt.get("available_input_routing_types")), t = null;
-    var tl = types && (types.available_input_routing_types || types);
-    for (i = 0; tl && i < tl.length; i++) if (tl[i].display_name === myName) { t = tl[i]; break; }
-    if (!t) throw "no input '" + myName + "'";
-    setDict(rt, "input_routing_type", t);
-    var chs = dictOf(rt.get("available_input_routing_channels")), c = null, cl = chs && (chs.available_input_routing_channels || chs);
-    for (i = 0; cl && i < cl.length; i++) if (/post/i.test(cl[i].display_name)) { c = cl[i]; break; }
-    if (c) setDict(rt, "input_routing_channel", c);
-    rt.set("arm", 1);
-    recReady = true;
-    status = "Rec ready: track '" + REC + "' \u00b7 press Record + Space"; statusCol = C.ink;
-  } catch (e) { recReady = false; status = "Rec not set up: " + e; statusCol = C.warn; if (typeof post === "function") post("ostinato: rec: " + e + "\n"); }
-  dirty = true;
-  return recReady;
+    var notes = V.arp > 0.5 ? arpNotes(gen) : gen.notes;
+    if (!notes.length) return;
+    var tp = trackPath(), slot = -1, n = api(tp).getcount("clip_slots"), i;
+    for (i = 0; i < n; i++) if (!slotEmpty(tp, i) && String(api(tp + " clip_slots " + i + " clip").get("name")) === PRINT) { slot = i; break; }
+    if (slot < 0) { slot = findSlot(tp); api(tp + " clip_slots " + slot).call("create_clip", gen.length); }
+    var clip = api(tp + " clip_slots " + slot + " clip");
+    clip.set("name", PRINT); setLength(clip, gen.length);
+    putNotes(clip, { notes: notes, length: gen.length });
+    api(tp).call("duplicate_clip_to_arrangement", "id " + clip.id, at);
+    printed++;
+    status = "Recording \u00b7 " + printed + (printed === 1 ? " pass" : " passes") + " in the Arrangement"; statusCol = C.ink; dirty = true;
+  } catch (e) { status = "Not recorded: " + e; statusCol = C.warn; dirty = true; if (typeof post === "function") post("ostinato: print: " + e + "\n"); }
+}
+function dropPrintClip() {
+  try {
+    var tp = trackPath(), n = api(tp).getcount("clip_slots"), i;
+    for (i = 0; i < n; i++) if (!slotEmpty(tp, i) && String(api(tp + " clip_slots " + i + " clip").get("name")) === PRINT) api(tp + " clip_slots " + i).call("delete_clip");
+  } catch (e) { }
+}
+// a pass has just ended (the clip's position jumped back): print it — not from inside the observer (a LiveAPI change)
+function passEnded(posNow) {
+  if (!recOn || !playerPlaying) return;
+  var t = +api("live_set").get("current_song_time"), at = Math.round((t - posNow - gen.length) * 4) / 4;
+  if (at < 0) return;
+  defer(function () { printPass(at); });
 }
 
 // WRITE: a copy of the pattern as it is now, in a new clip (MOTIF's own clip keeps changing; this one stays)
@@ -548,15 +582,6 @@ function playButton(x, y, w, h) {
   text(on ? "Stop" : "Play", x + 24, y + h / 2 + 3.4, 9.5, ic, false);
   hit({ x: x, y: y, w: w, h: h, kind: "play", name: "play" });
 }
-// REC: a red dot; outlined in red once the record track is set up
-function recButton(x, y, w, h) {
-  var hv = hover === "rec", red = [0.95, 0.33, 0.30, 1];
-  box(x, y, w, h, hv ? C.ctlHi : C.ctl, undefined, 2);
-  frame(x, y, w, h, recReady ? red : C.edge, 1, 2);
-  col(red); mgraphics.ellipse(x + 9, y + h / 2 - 4, 8, 8); mgraphics.fill();
-  text("Rec", x + 24, y + h / 2 + 3.4, 9.5, C.ink, false);
-  hit({ x: x, y: y, w: w, h: h, kind: "rec", name: "rec" });
-}
 function toggle(x, y, w, h, name, word, icon) {
   var on = V[name] > 0.5, hv = hover === name;
   box(x, y, w, h, on ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
@@ -592,7 +617,7 @@ function paintLeft() {
   tabs(LX, 77, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
   // Play: MOTIF plays its pattern with Live's transport (quiet while a clip plays on this track); Live's own tempo
   playButton(LX, 139, 52, 20);
-  recButton(LX + 56, 139, 52, 20);
+  label("Tempo", LX + 62, 144); text(Math.round(bpm * 10) / 10 + " BPM", LX + 62, 157, 9.5, C.ink, false);
 }
 
 // the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,
@@ -638,7 +663,7 @@ function paintRoll() {
   }
   if (vN < steps) { rect(gx, y0 + RH - 2, gw, 2, C.faint, 1); rect(gx + vS / steps * gw, y0 + RH - 2, Math.max(5, vN / steps * gw), 2, C.accent, 0.8); }   // where we are
   hit({ x: gx, y: y0, w: gw - 24, h: RH, kind: "ruler", name: "ruler" });
-  textR(Math.round(bpm * 10) / 10 + " BPM", x0 + w - 24, y0 + 10, 8, C.dim, false);   // Live's tempo
+  if (recOn && playerPlaying) { col([0.95, 0.33, 0.30, 1]); mgraphics.ellipse(x0 + w - 32, y0 + 3.5, 6, 6); mgraphics.fill(); }   // recording
   // expand: the big editor in its own window
   var ex = x0 + w - 13, ey = y0 + 6.5, eh = hover === "expand";
   iconExpand(ex, ey, eh ? C.ink : C.label);
@@ -748,7 +773,6 @@ function onclick(x, y) {
   else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   else if (h.kind === "play") playClick();
   else if (h.kind === "mutate") mutate();
-  else if (h.kind === "rec") setupRec();
   else if (h.kind === "expand") openEditor();
   else if (h.kind === "nudge") nudge(h.d);
   else if (h.kind === "ruler") drag = { kind: "pan", x0: x, s0: vS };

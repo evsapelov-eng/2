@@ -364,11 +364,11 @@ test("PROBABILITY goes into MOTIF's clip as Live's own note probability (drawn a
 // ---------- ARP ----------
 const fs2 = require("fs");
 function bootArp() {
-  const out = [], ctx = require("vm").createContext({ outlet: (o, b) => out.push(b), post() {} });
+  const out = [], told = [], ctx = require("vm").createContext({ outlet: (o, b) => (o === 0 ? out.push(b) : told.push(b)), post() {} });
   require("vm").runInContext(fs2.readFileSync(path.join(ROOT, "src", "arp.js"), "utf8"), ctx);
   const send = (...bytes) => { for (const b of bytes) ctx.msg_int(b); };
   const notes = () => { const r = []; for (let i = 0; i + 2 < out.length; i += 3) r.push(out.slice(i, i + 3)); return r; };
-  return { ctx, out, send, notes };
+  return { ctx, out, told, send, notes };
 }
 
 test("arp script: ARP off = every byte passes through unchanged (notes, CC, pitch bend, clock, running status)", () => {
@@ -500,19 +500,70 @@ test("STAB with ARP: the clip gets one chord role per stab hit (its rhythm, the 
   assert.ok(a.out.some((m) => m[1] === "arproles"), "the script is told how many roles");
 });
 
-test("REC: makes a MIDI track 'ostinato rec' after this one, input = this track Post FX, armed; a second click reuses it", () => {
-  const L = fakeLive(4); L.tracks = [{ name: "Bass" }, { name: "Drums" }];
-  const a = boot("liveinit();", L);
-  a.svg(); const rb = a.ctx.hits.filter((h) => h.kind === "rec")[0];
-  a.ctx.onclick(rb.x + 5, rb.y + 5);
-  assert.strictEqual(L.tracks.length, 3);
-  const r = L.tracks[1];
-  assert.strictEqual(r.name, "ostinato rec");
-  assert.strictEqual(JSON.stringify(r.input_routing_type).includes("100"), true, "from track 1 (" + JSON.stringify(r.input_routing_type) + ")");
-  assert.ok(JSON.stringify(r.input_routing_channel).includes("2"), "Post FX");
-  assert.strictEqual(r.arm, 1);
-  assert.ok(a.ctx.recReady && /Rec ready/.test(a.ctx.status));
-  a.ctx.setupRec();
-  assert.strictEqual(L.tracks.length, 3, "found again, not made twice");
-  assert.ok(a.svg().includes(">Rec<"));
+
+test("arp script tells the panel the chord you hold (for recording)", () => {
+  const a = bootArp(); a.ctx.arp(1);
+  a.send(0x90, 64, 100, 0x90, 60, 100);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(a.told.pop())), ["held", 60, 64]);
+  a.send(0x80, 60, 0, 0x80, 64, 0);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(a.told.pop())), ["held"]);
+});
+
+function fakeRec(L) {   // Live's Arrangement Record + playback for the fake set
+  L.songTime = 0; L.arr = [];
+  const orig = L.API;
+  L.API = function (cb, p) {
+    orig.call(this, cb, p);
+    const get = this.get, call = this.call;
+    this.id = p.length;
+    this.get = (k) => (p === "live_set" && k === "current_song_time" ? [L.songTime] : get(k));
+    this.call = (fn, ...a) => {
+      if (fn === "duplicate_clip_to_arrangement") { const m = String(a[0]); const slot = L.slots.findIndex((c) => c && c.name === "ostinato print"); L.arr.push({ at: a[1], notes: JSON.parse(JSON.stringify(L.slots[slot].notes)), id: m }); return; }
+      if (fn === "delete_clip") { const m = p.match(/clip_slots (\d+)$/); L.slots[+m[1]] = null; return; }
+      return call(fn, ...a);
+    };
+  };
+  return L;
+}
+const runLater = (a) => vmRun(a, "var q = later; later = []; for (var i = 0; i < q.length; i++) q[i]();");
+
+test("RECORDING: while Live records into the Arrangement, every pass of the pattern is printed on this track where it played", () => {
+  const L = fakeRec(fakeLive(6)), a = boot("liveinit(); setp('bars', 0); setp('density', 0.6);", L);   // 1 bar = 4 beats
+  a.ctx.launch(true); const k = a.ctx.player; L.notify("playing_slot_index", k);
+  L.notify("record_mode", 1);
+  // pass 1 plays from song time 8 to 12; the clip position goes 0 .. 3.9, then back to 0.1 at song time 12.1
+  for (const p of [0, 1, 2, 3, 3.9]) L.notify("playing_position", p);
+  L.songTime = 12.1; L.notify("playing_position", 0.1);
+  assert.strictEqual(L.arr.length, 0, "not from inside the observer");
+  runLater(a);
+  assert.strictEqual(L.arr.length, 1);
+  assert.strictEqual(L.arr[0].at, 8, "printed where the pass played");
+  assert.strictEqual(L.arr[0].notes.length, a.ctx.gen.notes.length);
+  assert.ok(/1 pass in the Arrangement/.test(a.ctx.status));
+  // a knob between passes: the next pass is printed as it sounded then
+  a.ctx.setp("variation", 1); a.flush();
+  for (const p of [1, 2, 3, 3.9]) L.notify("playing_position", p);
+  L.songTime = 16.05; L.notify("playing_position", 0.05); runLater(a);
+  assert.strictEqual(L.arr[1].at, 12);
+  assert.deepStrictEqual(L.arr[1].notes.map((n) => n.pitch), Array.from(a.ctx.gen.notes).map((n) => n.pitch));
+  // the recording stops: the helper clip goes
+  L.notify("record_mode", 0); runLater(a);
+  assert.ok(!L.slots.some((c) => c && c.name === "ostinato print"));
+  // not recording: nothing is printed
+  for (const p of [1, 2, 3.9]) L.notify("playing_position", p); L.songTime = 20.1; L.notify("playing_position", 0.1); runLater(a);
+  assert.strictEqual(L.arr.length, 2);
+});
+
+test("RECORDING with ARP: the printed notes are your held chord in the pattern's rhythm (real notes, not roles)", () => {
+  const L = fakeRec(fakeLive(6)), a = boot("liveinit(); setp('bars', 0); setp('part', 2);", L);
+  a.ctx.launch(true); a.ctx.setp("arp", 1); a.flush(); L.notify("playing_slot_index", a.ctx.player);
+  a.ctx.held(57, 64, 60);
+  L.notify("record_mode", 1);
+  for (const p of [0, 2, 3.9]) L.notify("playing_position", p);
+  L.songTime = 4.1; L.notify("playing_position", 0.1); runLater(a);
+  const ns = L.arr[0].notes, hits = new Set(Array.from(a.ctx.gen.notes).map((n) => n.step)).size;
+  assert.strictEqual(ns.length, hits * 3, "the whole chord on every stab hit");
+  assert.deepStrictEqual([...new Set(ns.map((n) => n.pitch))].sort(), [57, 60, 64]);
+  a.ctx.held(); for (const p of [2, 3.9]) L.notify("playing_position", p); L.songTime = 8.1; L.notify("playing_position", 0.1); runLater(a);
+  assert.strictEqual(L.arr.length, 1, "no key held: a silent pass, nothing printed");
 });
