@@ -37,7 +37,7 @@ function fakeLive(slots = 4) {
   return L;
 }
 function boot(setup, live) {
-  const mg = makeShim(700, 169), out = [];
+  const mg = makeShim(664, 169), out = [];
   const ctx = vm.createContext({ mgraphics: mg, post() {}, Task: function (f) { this.f = f; this.repeat = () => {}; this.cancel = () => {}; this.schedule = () => { ctx.__scheduled = this; }; } });
   // like the device: a value sent to a live.dial comes back as "p <name> <value>"
   ctx.outlet = (...a) => { out.push(a); if (a.length === 3 && ctx.V && Object.prototype.hasOwnProperty.call(ctx.V, a[1])) ctx.p(a[1], a[2]); };

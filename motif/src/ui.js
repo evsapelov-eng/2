@@ -13,16 +13,18 @@ outlets = 1;
 // <SPEC>
 // </SPEC>
 
-var W0 = 700, H0 = 169;
-var C = { bg: [0.10, 0.10, 0.11, 1], panel: [0.155, 0.155, 0.17, 1], ink: [0.87, 0.87, 0.88, 1], mid: [0.56, 0.57, 0.6, 1],
-  dim: [0.36, 0.37, 0.4, 1], line: [0.27, 0.28, 0.31, 1], accent: [1.0, 0.62, 0.26, 1], teal: [0.36, 0.82, 0.74, 1],
-  pink: [0.96, 0.46, 0.62, 1], screen: [0.065, 0.065, 0.075, 1] };
+var W0 = 664, H0 = 169;
+// the palette of Live's dark theme: greys + one accent (orange) for "on" and for values; nothing else is coloured
+var C = { bg: [0.155, 0.155, 0.155, 1], well: [0.095, 0.095, 0.095, 1], field: [0.115, 0.115, 0.115, 1],
+  ctl: [0.235, 0.235, 0.235, 1], ctlHi: [0.285, 0.285, 0.285, 1], edge: [0.07, 0.07, 0.07, 1], rule: [0.215, 0.215, 0.215, 1],
+  ink: [0.90, 0.90, 0.90, 1], label: [0.63, 0.63, 0.63, 1], dim: [0.42, 0.42, 0.42, 1], faint: [0.30, 0.30, 0.30, 1],
+  accent: [1.0, 0.63, 0.23, 1], accentDk: [0.62, 0.36, 0.10, 1], onInk: [0.10, 0.10, 0.10, 1], warn: [1.0, 0.42, 0.38, 1] };
 var V = {};                                  // current values by name
 (function () { for (var i = 0; i < SPEC.length; i++) V[SPEC[i].n] = SPEC[i].d; })();
 function specOf(n) { for (var i = 0; i < SPEC.length; i++) if (SPEC[i].n === n) return SPEC[i]; return null; }
 
 var gen = null, dirty = true, hits = [], drag = null, hover = null, scaleF = 1;
-var status = "WRITE puts the pattern into a clip", statusCol = C.mid;
+var status = "Write puts the pattern into a new clip", statusCol = C.label;
 var seedHist = [];
 var target = -1, live = false;               // target: the clip slot (index on this track) LINK rewrites
 
@@ -47,7 +49,7 @@ function setp(name, v) {   // a value from the panel: to the live.dial (it comes
 }
 
 // ---------- LiveAPI: write / rewrite clips ----------
-function liveinit() { live = true; status = "ready: WRITE = a new clip on this track"; dirty = true; }
+function liveinit() { live = true; status = "Ready \u00b7 Write makes a new clip on this track"; dirty = true; }
 function api(path) { return new LiveAPI(null, path); }
 function trackPath() { return api("this_device canonical_parent").unquotedpath; }
 function slotEmpty(tp, i) { return +api(tp + " clip_slots " + i).get("has_clip") === 0; }
@@ -83,7 +85,7 @@ function setLength(clip, len) {
   if (len > cur) { clip.set("end_marker", len); clip.set("loop_end", len); } else { clip.set("loop_end", len); clip.set("end_marker", len); }
 }
 function writeNew() {
-  if (!live) { status = "Live is not ready yet"; statusCol = C.pink; dirty = true; return -1; }
+  if (!live) { status = "Live is not ready yet"; statusCol = C.warn; dirty = true; return -1; }
   try {
     var tp = trackPath(), slot = findSlot(tp), cs = api(tp + " clip_slots " + slot);
     cs.call("create_clip", gen.length);
@@ -92,8 +94,8 @@ function writeNew() {
     putNotes(clip, gen);
     target = slot;
     if (+api("live_set").get("is_playing") === 1) cs.call("fire");
-    status = "clip in slot " + (slot + 1) + (V.link > 0.5 ? " - LINK: changes go into it" : ""); statusCol = C.teal;
-  } catch (e) { status = "not written: " + e; statusCol = C.pink; if (typeof post === "function") post("MOTIF: " + e + "\n"); }
+    status = "Written to slot " + (slot + 1) + (V.link > 0.5 ? " \u00b7 linked" : ""); statusCol = C.ink;
+  } catch (e) { status = "Not written: " + e; statusCol = C.warn; if (typeof post === "function") post("MOTIF: " + e + "\n"); }
   dirty = true;
   return target;
 }
@@ -101,13 +103,13 @@ function rewrite() {
   if (!live || target < 0 || V.link <= 0.5) return;
   try {
     var tp = trackPath();
-    if (slotEmpty(tp, target)) { status = "the linked clip is gone - WRITE makes a new one"; statusCol = C.pink; target = -1; dirty = true; return; }
+    if (slotEmpty(tp, target)) { status = "Linked clip is gone \u00b7 Write makes a new one"; statusCol = C.warn; target = -1; dirty = true; return; }
     var clip = api(tp + " clip_slots " + target + " clip");
     setLength(clip, gen.length);
     putNotes(clip, gen);
     clip.set("name", gen.name);
-    status = "slot " + (target + 1) + " updated"; statusCol = C.teal;
-  } catch (e) { status = "not updated: " + e; statusCol = C.pink; }
+    status = "Slot " + (target + 1) + " updated"; statusCol = C.ink;
+  } catch (e) { status = "Not updated: " + e; statusCol = C.warn; }
   dirty = true;
 }
 // a knob drag changes many values: the clip is rewritten at most every 120 ms, after the last change
@@ -116,121 +118,234 @@ var writer = new Task(function () { if (pending) { pending = false; rewrite(); }
 writer.interval = 120;
 function scheduleWrite() { if (target >= 0 && V.link > 0.5) { pending = true; writer.cancel(); writer.schedule(120); } }
 
-var frame = new Task(function () { if (dirty) { dirty = false; mgraphics.redraw(); } }, this);
-frame.interval = 40;
-frame.repeat();
-function notifydeleted() { frame.cancel(); writer.cancel(); }
+var ticker = new Task(function () { if (dirty || flashing("new") || flashing("back") || flashing("write")) { dirty = false; mgraphics.redraw(); } }, this);
+ticker.interval = 40;
+ticker.repeat();
+function notifydeleted() { ticker.cancel(); writer.cancel(); }
 
 // ---------- actions ----------
-function newSeed() { seedHist.push(V.seed); if (seedHist.length > 50) seedHist.shift(); setp("seed", 1 + Math.floor(Math.random() * 999998)); }
-function backSeed() { if (seedHist.length) setp("seed", seedHist.pop()); }
+function newSeed() { flash("new"); seedHist.push(V.seed); if (seedHist.length > 50) seedHist.shift(); setp("seed", 1 + Math.floor(Math.random() * 999998)); }
+function backSeed() { flash("back"); if (seedHist.length) setp("seed", seedHist.pop()); }
 
-// ---------- drawing ----------
+// ---------- drawing: the visual language of Live's own devices ----------
+// small type (labels above, values below), thin section rules, flat controls with a 1 px dark edge,
+// one accent colour for "on" and for values, vector icons. Sizes: 9 px labels, 9.5 px values.
+var flashT = {};
+function flash(name) { flashT[name] = new Date().getTime(); dirty = true; }
+function flashing(name) { return flashT[name] && new Date().getTime() - flashT[name] < 160; }
 function col(c, a) { mgraphics.set_source_rgba(c[0], c[1], c[2], a === undefined ? c[3] : a); }
-function rect(x, y, w, h, c, fill, a) { col(c, a); mgraphics.set_line_width(1); if (fill) { mgraphics.rectangle(x, y, w, h); mgraphics.fill(); } else { mgraphics.rectangle(x + 0.5, y + 0.5, w - 1, h - 1); mgraphics.stroke(); } }
+function rr(x, y, w, h, r) {   // a rounded rectangle path (own curves: works the same in Max and in the test shim)
+  var k = 0.5523 * r;
+  mgraphics.move_to(x + r, y); mgraphics.line_to(x + w - r, y); mgraphics.curve_to(x + w - r + k, y, x + w, y + r - k, x + w, y + r);
+  mgraphics.line_to(x + w, y + h - r); mgraphics.curve_to(x + w, y + h - r + k, x + w - r + k, y + h, x + w - r, y + h);
+  mgraphics.line_to(x + r, y + h); mgraphics.curve_to(x + r - k, y + h, x, y + h - r + k, x, y + h - r);
+  mgraphics.line_to(x, y + r); mgraphics.curve_to(x, y + r - k, x + r - k, y, x + r, y);
+}
+function box(x, y, w, h, c, a, r) { col(c, a); rr(x, y, w, h, r === undefined ? 2 : r); mgraphics.fill(); }
+function frame(x, y, w, h, c, a, r) { col(c, a); mgraphics.set_line_width(1); rr(x + 0.5, y + 0.5, w - 1, h - 1, r === undefined ? 2 : r); mgraphics.stroke(); }
+function rect(x, y, w, h, c, a) { col(c, a); mgraphics.rectangle(x, y, w, h); mgraphics.fill(); }
 function font(s, b) { mgraphics.select_font_face(b ? "Ableton Sans Bold" : "Ableton Sans Medium"); mgraphics.set_font_size(s); }
 function text(s, x, y, size, c, b) { font(size, b); col(c); mgraphics.move_to(x, y); mgraphics.show_text(s); }
 function tw(s, size, b) { font(size, b); return mgraphics.text_measure(s)[0]; }
 function textC(s, cx, y, size, c, b) { text(s, cx - tw(s, size, b) / 2, y, size, c, b); }
 function textR(s, rx, y, size, c, b) { text(s, rx - tw(s, size, b), y, size, c, b); }
 function line(x1, y1, x2, y2, c, lw, a) { col(c, a); mgraphics.set_line_width(lw || 1); mgraphics.move_to(x1, y1); mgraphics.line_to(x2, y2); mgraphics.stroke(); }
-function arc(cx, cy, r, a0, a1, c, lw) {
-  col(c); mgraphics.set_line_width(lw || 1);
-  var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.08));
+function arcPath(cx, cy, r, a0, a1) {
+  var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.06));
   for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n, x = cx + Math.cos(t) * r, y = cy + Math.sin(t) * r; if (i === 0) mgraphics.move_to(x, y); else mgraphics.line_to(x, y); }
-  mgraphics.stroke();
+}
+function arc(cx, cy, r, a0, a1, c, lw) { col(c); mgraphics.set_line_width(lw || 1); arcPath(cx, cy, r, a0, a1); mgraphics.stroke(); }
+function tri(x, y, s, dir, c) {   // a small solid triangle: dir 0 = down, 1 = left, 2 = right
+  col(c);
+  if (dir === 0) { mgraphics.move_to(x - s, y - s * 0.5); mgraphics.line_to(x + s, y - s * 0.5); mgraphics.line_to(x, y + s * 0.6); }
+  else if (dir === 1) { mgraphics.move_to(x + s * 0.5, y - s); mgraphics.line_to(x + s * 0.5, y + s); mgraphics.line_to(x - s * 0.6, y); }
+  else { mgraphics.move_to(x - s * 0.5, y - s); mgraphics.line_to(x - s * 0.5, y + s); mgraphics.line_to(x + s * 0.6, y); }
+  mgraphics.fill();
 }
 function hit(o) { hits.push(o); }
-function button(x, y, w, h, lab, on, kind, name, size, oncol) {
-  rect(x, y, w, h, on ? (oncol || C.accent) : C.panel, true);
-  rect(x, y, w, h, on ? (oncol || C.accent) : C.line, false);
-  textC(lab, x + w / 2, y + h / 2 + 3.2, size || 8, on ? C.bg : C.ink, true);
+// a value right-aligned between x0 and x1: a smaller size if it is long, never over its label
+function fitR(s, x0, x1, y) { var sz = 9.5; while (sz > 7 && tw(s, sz, false) > x1 - x0) sz -= 0.5; textR(s, x1, y, sz, C.ink, false); }
+function label(s, x, y) { text(s, x, y, 9, C.label, false); }
+
+// ---- icons (12 x 12 px, drawn around their centre) ----
+function iconDice(cx, cy, c) {
+  col(c); mgraphics.set_line_width(1.2); rr(cx - 5.5, cy - 5.5, 11, 11, 2.2); mgraphics.stroke();
+  var d = [[-2.6, -2.6], [0, 0], [2.6, 2.6]];
+  for (var i = 0; i < 3; i++) { mgraphics.ellipse(cx + d[i][0] - 1.1, cy + d[i][1] - 1.1, 2.2, 2.2); mgraphics.fill(); }
+}
+function iconBack(cx, cy, c) {
+  arc(cx + 0.5, cy + 0.5, 4.6, Math.PI * 1.05, Math.PI * 2.55, c, 1.3);
+  col(c); mgraphics.move_to(cx - 6.6, cy - 1.6); mgraphics.line_to(cx - 1.8, cy - 1.9); mgraphics.line_to(cx - 4.4, cy + 2.4); mgraphics.fill();
+}
+function iconClip(cx, cy, c) {   // a clip with notes in it, an arrow going in
+  col(c); mgraphics.set_line_width(1.2); rr(cx - 6, cy - 4.5, 12, 9, 1.5); mgraphics.stroke();
+  rect(cx - 3.5, cy + 0.5, 2.5, 1.4, c); rect(cx - 0.5, cy - 2, 2.5, 1.4, c); rect(cx + 2.2, cy + 0.5, 1.6, 1.4, c);
+}
+function iconLink(cx, cy, c) {   // two chain links
+  col(c); mgraphics.set_line_width(1.3);
+  rr(cx - 6.5, cy - 2.6, 7.5, 5.2, 2.6); mgraphics.stroke();
+  rr(cx - 1, cy - 2.6, 7.5, 5.2, 2.6); mgraphics.stroke();
+}
+
+// ---- controls ----
+var A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+// a live.dial: label on top, the ring, the value under it
+function dial(cx, top, name, lab, valtxt, off) {
+  var v = V[name], r = 12, cy = top + 25, a = A0 + (A1 - A0) * v, act = hover === name || (drag && drag.name === name);
+  textC(lab, cx, top + 8, 9, act ? C.ink : C.label, false);
+  arc(cx, cy, r, A0, A1, C.ctl, 2.6);
+  if (!off) arc(cx, cy, r, A0, a, C.accent, 2.6);
+  line(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3, cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1), off ? C.dim : C.ink, 1.6);
+  textC(valtxt, cx, cy + r + 13, 9.5, off ? C.dim : C.ink, false);
+  hit({ x: cx - 24, y: top, w: 48, h: 56, kind: "knob", name: name });
+}
+// a live.tab: cells side by side (or stacked), 1 px apart; the chosen one in the accent colour
+function tabs(x, y, w, h, items, sel, kind, vertical) {
+  var n = items.length, gap = 1;
+  for (var i = 0; i < n; i++) {
+    var cw = vertical ? w : (w - gap * (n - 1)) / n, ch = vertical ? (h - gap * (n - 1)) / n : h;
+    var cx = vertical ? x : x + i * (cw + gap), cy = vertical ? y + i * (ch + gap) : y, on = i === sel, hv = hover === kind + i;
+    box(cx, cy, cw, ch, on ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 0);
+    textC(items[i], cx + cw / 2, cy + ch / 2 + 3.3, 9, on ? C.onInk : C.ink, false);
+    hit({ x: cx, y: cy, w: cw, h: ch, kind: kind, name: kind + i, i: i });
+  }
+  frame(x - 1, y - 1, w + 2, h + 2, C.edge, 1, 1);
+}
+// a live.menu: a dark field with the value and a small triangle; a click opens the choice over the roll
+function menu(x, y, w, name, val) {
+  var open = pop === name, hv = hover === name;
+  box(x, y, w, 16, open ? C.ctlHi : hv ? C.ctl : C.field, undefined, 2);
+  frame(x, y, w, 16, open ? C.accent : C.edge, 1, 2);
+  text(val, x + 6, y + 11.5, 9.5, C.ink, false);
+  tri(x + w - 8, y + 8, 2.6, 0, open ? C.accent : C.label);
+  hit({ x: x, y: y, w: w, h: 16, kind: "menu", name: name });
+}
+// a number box with arrows: OCTAVE
+function stepper(x, y, w, name, val) {
+  box(x, y, w, 16, hover === name + "-" || hover === name + "+" ? C.ctl : C.field, undefined, 2);
+  frame(x, y, w, 16, C.edge, 1, 2);
+  tri(x + 7, y + 8, 2.6, 1, V[name] > specOf(name).lo ? C.label : C.faint);
+  tri(x + w - 7, y + 8, 2.6, 2, V[name] < specOf(name).hi ? C.label : C.faint);
+  textC(val, x + w / 2, y + 11.5, 9.5, C.ink, false);
+  hit({ x: x, y: y, w: w / 2, h: 16, kind: "step", name: name + "-", key: name, d: -1 });
+  hit({ x: x + w / 2, y: y, w: w / 2, h: 16, kind: "step", name: name + "+", key: name, d: 1 });
+}
+// an action button: icon + word; a short accent flash when pressed
+function action(x, y, w, h, name, word, icon, kind, enabled) {
+  var fl = flashing(name), hv = hover === name && enabled;
+  box(x, y, w, h, fl ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
+  frame(x, y, w, h, C.edge, 1, 2);
+  var ic = fl ? C.onInk : enabled ? C.ink : C.dim, tx = x + 24;
+  icon(x + 13, y + h / 2, ic);
+  text(word, tx, y + h / 2 + 3.4, 9.5, ic, false);
   hit({ x: x, y: y, w: w, h: h, kind: kind, name: name });
 }
-
-var A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
-function knob(cx, cy, r, name, lab, valtxt) {
-  var v = V[name], a = A0 + (A1 - A0) * v, act = hover === name || (drag && drag.name === name);
-  arc(cx, cy, r * 0.82, A0, A1, C.line, 3);
-  arc(cx, cy, r * 0.82, A0, a, C.accent, 3);
-  line(cx, cy, cx + Math.cos(a) * r * 0.82, cy + Math.sin(a) * r * 0.82, C.ink, 1.8);
-  textC(lab, cx, cy + r + 11, 7, act ? C.ink : C.mid, true);
-  textC(valtxt, cx, cy + r + 21, 7.5, C.accent, true);
-  hit({ x: cx - r - 8, y: cy - r - 6, w: 2 * r + 16, h: 2 * r + 30, kind: "knob", name: name });
-}
-// a < VALUE > selector
-function stepper(x, y, w, lab, val, name) {
-  text(lab, x, y - 3, 6.5, C.mid, true);
-  rect(x, y, w, 15, C.panel, true); rect(x, y, w, 15, C.line, false);
-  textC("<", x + 6, y + 11, 8, C.mid, true); textR(">", x + w - 3, y + 11, 8, C.mid, true);
-  textC(val, x + w / 2, y + 11, 7.5, C.ink, true);
-  hit({ x: x, y: y, w: w / 2, h: 15, kind: "step", name: name, d: -1 });
-  hit({ x: x + w / 2, y: y, w: w / 2, h: 15, kind: "step", name: name, d: 1 });
+function toggle(x, y, w, h, name, word, icon) {
+  var on = V[name] > 0.5, hv = hover === name;
+  box(x, y, w, h, on ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
+  frame(x, y, w, h, C.edge, 1, 2);
+  var ic = on ? C.onInk : C.ink;
+  icon(x + 13, y + h / 2, ic);
+  text(word, x + 24, y + h / 2 + 3.4, 9.5, ic, false);
+  hit({ x: x, y: y, w: w, h: h, kind: "link", name: name });
 }
 
-function drawLogo(x, y) {
-  text("MOTIF", x, y, 16, C.ink, true);
-  var w = tw("MOTIF", 16, true);
-  for (var i = 0; i < 4; i++) rect(x + w + 5 + i * 5, y - 4 - (i % 2 ? 6 : 2), 3, i % 2 ? 8 : 4, C.accent, true);   // four little steps
-}
+// ---- layout (px): left 10..120 | roll 132..436 | dials 448..596 | actions 606..656 ----
+var LX = 10, LW = 108, RX = 132, RW = 304, KX = 448, AX = 604, AW = 52;
+var pop = null;                                // an open menu ("key" / "scale") shows its choices over the roll
+function pct(v) { return Math.round(v * 100) + "%"; }
 
-var LX = 8, LW = 112, DX = 126, DW = 330, KX = 462;
 function paintLeft() {
-  rect(0, 0, LX + LW + 2, H0, C.bg, true);
-  drawLogo(LX + 2, 22);
-  text("PART", LX, 37, 6.5, C.mid, true);
-  for (var i = 0; i < 3; i++) button(LX + i * 38, 40, 36, 17, MOTIF.PARTS[i], V.part === i, "part", "part" + i, 7.5);
-  text("STYLE", LX, 70, 6.5, C.mid, true);
-  for (i = 0; i < 3; i++) button(LX, 73 + i * 20, LW, 17, MOTIF.STYLES[i], V.style === i, "style", "style" + i, 7.5, C.teal);
-  textC(MOTIF.STYLE_BPM[V.style] + " BPM", LX + LW / 2, 145, 7, C.mid, true);
-  textC(gen.arch, LX + LW / 2, 157, 7, C.dim, true);
+  label("Part", LX, 15);
+  tabs(LX, 20, LW, 17, ["Bass", "Lead", "Stab"], V.part, "part", false);
+  label("Style", LX, 53);
+  tabs(LX, 58, LW, 56, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
+  label("Tempo", LX, 133); textR(MOTIF.STYLE_BPM[V.style] + " BPM", LX + LW, 133, 9.5, C.ink, false);
+  label("Groove", LX, 149); fitR(gen.arch, LX + 44, LX + LW, 149);
 }
 
-// the pattern as a piano roll: every bar, beat lines (the kick), notes shaded by velocity, ghost notes dim
-function paintDisplay() {
-  var x0 = DX, y0 = 6, w = DW, h = 112;
-  rect(x0, y0, w, h, C.screen, true); rect(x0, y0, w, h, C.line, false);
-  var ns = gen.notes, total = gen.length, lo = 127, hi = 0, i;
+// the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,
+// brighter = louder; the tonic rows lightly marked
+function paintRoll() {
+  var x0 = RX, y0 = 6, w = RW, h = 112, ns = gen.notes, total = gen.length, lo = 127, hi = 0, i;
+  box(x0, y0, w, h, C.well, undefined, 2);
   for (i = 0; i < ns.length; i++) { lo = Math.min(lo, ns[i].pitch); hi = Math.max(hi, ns[i].pitch); }
   if (!ns.length) { lo = 60; hi = 60; }
-  lo -= 2; hi += 2; if (hi - lo < 12) { var mid = (hi + lo) / 2; lo = Math.floor(mid - 6); hi = lo + 12; }
-  var gx = x0 + 6, gw = w - 12, gy = y0 + 16, gh = h - 22, rowH = gh / (hi - lo + 1);
-  for (i = 0; i <= total; i++) {   // beats and bars
-    var lx = gx + i / total * gw;
-    line(lx, gy, lx, gy + gh, i % 4 === 0 ? C.mid : C.line, 1, i % 4 === 0 ? 0.6 : 0.45);
+  lo -= 1; hi += 1; if (hi - lo < 13) { var c0 = Math.round((hi + lo) / 2); lo = c0 - 6; hi = c0 + 6; }
+  var KW = 9, RH = 13, gx = x0 + KW + 1, gw = w - KW - 2, gy = y0 + RH, gh = h - RH - 1, rowH = gh / (hi - lo + 1);
+  // key strip + rows
+  for (i = lo; i <= hi; i++) {
+    var ry = gy + (hi - i) * rowH, pc = ((i % 12) + 12) % 12, black = [1, 3, 6, 8, 10].indexOf(pc) >= 0;
+    rect(x0 + 1, ry, KW - 1, rowH - 0.4, black ? [0.13, 0.13, 0.13, 1] : [0.34, 0.34, 0.34, 1]);
+    if (black) rect(gx, ry, gw, rowH, [0.075, 0.075, 0.075, 1]);
+    if (((pc - gen.params.key) % 12 + 12) % 12 === 0) rect(gx, ry, gw, rowH, C.accent, 0.07);
   }
-  for (i = lo; i <= hi; i++) if (((i - gen.params.key) % 12 + 12) % 12 === 0) rect(gx, gy + (hi - i) * rowH, gw, rowH, C.accent, true, 0.07);   // tonic rows
+  // grid: 16ths when there is room, beats, bars
+  var sixteenth = gw / (total * 4) >= 4;
+  for (i = 0; i <= total * 4; i++) {
+    var lx = gx + i / (total * 4) * gw;
+    if (i % 16 === 0) line(lx, gy, lx, gy + gh, C.faint, 1, 1);
+    else if (i % 4 === 0) line(lx, gy, lx, gy + gh, C.rule, 1, 1);
+    else if (sixteenth) line(lx, gy, lx, gy + gh, C.rule, 1, 0.4);
+  }
+  // ruler
+  rect(x0 + 1, y0 + 1, w - 2, RH - 1, [0.13, 0.13, 0.13, 1]);
+  for (i = 0; i < gen.bars; i++) {
+    var bx = gx + i * 16 / (total * 4) * gw;
+    line(bx, y0 + 3, bx, y0 + RH, C.label, 1, 0.8);
+    text(String(i + 1), bx + 3, y0 + 10, 8.5, C.label, false);
+  }
+  textR(ns.length + " notes", x0 + w - 6, y0 + 10, 8.5, C.dim, false);
+  // notes
   for (i = 0; i < ns.length; i++) {
-    var n = ns[i], nx = gx + n.start / total * gw, nw = Math.max(1.5, n.dur / total * gw), ny = gy + (hi - n.pitch) * rowH;
-    rect(nx, ny + 0.5, nw, Math.max(2, rowH - 1), n.ghost ? C.mid : C.accent, true, n.ghost ? 0.45 : 0.35 + 0.65 * n.vel / 127);
+    var n = ns[i], nx = gx + n.start / total * gw, nw = Math.max(2, n.dur / total * gw - 0.5), ny = gy + (hi - n.pitch) * rowH + 0.5, nh = Math.max(2.5, rowH - 1);
+    var k = n.ghost ? 0.35 : 0.45 + 0.55 * n.vel / 127;
+    rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1]);
+    col(C.edge, 0.8); mgraphics.set_line_width(0.8); mgraphics.rectangle(nx + 0.4, ny + 0.4, nw - 0.8, nh - 0.8); mgraphics.stroke();
   }
-  text(gen.bars + (gen.bars === 1 ? " BAR" : " BARS") + "   " + MOTIF.KEYS[gen.params.key] + " " + MOTIF.SCALES[gen.params.scale].n, x0 + 6, y0 + 11, 7.5, C.ink, true);
-  textR(ns.length + " notes   #" + gen.params.seed, x0 + w - 6, y0 + 11, 7.5, C.mid, true);
-  // the selectors under the roll
-  var sy = y0 + h + 14;
-  stepper(DX, sy, 50, "KEY", MOTIF.KEYS[V.key], "key");
-  stepper(DX + 56, sy, 90, "SCALE", MOTIF.SCALES[V.scale].n, "scale");
-  stepper(DX + 152, sy, 50, "OCTAVE", (V.oct - 2 > 0 ? "+" : "") + (V.oct - 2), "oct");
-  stepper(DX + 208, sy, 54, "LENGTH", MOTIF.BARS[V.bars] + (V.bars ? " bars" : " bar"), "bars");
-  textR(status, DX + DW, sy + 33, 7, statusCol, false);
-  button(DX + 268, sy, 62, 15, "LINK", V.link > 0.5, "link", "link", 7.5, C.teal);
+  frame(x0, y0, w, h, C.edge, 1, 2);
+  if (pop) paintPop(x0, y0, w, h);
+  // the row under the roll: Key, Scale, Octave, Length, the status line
+  var fy = 133;
+  label("Key", RX, fy - 4); menu(RX, fy, 46, "key", MOTIF.KEYS[V.key]);
+  label("Scale", RX + 54, fy - 4); menu(RX + 54, fy, 108, "scale", scaleName(V.scale));
+  label("Octave", RX + 170, fy - 4); stepper(RX + 170, fy, 48, "oct", (V.oct - 2 > 0 ? "+" : "") + (V.oct - 2));
+  label("Bars", RX + 226, fy - 4);
+  tabs(RX + 226, fy, RW - 226, 16, ["1", "2", "4", "8"], V.bars, "bars", false);
+  text(status, RX, 163, 8.5, statusCol, false);
+}
+function scaleName(i) { return ["Minor", "Major", "Dorian", "Phrygian", "Phrygian Dom.", "Harmonic Minor"][i]; }
+// the choices of an open menu, over the roll
+function paintPop(x0, y0, w, h) {
+  box(x0 + 1, y0 + 1, w - 2, h - 2, [0.12, 0.12, 0.12, 1], 0.97, 2);
+  var items = pop === "key" ? MOTIF.KEYS : [0, 1, 2, 3, 4, 5].map(scaleName), cols = pop === "key" ? 6 : 2, rows = Math.ceil(items.length / cols);
+  var pad = 10, cw = (w - 2 * pad - (cols - 1) * 4) / cols, ch = Math.min(22, (h - 2 * pad - 14 - (rows - 1) * 4) / rows);
+  textC(pop === "key" ? "Key" : "Scale", x0 + w / 2, y0 + 16, 9, C.label, false);
+  for (var i = 0; i < items.length; i++) {
+    var cx = x0 + pad + (i % cols) * (cw + 4), cy = y0 + 24 + Math.floor(i / cols) * (ch + 4), on = V[pop] === i, hv = hover === "pop" + i;
+    box(cx, cy, cw, ch, on ? C.accent : hv ? C.ctlHi : C.ctl, undefined, 2);
+    textC(items[i], cx + cw / 2, cy + ch / 2 + 3.4, 9.5, on ? C.onInk : C.ink, false);
+    hit({ x: cx, y: cy, w: cw, h: ch, kind: "pick", name: "pop" + i, i: i });
+  }
+  hit({ x: x0, y: y0, w: w, h: h, kind: "popbg", name: "popbg", under: true });
 }
 
-function pct(v) { return Math.round(v * 100) + "%"; }
-function paintKnobs() {
-  var cols = [KX + 22, KX + 70, KX + 118], r = 14;
-  knob(cols[0], 30, r, "density", "DENSITY", pct(V.density));
-  knob(cols[1], 30, r, "variation", "VARIATION", V.variation <= 0 ? "one note" : pct(V.variation));
-  knob(cols[2], 30, r, "gate", "GATE", pct(V.gate));
-  knob(cols[0], 98, r, "accent", "ACCENT", pct(V.accent));
-  knob(cols[1], 98, r, "swing", "SWING", Math.round(50 + 25 * V.swing) + "%");
-  knob(cols[2], 98, r, "slide", "SLIDE", V.part === 2 ? "-" : V.slide <= 0 ? "off" : pct(V.slide));
-  var bx = KX + 148, bw = W0 - bx - 8;
-  button(bx, 12, bw, 30, "NEW", false, "new", "new", 10);
-  button(bx, 48, bw, 16, "BACK", false, "back", "back", 7.5);
-  if (!seedHist.length) rect(bx, 48, bw, 16, C.bg, true, 0.55);
-  button(bx, 72, bw, 30, "WRITE", false, "write", "write", 10, C.teal);
-  textC("new clip", bx + bw / 2, 113, 6.5, C.dim, false);
+function paintDials() {
+  var c = [KX + 24, KX + 74, KX + 124];
+  dial(c[0], 6, "density", "Density", pct(V.density));
+  dial(c[1], 6, "variation", "Variation", V.variation <= 0 ? "One note" : pct(V.variation));
+  dial(c[2], 6, "gate", "Gate", pct(V.gate));
+  dial(c[0], 86, "accent", "Accent", pct(V.accent));
+  dial(c[1], 86, "swing", "Swing", Math.round(50 + 25 * V.swing) + "%");
+  dial(c[2], 86, "slide", "Slide", V.part === 2 ? "\u2013" : V.slide <= 0 ? "Off" : pct(V.slide), V.part === 2);
+}
+function paintActions() {
+  action(AX, 8, AW, 26, "new", "New", iconDice, "new", true);
+  action(AX, 38, AW, 20, "back", "Back", iconBack, "back", seedHist.length > 0);
+  action(AX, 86, AW, 26, "write", "Write", iconClip, "write", true);
+  toggle(AX, 116, AW, 20, "link", "Link", iconLink);
+  textC("Seed", AX + AW / 2, 69, 8.5, C.label, false);
+  textC(String(V.seed), AX + AW / 2, 80, 9, C.ink, false);
 }
 
 function paint() {
@@ -238,24 +353,35 @@ function paint() {
   scaleF = Math.min(sz[0] / W0, sz[1] / H0); if (!(scaleF > 0)) scaleF = 1;
   mgraphics.scale(scaleF, scaleF);
   hits = [];
-  rect(0, 0, W0, H0, C.bg, true);
-  safe(paintLeft); safe(paintDisplay); safe(paintKnobs);
+  rect(0, 0, W0, H0, C.bg);
+  line(RX - 6.5, 8, RX - 6.5, H0 - 8, C.rule, 1);     // the section rules
+  line(KX - 5.5, 8, KX - 5.5, H0 - 8, C.rule, 1);
+  line(AX - 6.5, 8, AX - 6.5, H0 - 8, C.rule, 1);
+  safe(paintLeft); safe(paintDials); safe(paintActions); safe(paintRoll);
 }
 var lastError = "", reported = {};
 function safe(fn) { try { fn(); } catch (e) { var m = "MOTIF panel: " + e; lastError = m; if (!reported[m]) { reported[m] = 1; if (typeof post === "function") post(m + "\n"); } } }
 
 // ---------- mouse ----------
-function find(x, y) { for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i]; if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; } return null; }
+function find(x, y) {
+  for (var i = hits.length - 1; i >= 0; i--) { var h = hits[i]; if (!h.under && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; }
+  for (i = hits.length - 1; i >= 0; i--) { h = hits[i]; if (h.under && x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) return h; }
+  return null;
+}
 function onclick(x, y) {
   x /= scaleF; y /= scaleF;
-  var h = find(x, y); if (!h) return;
+  var h = find(x, y);
+  if (pop && (!h || (h.kind !== "pick" && h.kind !== "popbg" && h.kind !== "menu"))) pop = null;   // a click elsewhere closes the menu
+  if (!h) { dirty = true; return; }
   if (h.kind === "knob") drag = { name: h.name, y0: y, v0: V[h.name] };
-  else if (h.kind === "part") setp("part", +h.name.slice(4));
-  else if (h.kind === "style") setp("style", +h.name.slice(5));
-  else if (h.kind === "step") { var s = specOf(h.name), v = V[h.name] + h.d; if (v > s.hi) v = s.lo; if (v < s.lo) v = s.hi; setp(h.name, v); }
+  else if (h.kind === "part" || h.kind === "style" || h.kind === "bars") setp(h.kind, h.i);
+  else if (h.kind === "menu") pop = pop === h.name ? null : h.name;
+  else if (h.kind === "pick") { setp(pop, h.i); pop = null; }
+  else if (h.kind === "popbg") pop = null;
+  else if (h.kind === "step") setp(h.key, V[h.key] + h.d);
   else if (h.kind === "new") newSeed();
   else if (h.kind === "back") backSeed();
-  else if (h.kind === "write") writeNew();
+  else if (h.kind === "write") { flash("write"); writeNew(); }
   else if (h.kind === "link") setp("link", V.link > 0.5 ? 0 : 1);
   dirty = true;
 }

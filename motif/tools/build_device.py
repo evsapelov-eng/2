@@ -24,7 +24,7 @@ VERSION = json.load(open(os.path.join(ROOT, "package.json")))["version"]
 VU = VERSION.replace(".", "_")
 JSNAME = "motif_%s.js" % VU
 AMXDNAME = "MOTIF_%s.amxd" % VU
-W, H = 700, 169
+W, H = 664, 169
 
 
 def spec_js():

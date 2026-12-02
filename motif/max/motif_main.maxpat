@@ -16,7 +16,7 @@
    900
   ],
   "openinpresentation": 1,
-  "devicewidth": 700.0,
+  "devicewidth": 664.0,
   "boxes": [
    {
     "box": {
@@ -70,7 +70,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "motif_0_1_0.js",
+     "filename": "motif_0_1_1.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -81,14 +81,14 @@
      "patching_rect": [
       400,
       600,
-      700,
+      664,
       169
      ],
      "presentation": 1,
      "presentation_rect": [
       0,
       0,
-      700,
+      664,
       169
      ],
      "varname": "motif_ui",
