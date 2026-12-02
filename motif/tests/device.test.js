@@ -111,3 +111,76 @@ test("NEW = a new seed, BACK = the one before (up to 50)", () => {
   a.ctx.newSeed(); a.ctx.backSeed(); assert.strictEqual(a.ctx.V.seed, s1);
   a.ctx.backSeed(); assert.strictEqual(a.ctx.V.seed, s0);
 });
+
+// ---------- LIVE PLAYBACK ----------
+const pb = pat.boxes.map((b) => b.box);
+test("patch: metro 16n (transport-locked) -> transport -> 16th step -> % length -> coll -> gate -> pipe -> makenote -> midiformat -> midiout", () => {
+  const met = one("metro 16n @quantize 16n @active 1"), trp = one("transport");
+  assert.ok(links(met, 0).includes(trp));
+  const pk = links(trp, 0)[0]; for (let i = 0; i < 4; i++) assert.ok(links(trp, i).includes(pk));
+  const ex = links(pk, 0)[0]; assert.ok(/^expr /.test(ex.text));
+  const md = links(ex, 0)[0]; assert.strictEqual(md.text, "% 64");
+  const tii = links(md, 0)[0], seq = one("coll motif_seq");
+  assert.ok(links(tii, 0).includes(seq) && links(tii, 1).some((b) => b.text === "prepend pos" && links(b, 0).includes(ui)));
+  const gt = one("gate 1 1"); assert.ok(links(seq, 0).includes(gt));
+  const up = links(links(gt, 0)[0], 0)[0]; assert.strictEqual(up.text, "unpack 0 0 0 0");
+  const pp = one("pipe 0 0 0"); for (let i = 0; i < 4; i++) assert.ok(links(up, i).includes(pp));
+  const mk = one("makenote 100 100"); for (let i = 0; i < 3; i++) assert.ok(links(pp, i).includes(mk));
+  const mf = links(links(mk, 0)[0], 0)[0]; assert.strictEqual(mf.text, "midiformat");
+  assert.ok(links(mf, 0).includes(one("midiout")));
+  const rt2 = one("route seq len open flush");
+  assert.ok(links(rt2, 0).includes(seq) && links(rt2, 1).includes(md) && links(rt2, 2).includes(gt));
+  // the expr: bar 2, beat 3, the 2nd 16th = (2-1)*16 + (3-1)*4 + 1 = 25 (units 120 of 480)
+  const f = ex.text.slice(5).replace(/\$i1/g, 2).replace(/\$i2/g, 3).replace(/\$f3/g, 120.).replace(/\$i4/g, 480).replace(/int\(/g, "Math.floor(");
+  assert.strictEqual(eval(f), 25);
+});
+
+const seqMsgs = (a) => a.out.filter((m) => m[1] === "seq" || (Array.isArray(m[1]) && m[1][0] === "seq")).map((m) => (Array.isArray(m[1]) ? m[1] : m.slice(1)));
+test("the panel fills the coll: every note as pitch, velocity, length (ms at Live's tempo), swing delay (ms)", () => {
+  const L = fakeLive(4), a = boot("liveinit(); setp('swing', 1); setp('density', 1);", L);
+  a.out.length = 0; a.ctx.sendSeq();
+  const msgs = seqMsgs(a), stores = msgs.filter((m) => m[1] === "store");
+  assert.deepStrictEqual(msgs[0], ["seq", "clear"]);
+  const g = a.ctx.gen, n = Array.from(g.notes).filter((x) => x.step % 2 === 1)[0];
+  const st = stores.find((m) => m[2] === n.step);
+  assert.ok(st, "step " + n.step);
+  const k = st.indexOf(n.pitch, 3);
+  assert.strictEqual(st[k + 1], n.vel);
+  assert.strictEqual(st[k + 2], Math.round(n.dur * 500), "120 BPM: a beat = 500 ms");
+  assert.strictEqual(st[k + 3], Math.round((n.start - n.step * 0.25) * 500), "swing 75 %: 62.5 ms late");
+  assert.ok(a.out.some((m) => m[1] === "len" && m[2] === 64));
+  // the tempo changes: the lengths follow
+  a.out.length = 0; L.notify("tempo", 60);
+  const st2 = seqMsgs(a).find((m) => m[1] === "store" && m[2] === n.step);
+  assert.strictEqual(st2[st2.indexOf(n.pitch, 3) + 2], Math.round(n.dur * 1000));
+});
+
+test("Play: the gate is open while Play is on; a clip playing on the track closes it (no doubling); notes are flushed", () => {
+  const L = fakeLive(4), a = boot("liveinit();", L);
+  const last = (k) => a.out.filter((m) => m[1] === k).pop();
+  // ("open" is the playback gate; "play" is the Play parameter itself)
+  a.ctx.sendGate();
+  assert.strictEqual(a.ctx.playing(), true);
+  L.notify("playing_slot_index", 2);
+  assert.deepStrictEqual(last("open").slice(1), ["open", 0]);
+  assert.ok(last("flush"), "notes stopped");
+  assert.ok(/clip plays/.test(a.ctx.status));
+  L.notify("playing_slot_index", -1);
+  assert.deepStrictEqual(last("open").slice(1), ["open", 1]);
+  a.ctx.setp("play", 0);
+  assert.deepStrictEqual(last("open").slice(1), ["open", 0]);
+  a.out.length = 0; L.notify("is_playing", 0);
+  assert.ok(last("flush"), "transport stop = all notes off");
+});
+
+test("the panel shows Live's tempo and a Play toggle — no suggested tempo, no groove label", () => {
+  const L = fakeLive(4); L.tempo = 123.5;
+  const a = boot("liveinit();", L), svg = a.svg();
+  assert.ok(svg.includes(">123.5 BPM<") && svg.includes(">Play<"));
+  assert.ok(!svg.includes(">Groove<") && !/124-130/.test(svg));
+});
+
+test("no panel message name is also a parameter name (the patch routes parameters first)", () => {
+  const spec = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps([s[0] for s in spec.SPEC]))"], { cwd: ROOT }));
+  for (const m of ["seq", "len", "open", "flush", "pos"]) assert.ok(!spec.includes(m), m);
+});

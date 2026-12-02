@@ -9,15 +9,19 @@ function bundleText() {
 }
 // a fake Live set: one track with `slots` clip slots, at path "live_set tracks 0"
 function fakeLive(slots = 4) {
-  const L = { slots: [], playing: 0, highlighted: "live_set tracks 0 clip_slots 0", scenes: slots, calls: [] };
+  const L = { slots: [], playing: 0, tempo: 120, highlighted: "live_set tracks 0 clip_slots 0", scenes: slots, calls: [], observers: [] };
+  // fire an observer like Live does: L.notify("tempo", 126)
+  L.notify = (prop, v) => { for (const o of L.observers) if (o.property === prop && o.cb) o.cb([prop, v]); };
   for (let i = 0; i < slots; i++) L.slots.push(null);
   L.API = function (cb, p) {
     if (p === "this_device canonical_parent") p = "live_set tracks 0";
     if (p === "live_set view highlighted_clip_slot") p = L.highlighted;
     this.unquotedpath = p; this.path = '"' + p + '"';
+    this.cb = cb; L.observers.push(this);
     const m = p.match(/^live_set tracks 0 clip_slots (\d+)( clip)?$/);
     this.get = (k) => {
       if (p === "live_set" && k === "is_playing") return [L.playing];
+      if (p === "live_set" && k === "tempo") return [L.tempo];
       if (m && !m[2] && k === "has_clip") return [L.slots[+m[1]] ? 1 : 0];
       if (m && m[2]) return [L.slots[+m[1]][k]];
       return [0];

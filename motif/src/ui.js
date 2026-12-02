@@ -32,14 +32,40 @@ function opts() {
   return { part: V.part, style: V.style, key: V.key, scale: V.scale, oct: V.oct - 2, bars: MOTIF.BARS[V.bars], density: V.density,
     variation: V.variation, gate: V.gate, accent: V.accent, swing: V.swing, slide: V.slide, seed: V.seed };
 }
-function regen() { gen = MOTIF.generate(opts()); dirty = true; }
+function regen() { gen = MOTIF.generate(opts()); dirty = true; sendSeq(); }
+
+// ---------- LIVE PLAYBACK: the pattern plays in time with Live's transport ----------
+// The timing is done by Max objects in the high-priority thread (tools/build_device.py): a [metro 16n] locked to the
+// transport asks [transport] where we are, the 16th step (modulo the pattern length) looks up a [coll]; every note
+// there is "pitch velocity duration(ms) delay(ms)": the delay is the swing / looseness inside the 16th.
+// The panel only fills the coll ("seq ..."), sets the length ("len"), and opens / closes the gate ("open"):
+// MOTIF is quiet while a clip plays on its track (so a written clip and MOTIF never double), and when Play is off.
+var bpm = 120, transportOn = false, clipPlaying = -1, posStep = -1;
+function msPerBeat() { return 60000 / (bpm > 0 ? bpm : 120); }
+function sendSeq() {
+  if (!gen) return;
+  var total = gen.length * 4, mb = msPerBeat(), by = {}, i, k;
+  for (i = 0; i < gen.notes.length; i++) {
+    var n = gen.notes[i], st = n.step % total;
+    (by[st] = by[st] || []).push(n.pitch, n.vel, Math.max(10, Math.round(n.dur * mb)), Math.max(0, Math.round((n.start - n.step * 0.25) * mb)));
+  }
+  outlet(0, "seq", "clear");
+  for (k in by) outlet(0, ["seq", "store", +k].concat(by[k]));
+  outlet(0, "len", total);
+  sendGate();
+}
+function playing() { return V.play > 0.5 && clipPlaying < 0; }
+var gateWas = null;
+function sendGate() { var g = playing() ? 1 : 0; if (g !== gateWas) { gateWas = g; outlet(0, "open", g); if (!g) outlet(0, "flush"); } }
+function pos(step) { posStep = +step; dirty = true; }   // the step that just played (display only)
 regen();
 
 // ---------- messages from the patch ----------
 function p(name, v) {
   if (!V.hasOwnProperty(name)) return;
   var old = V[name]; V[name] = +v;
-  if (name !== "link") { regen(); if (old !== +v) scheduleWrite(); }
+  if (name === "play") { sendGate(); if (V.play <= 0.5) posStep = -1; }
+  else if (name !== "link") { regen(); if (old !== +v) scheduleWrite(); }
   dirty = true;
 }
 function send(name, v) { outlet(0, name, v); }
@@ -49,7 +75,28 @@ function setp(name, v) {   // a value from the panel: to the live.dial (it comes
 }
 
 // ---------- LiveAPI: write / rewrite clips ----------
-function liveinit() { live = true; status = "Ready \u00b7 Write makes a new clip on this track"; dirty = true; }
+var observers = [];
+function liveinit() {
+  live = true; status = "Ready \u00b7 press Play in Live to hear it"; dirty = true;
+  try {
+    // Live's tempo (the note lengths in ms follow it), the transport, and the clip playing on this track
+    var t = new LiveAPI(function (a) { if (a && a[0] === "tempo" && +a[1] > 0 && +a[1] !== bpm) { bpm = +a[1]; sendSeq(); dirty = true; } }, "live_set");
+    t.property = "tempo";
+    var pl = new LiveAPI(function (a) { if (a && a[0] === "is_playing") { transportOn = +a[1] === 1; if (!transportOn) { posStep = -1; outlet(0, "flush"); } dirty = true; } }, "live_set");
+    pl.property = "is_playing";
+    var tr = new LiveAPI(function (a) {
+      if (a && a[0] === "playing_slot_index") {
+        clipPlaying = +a[1];
+        if (clipPlaying >= 0) { status = "A clip plays on this track \u00b7 MOTIF is quiet"; statusCol = C.label; }
+        sendGate(); dirty = true;
+      }
+    }, "this_device canonical_parent");
+    tr.property = "playing_slot_index";
+    observers = [t, pl, tr];
+    bpm = +t.get("tempo") || bpm;
+    sendSeq();
+  } catch (e) { if (typeof post === "function") post("MOTIF: observers: " + e + "\n"); }
+}
 function api(path) { return new LiveAPI(null, path); }
 function trackPath() { return api("this_device canonical_parent").unquotedpath; }
 function slotEmpty(tp, i) { return +api(tp + " clip_slots " + i).get("has_clip") === 0; }
@@ -181,6 +228,7 @@ function iconClip(cx, cy, c) {   // a clip with notes in it, an arrow going in
   col(c); mgraphics.set_line_width(1.2); rr(cx - 6, cy - 4.5, 12, 9, 1.5); mgraphics.stroke();
   rect(cx - 3.5, cy + 0.5, 2.5, 1.4, c); rect(cx - 0.5, cy - 2, 2.5, 1.4, c); rect(cx + 2.2, cy + 0.5, 1.6, 1.4, c);
 }
+function iconPlay(cx, cy, c) { col(c); mgraphics.move_to(cx - 3, cy - 4.5); mgraphics.line_to(cx + 4.5, cy); mgraphics.line_to(cx - 3, cy + 4.5); mgraphics.fill(); }
 function iconLink(cx, cy, c) {   // two chain links
   col(c); mgraphics.set_line_width(1.3);
   rr(cx - 6.5, cy - 2.6, 7.5, 5.2, 2.6); mgraphics.stroke();
@@ -247,7 +295,7 @@ function toggle(x, y, w, h, name, word, icon) {
   var ic = on ? C.onInk : C.ink;
   icon(x + 13, y + h / 2, ic);
   text(word, x + 24, y + h / 2 + 3.4, 9.5, ic, false);
-  hit({ x: x, y: y, w: w, h: h, kind: "link", name: name });
+  hit({ x: x, y: y, w: w, h: h, kind: "toggle", name: name });
 }
 
 // ---- layout (px): left 10..120 | roll 132..436 | dials 448..596 | actions 606..656 ----
@@ -268,8 +316,9 @@ function paintLeft() {
   tabs(LX, 40, LW, 16, ["Bass", "Lead", "Stab"], V.part, "part", false);
   label("Style", LX, 70);
   tabs(LX, 74, LW, 50, ["Minimal", "Organic House", "Organic Techno"], V.style, "style", true);
-  label("Tempo", LX, 144); textR(MOTIF.STYLE_BPM[V.style] + " BPM", LX + LW, 144, 9.5, C.ink, false);
-  label("Groove", LX, 159); fitR(gen.arch, LX + 44, LX + LW, 159);
+  // Play: MOTIF plays its pattern with Live's transport (quiet while a clip plays on this track); Live's own tempo
+  toggle(LX, 136, 52, 20, "play", "Play", iconPlay);
+  label("Tempo", LX + 62, 141); text(Math.round(bpm * 10) / 10 + " BPM", LX + 62, 154, 9.5, C.ink, false);
 }
 
 // the pattern like Live's clip editor: a bar ruler on top, a key strip on the left, the grid, notes with an edge,
@@ -311,6 +360,8 @@ function paintRoll() {
     rect(nx, ny, nw, nh, [C.accent[0] * k + 0.12 * (1 - k), C.accent[1] * k + 0.12 * (1 - k), C.accent[2] * k + 0.12 * (1 - k), 1]);
     col(C.edge, 0.8); mgraphics.set_line_width(0.8); mgraphics.rectangle(nx + 0.4, ny + 0.4, nw - 0.8, nh - 0.8); mgraphics.stroke();
   }
+  // the playhead: the step MOTIF just played
+  if (posStep >= 0 && playing() && transportOn) { var px = gx + (posStep + 0.5) / (total * 4) * gw; line(px, gy, px, gy + gh, C.ink, 1, 0.55); }
   frame(x0, y0, w, h, C.edge, 1, 2);
   if (pop) paintPop(x0, y0, w, h);
   // the row under the roll: Key, Scale, Octave, Length, the status line
@@ -390,7 +441,7 @@ function onclick(x, y) {
   else if (h.kind === "new") newSeed();
   else if (h.kind === "back") backSeed();
   else if (h.kind === "write") { flash("write"); writeNew(); }
-  else if (h.kind === "link") setp("link", V.link > 0.5 ? 0 : 1);
+  else if (h.kind === "toggle") setp(h.name, V[h.name] > 0.5 ? 0 : 1);
   dirty = true;
 }
 function ondrag(x, y, but, cmd, shift) {

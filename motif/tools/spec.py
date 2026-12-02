@@ -15,4 +15,5 @@ SPEC = [
     ("slide", "Slide", 0, 1, 0.0, False),
     ("seed", "Seed", 1, 999999, 1, True),
     ("link", "Link", 0, 1, 1, True),
+    ("play", "Play", 0, 1, 1, True),          # plays the pattern with Live's transport
 ]
