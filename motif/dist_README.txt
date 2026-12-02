@@ -1,10 +1,10 @@
-MOTIF v0.3.1 - ТЕСТОВАЯ СБОРКА для Ableton Live 12 (Max for Live MIDI Effect)
+MOTIF SEQUENCER v0.3.2 - ТЕСТОВАЯ СБОРКА для Ableton Live 12 (Max for Live MIDI Effect)
 Генератор паттернов для minimal techno, organic house и organic techno: басы, лиды / арпеджио, стабы.
 Сам играет паттерн в такт Live (пробел) и по кнопке Write пишет его MIDI-клипом в вашу дорожку.
 
 УСТАНОВКА
 1. Распакуйте папку MOTIF целиком (оба .js-файла должны лежать рядом с .amxd).
-2. Перетащите MOTIF_0_3_1.amxd на MIDI-дорожку ПЕРЕД инструментом (Diva, External Instrument
+2. Перетащите MOTIF_Sequencer_0_3_2.amxd на MIDI-дорожку ПЕРЕД инструментом (Diva, External Instrument
    для Moog и т.п.). Это MIDI-эффект: ноты клипов и клавиатуры проходят сквозь него к синту.
 3. Нажмите пробел (Play в Live) — MOTIF играет свой паттерн в темпе сета. Крутите ручки, жмите New.
    Понравилось — Write: паттерн ляжет MIDI-клипом в дорожку.

@@ -383,12 +383,13 @@ var rollG = null, hoverCell = null;          // the roll's geometry (for clicks)
 var pop = null;                                // an open menu ("key" / "scale") shows its choices over the roll
 function pct(v) { return Math.round(v * 100) + "%"; }
 
-// the logo: MOTIF, and a mark of four sequencer steps of different heights (a tiny pattern);
+// the logo: MOTIF SEQUENCER, and a mark of four sequencer steps of different heights (a tiny pattern);
 // the step that is "playing" is the accent colour
 function drawLogo(x, base) {
   var hs = [3.5, 7, 5, 8.8], i;   // the tallest step = the cap height of the word
   for (i = 0; i < 4; i++) rect(x + i * 3.8, base - hs[i], 2.4, hs[i], i === 3 ? C.accent : C.ink, i === 3 ? 1 : 0.8);
   text("MOTIF", x + 20, base, 12.5, C.ink, true);
+  text("SEQUENCER", x + 20.5, base + 9, 6.5, C.label, false);   // the full name, small, under the word
 }
 function paintLeft() {
   drawLogo(LX, 17);

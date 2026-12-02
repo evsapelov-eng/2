@@ -1,4 +1,4 @@
-# MOTIF — techno / organic pattern generator (Max for Live MIDI effect)
+# MOTIF Sequencer — techno / organic pattern generator and sequencer (Max for Live MIDI effect)
 
 Generates bass lines, lead / arpeggio sequences and chord stabs in the style of **minimal techno**, **organic house**
 and **organic techno**, plays them in time with Live's transport (Play) and writes them as **MIDI clips** into its own track (Session view). Put it on a MIDI track
