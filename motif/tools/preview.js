@@ -32,7 +32,8 @@ function fakeLive(slots = 4) {
       L.calls.push([fn, p].concat(a));
       if (p === "live_set" && fn === "create_scene") L.slots.push(null);
       else if (m && !m[2] && fn === "create_clip") L.slots[+m[1]] = { name: "", notes: [], loop_end: a[0], end_marker: a[0], fired: false };
-      else if (m && !m[2] && fn === "fire") L.slots[+m[1]].fired = true;
+      else if (m && !m[2] && fn === "fire") { L.slots[+m[1]].fired = true; L.fires = (L.fires || 0) + 1; }
+      else if (m && !m[2] && fn === "stop") { if (L.slots[+m[1]]) L.slots[+m[1]].fired = false; L.stops = (L.stops || 0) + 1; }
       else if (m && m[2] && fn === "remove_notes_extended") L.slots[+m[1]].notes = [];
       else if (m && m[2] && fn === "add_new_notes") L.slots[+m[1]].notes = a[0].notes.slice();
       else if (fn !== "create_scene") throw new Error("fake Live: unknown call " + fn + " on " + p);

@@ -5,6 +5,8 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const { boot, fakeLive, bundleText } = require("../tools/preview");
+const { bootEditor, feed } = require("../tools/preview");
+const vmRun = (a, code) => require("vm").runInContext(code, a.ctx);
 const M = require("../src/core.js");
 const ROOT = path.join(__dirname, "..");
 cp.execFileSync("python3", [path.join(ROOT, "tools", "build_device.py")]);
@@ -43,12 +45,11 @@ test("the panel draws in every part and style without an error (ES5 only, like M
 });
 
 test("the panel's pattern IS the generator's (same knobs -> same notes)", () => {
-  const a = boot("setp('part', 1); setp('style', 2); setp('density', 0.7); setp('seed', 777); setp('key', 3);");
+  const a = boot("setp('part', 1); setp('style', 2); setp('density', 0.7); setSeed(777); setp('key', 3);");
   const want = M.generate({ part: 1, style: 2, density: 0.7, seed: 777, key: 3, scale: 0, oct: 0, bars: 4, variation: 0.5, gate: 0.5, accent: 0.5, swing: 0, prob: 0 });
   assert.deepStrictEqual(JSON.parse(JSON.stringify(a.ctx.gen.notes)), want.notes);
 });
-
-test("WRITE: a new clip in the selected empty slot, length = bars, all the notes, named; fired only while Live plays", () => {
+test("WRITE: a copy in a new clip (the selected empty slot, else the first empty one), all the notes, named, not launched", () => {
   const L = fakeLive(4); L.highlighted = "live_set tracks 0 clip_slots 2";
   const a = boot("liveinit();", L);
   a.ctx.writeNew();
@@ -58,44 +59,73 @@ test("WRITE: a new clip in the selected empty slot, length = bars, all the notes
   assert.strictEqual(c.notes.length, a.ctx.gen.notes.length);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(c.notes[0])), { pitch: a.ctx.gen.notes[0].pitch, start_time: a.ctx.gen.notes[0].start, duration: a.ctx.gen.notes[0].dur, velocity: a.ctx.gen.notes[0].vel, mute: 0, probability: 1 });
   assert.ok(/^BASS MINIMAL A minor #1$/.test(c.name), c.name);
-  assert.strictEqual(c.fired, false, "transport stopped: not fired");
-  L.playing = 1; L.highlighted = "live_set tracks 0 clip_slots 2";
+  assert.ok(!c.fired, "a copy is not launched");
   a.ctx.writeNew();
-  assert.ok(L.slots[0] && L.slots[0].fired, "selected slot full -> the first empty one, fired while playing");
+  assert.ok(L.slots[0], "selected slot full -> the first empty one");
 });
 
+// ---------- PLAYBACK: Live plays MOTIF's own clip ----------
+test("Play: makes MOTIF's own clip ('MOTIF live'), writes the pattern into it and launches it; Stop stops it", () => {
+  const L = fakeLive(4), a = boot("liveinit();", L);
+  a.svg();
+  const pb = a.ctx.hits.filter((h) => h.kind === "play")[0];
+  a.ctx.onclick(pb.x + 5, pb.y + 5);
+  const k = L.slots.findIndex((c) => c && c.name === "MOTIF live");
+  assert.ok(k >= 0, "the clip exists");
+  assert.strictEqual(L.slots[k].notes.length, a.ctx.gen.notes.length);
+  assert.ok(L.slots[k].fired, "launched");
+  assert.strictEqual(a.ctx.V.play, 1);
+  L.notify("playing_slot_index", k);
+  assert.strictEqual(a.ctx.playerPlaying, true);
+  a.svg(); a.ctx.onclick(pb.x + 5, pb.y + 5);
+  assert.ok(!L.slots[k].fired && L.stops === 1, "stopped");
+  assert.strictEqual(a.ctx.V.play, 0);
+});
+
+test("every change goes into MOTIF's clip while it loops: knobs, New, your notes, Shift, the length", () => {
+  const L = fakeLive(4), a = boot("liveinit();", L);
+  a.ctx.launch(true); a.flush();
+  const k = a.ctx.player, now = () => JSON.stringify(L.slots[k].notes);
+  let before = now(); a.ctx.setp("variation", 0.9); a.flush(); assert.notStrictEqual(now(), before, "a knob");
+  before = now(); a.ctx.newSeed(); a.flush(); assert.notStrictEqual(now(), before, "New");
+  before = now(); a.ctx.edadd(100, 1, 1); a.flush(); assert.notStrictEqual(now(), before, "your note");
+  before = now(); a.ctx.nudge(1); a.flush(); assert.notStrictEqual(now(), before, "Shift");
+  a.ctx.setp("bars", 3); a.flush();
+  assert.strictEqual(L.slots[k].loop_end, 32); assert.strictEqual(L.slots[k].end_marker, 32);
+  assert.strictEqual(L.slots[k].notes.length, a.ctx.gen.notes.length);
+  assert.strictEqual(L.slots[k].name, "MOTIF live", "it keeps its name");
+});
+
+test("the space bar: with Play on, Live's transport start launches MOTIF's clip (after the observer, not inside it)", () => {
+  const L = fakeLive(4), a = boot("liveinit();", L);
+  a.ctx.launch(true);
+  const k = a.ctx.player; L.slots[k].fired = false; const f0 = L.fires;
+  L.notify("is_playing", 1);
+  assert.strictEqual(L.fires, f0, "not from inside the callback");
+  vmRun(a, "var q = later; later = []; for (var i = 0; i < q.length; i++) q[i]();");
+  assert.ok(L.slots[k].fired, "launched just after");
+  // Play off: the transport start does nothing
+  a.ctx.stopPlayer(); L.notify("is_playing", 0); L.slots[k].fired = false;
+  L.notify("is_playing", 1); vmRun(a, "var q = later; later = []; for (var i = 0; i < q.length; i++) q[i]();");
+  assert.ok(!L.slots[k].fired);
+});
+
+test("MOTIF finds its clip again by name when the set loads; a deleted clip is made again on Play", () => {
+  const L = fakeLive(4); L.slots[3] = { name: "MOTIF live", notes: [], loop_end: 16, end_marker: 16 };
+  const a = boot("liveinit();", L);
+  assert.strictEqual(a.ctx.player, 3);
+  L.slots[3] = null; a.ctx.setp("density", 1); a.flush();
+  assert.strictEqual(a.ctx.player, -1, "gone: nothing is written anywhere");
+  assert.ok(L.slots.every((x) => x === null));
+  a.ctx.launch(true);
+  assert.ok(L.slots.some((c) => c && c.name === "MOTIF live" && c.fired));
+});
 test("WRITE with every slot full makes a new scene", () => {
   const L = fakeLive(2); L.slots = [{ notes: [] }, { notes: [] }];
   const a = boot("liveinit();", L);
   a.ctx.writeNew();
   assert.ok(L.calls.some((c) => c[0] === "create_scene"));
   assert.strictEqual(L.slots.length, 3); assert.ok(L.slots[2].notes.length > 0);
-});
-
-test("LINK: after WRITE, every change rewrites that clip (notes, name, length); LINK off = the clip stays", () => {
-  const L = fakeLive(4);
-  const a = boot("liveinit();", L);
-  a.ctx.writeNew();
-  const before = JSON.stringify(L.slots[0].notes);
-  a.ctx.setp("variation", 0.9); a.flush();
-  assert.notStrictEqual(JSON.stringify(L.slots[0].notes), before, "rewritten");
-  assert.strictEqual(L.slots[0].notes.length, a.ctx.gen.notes.length);
-  a.ctx.setp("bars", 3); a.flush();
-  assert.strictEqual(L.slots[0].loop_end, 32, "8 bars");
-  assert.strictEqual(L.slots[0].end_marker, 32);
-  a.ctx.setp("link", 0); const kept = JSON.stringify(L.slots[0].notes);
-  a.ctx.setp("density", 1); a.flush();
-  assert.strictEqual(JSON.stringify(L.slots[0].notes), kept, "LINK off");
-});
-
-test("LINK: if the clip was deleted, nothing is written anywhere and the panel says so", () => {
-  const L = fakeLive(4);
-  const a = boot("liveinit();", L);
-  a.ctx.writeNew(); L.slots[0] = null;
-  a.ctx.setp("density", 0.9); a.flush();
-  assert.strictEqual(a.ctx.target, -1);
-  assert.ok(/gone/.test(a.ctx.status));
-  assert.ok(L.slots.every((x) => x === null));
 });
 
 test("before Live is ready (no liveinit) WRITE does nothing and says why", () => {
@@ -114,94 +144,30 @@ test("NEW = a new seed, BACK = the one before (up to 50)", () => {
 
 // ---------- LIVE PLAYBACK ----------
 const pb = pat.boxes.map((b) => b.box);
-test("patch: metro 16n (transport-locked) -> transport -> 16th step -> % length -> coll -> gate -> pipe -> makenote -> midiformat -> midiout", () => {
-  const met = one("metro 16n @quantize 16n @active 1"), trp = one("transport");
-  assert.ok(links(met, 0).includes(trp));
-  const pk = links(trp, 0)[0]; for (let i = 0; i < 4; i++) assert.ok(links(trp, i).includes(pk));
-  const ex = links(pk, 0)[0]; assert.ok(/^expr /.test(ex.text));
-  const md = links(ex, 0)[0]; assert.strictEqual(md.text, "% 64");
-  const tii = links(md, 0)[0], seq = one("coll motif_seq");
-  assert.ok(links(tii, 0).includes(seq) && links(tii, 1).some((b) => b.text === "prepend pos" && links(b, 0).includes(ui)));
-  const gt = links(seq, 0)[0]; assert.strictEqual(gt.text, "gate 1 1");
-  const up = links(links(gt, 0)[0], 0)[0]; assert.strictEqual(up.text, "unpack 0 0 0 0 0");
-  const pp = one("pipe 0 0 0"); for (let i = 1; i < 4; i++) assert.ok(links(up, i).includes(pp));
-  // PROBABILITY: the chance (outlet 4, first) -> t b i -> random 100 < chance -> this note's gate; the pitch passes it
-  const tb = links(up, 4)[0]; assert.strictEqual(tb.text, "t b i");
-  const lt = links(tb, 1)[0], rnd = links(tb, 0)[0]; assert.strictEqual(lt.text, "< 100"); assert.strictEqual(rnd.text, "random 100");
-  assert.ok(links(rnd, 0).includes(lt));
-  const ng = links(lt, 0)[0]; assert.ok(links(up, 0).includes(ng) && links(ng, 0).includes(pp));
-  const mk = one("makenote 100 100"); for (let i = 0; i < 3; i++) assert.ok(links(pp, i).includes(mk));
-  const mf = links(links(mk, 0)[0], 0)[0]; assert.strictEqual(mf.text, "midiformat");
-  assert.ok(links(mf, 0).includes(one("midiout")));
-  const rt2 = one("route seq len open flush ed openeditor editsdata");
-  assert.ok(links(rt2, 0).includes(seq) && links(rt2, 1).includes(md) && links(rt2, 2).includes(gt));
-  // the expr: bar 2, beat 3, the 2nd 16th = (2-1)*16 + (3-1)*4 + 1 = 25 (units 120 of 480)
-  const f = ex.text.slice(5).replace(/\$i1/g, 2).replace(/\$i2/g, 3).replace(/\$f3/g, 120.).replace(/\$i4/g, 480).replace(/int\(/g, "Math.floor(");
-  assert.strictEqual(eval(f), 25);
-});
-
-const seqMsgs = (a) => a.out.filter((m) => m[1] === "seq" || (Array.isArray(m[1]) && m[1][0] === "seq")).map((m) => (Array.isArray(m[1]) ? m[1] : m.slice(1)));
-test("the panel fills the coll: every note as pitch, velocity, length (ms at Live's tempo), swing delay (ms)", () => {
-  const L = fakeLive(4), a = boot("liveinit(); setp('swing', 1); setp('density', 1);", L);
-  a.out.length = 0; a.ctx.sendSeq();
-  const msgs = seqMsgs(a), stores = msgs.filter((m) => m[1] === "store");
-  assert.deepStrictEqual(msgs[0], ["seq", "clear"]);
-  const g = a.ctx.gen, n = Array.from(g.notes).filter((x) => x.step % 2 === 1)[0];
-  const st = stores.find((m) => m[2] === n.step);
-  assert.ok(st, "step " + n.step);
-  const k = st.indexOf(n.pitch, 3);
-  assert.strictEqual(st[k + 1], n.vel);
-  assert.strictEqual(st[k + 2], Math.round(n.dur * 500), "120 BPM: a beat = 500 ms");
-  assert.strictEqual(st[k + 3], Math.round((n.start - n.step * 0.25) * 500), "swing 75 %: 62.5 ms late");
-  assert.ok(a.out.some((m) => m[1] === "len" && m[2] === 64));
-  // the tempo changes: the lengths follow
-  a.out.length = 0; L.notify("tempo", 60);
-  const st2 = seqMsgs(a).find((m) => m[1] === "store" && m[2] === n.step);
-  assert.strictEqual(st2[st2.indexOf(n.pitch, 3) + 2], Math.round(n.dur * 1000));
-});
-
-test("Play: the gate is open while Play is on; a clip playing on the track closes it (no doubling); notes are flushed", () => {
-  const L = fakeLive(4), a = boot("liveinit();", L);
-  const last = (k) => a.out.filter((m) => m[1] === k).pop();
-  // ("open" is the playback gate; "play" is the Play parameter itself)
-  a.ctx.sendGate();
-  assert.strictEqual(a.ctx.playing(), true);
-  L.notify("playing_slot_index", 2);
-  assert.deepStrictEqual(last("open").slice(1), ["open", 0]);
-  assert.ok(last("flush"), "notes stopped");
-  assert.ok(/clip plays/.test(a.ctx.status));
-  L.notify("playing_slot_index", -1);
-  assert.deepStrictEqual(last("open").slice(1), ["open", 1]);
-  a.ctx.setp("play", 0);
-  assert.deepStrictEqual(last("open").slice(1), ["open", 0]);
-  a.out.length = 0; L.notify("is_playing", 0);
-  assert.ok(last("flush"), "transport stop = all notes off");
-});
-
-test("the panel shows Live's tempo and a Play toggle — no suggested tempo, no groove label", () => {
+test("the panel shows Live's tempo and a Play button — no suggested tempo, no groove label, no Link", () => {
   const L = fakeLive(4); L.tempo = 123.5;
   const a = boot("liveinit();", L), svg = a.svg();
   assert.ok(svg.includes(">123.5 BPM<") && svg.includes(">Play<"));
-  assert.ok(!svg.includes(">Groove<") && !/124-130/.test(svg));
+  assert.ok(!svg.includes(">Groove<") && !/124-130/.test(svg) && !svg.includes(">Link<"));
 });
-
 test("no panel message name is also a parameter name (the patch routes parameters first)", () => {
   const spec = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps([s[0] for s in spec.SPEC]))"], { cwd: ROOT }));
-  for (const m of ["seq", "len", "open", "flush", "pos"]) assert.ok(!spec.includes(m), m);
+  for (const m of ["ed", "openeditor", "editsdata", "seeddata", "seedval", "edits"]) assert.ok(!spec.includes(m), m);
+  assert.ok(!spec.includes("seed"), "the seed is not a Live dial (it lives in a pattr)");
 });
-
-// ---------- v0.3: the panel does not wait for Live; your notes; the editor window ----------
-const { bootEditor, feed } = require("../tools/preview");
-test("NEW / knobs change the pattern at once, even if the live.dial never reports back", () => {
+test("NEW makes a new pattern at once and keeps it: the seed is not a Live dial that could send the old one back", () => {
   const a = boot("", null, true);
-  const before = JSON.stringify(a.ctx.gen.notes);
+  const before = JSON.stringify(a.ctx.gen.notes), s0 = a.ctx.V.seed;
   a.ctx.newSeed();
-  assert.notStrictEqual(JSON.stringify(a.ctx.gen.notes), before, "a new pattern without the echo");
-  assert.ok(a.out.some((m) => m[1] === "seed"), "the seed still goes to its Live parameter");
-  const s = a.ctx.V.seed; assert.ok(s >= 1 && s <= 30000);
+  assert.notStrictEqual(JSON.stringify(a.ctx.gen.notes), before, "a new pattern");
+  assert.notStrictEqual(a.ctx.V.seed, s0);
+  const sd = a.out.filter((m) => m[1] === "seeddata").pop();
+  assert.strictEqual(sd[2], a.ctx.V.seed, "saved in the set (pattr)");
+  a.ctx.p("seed", 1); assert.notStrictEqual(a.ctx.V.seed, 1, "nothing named 'seed' can undo it");
+  for (let i = 0; i < 20; i++) { const s = a.ctx.V.seed; a.ctx.newSeed(); assert.notStrictEqual(a.ctx.V.seed, s); }
+  const b = boot(); b.ctx.seedval(sd[2]); assert.strictEqual(b.ctx.V.seed, sd[2], "restored when the set loads");
   a.ctx.setp("density", 1); assert.strictEqual(a.ctx.V.density, 1);
 });
-
 test("your notes: click an empty cell in the roll = a note (drag = longer), click a note = gone; knobs keep the edits", () => {
   const a = boot("setp('density', 0.3);");
   a.svg();
@@ -225,7 +191,7 @@ test("your notes: click an empty cell in the roll = a note (drag = longer), clic
   assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.user && n.pitch === pitch));
   assert.ok(!Array.from(a.ctx.gen.notes).some((n) => n.pitch === gnote.pitch && n.step === gnote.step && !n.user));
   // they reach the player and are saved
-  assert.ok(a.out.some((m) => Array.isArray(m[1]) && m[1][0] === "seq" && m[1][2] === step && m[1].indexOf(pitch, 3) > 0));
+  assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.user && n.pitch === pitch && n.step === step), "it plays (in MOTIF's clip)");
   const saved = a.out.filter((m) => m[1] === "editsdata").pop()[2];
   const b = boot(); b.ctx.edits(saved);
   assert.strictEqual(JSON.stringify(Array.from(b.ctx.gen.notes).filter((n) => n.user).map((n) => [n.pitch, n.step])), JSON.stringify([[pitch, step]]), "restored from the set");
@@ -257,12 +223,15 @@ test("the editor window: it gets the pattern, its clicks edit the panel's patter
 });
 
 test("patch: the editor sub-patcher (jsui) opens by pcontrol; its edits come back; your notes in a pattr", () => {
-  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route seq len open flush ed openeditor editsdata");
+  const edp = one("p motif_editor"), pc = one("pcontrol"), rt2 = one("route ed openeditor editsdata seeddata");
   assert.ok(links(pc, 0).includes(edp));
   assert.ok(links(edp, 0).includes(ui));
   const ejs = edp.patcher.boxes.map((b) => b.box).find((b) => b.maxclass === "jsui");
   assert.ok(/^motif_editor_\d+_\d+_\d+\.js$/.test(ejs.filename));
-  assert.ok(links(links(rt2, 4)[0], 0).includes(edp), "ed -> prepend ed -> editor");
+  assert.ok(links(links(rt2, 0)[0], 0).includes(edp), "ed -> prepend ed -> editor");
+  const ps = one("pattr motif_seed"); assert.strictEqual(ps.saved_attribute_attributes.valueof.parameter_type, 3);
+  assert.ok(links(links(rt2, 3)[0], 0).includes(ps) && links(ps, 0).includes(ui), "the seed: panel <-> pattr");
+  assert.strictEqual(pat.boxes.map((b) => b.box).filter((b) => /^(metro|coll|makenote)/.test(b.text || "")).length, 0, "no Max-timed engine");
   const pe = one("pattr motif_edits");
   assert.strictEqual(pe.saved_attribute_attributes.valueof.parameter_type, 3);
   assert.ok(links(pe, 0).includes(ui));
@@ -371,23 +340,21 @@ test("SHIFT arrows: the pattern moves one 16th per click (right / left), round t
   a.svg(); a.ctx.onclick(left.x + 5, left.y + 5); a.ctx.onclick(left.x + 5, left.y + 5);
   assert.strictEqual(a.ctx.V.shift, 63, "round the loop");
   assert.ok(Array.from(a.ctx.gen.notes).some((n) => n.pitch === 100 && n.step === 8));
-  // the player and the clip get the shifted pattern
-  a.out.length = 0; a.ctx.sendSeq();
-  const st = Array.from(a.ctx.gen.notes)[0].step;
-  assert.ok(a.out.some((m) => Array.isArray(m[1]) && m[1][1] === "store" && m[1][2] === st));
+  // MOTIF's clip gets the shifted pattern
+  const L = fakeLive(4), b = boot("liveinit(); setp('density', 0.5); setp('shift', 5);", L); b.ctx.launch(true);
+  const k = b.ctx.player, first = Array.from(b.ctx.gen.notes)[0];
+  assert.ok(L.slots[k].notes.some((n) => n.pitch === first.pitch && Math.abs(n.start_time - first.step * 0.25) < 1e-9));
   // NEW starts again from 0
   a.ctx.newSeed(); assert.strictEqual(a.ctx.V.shift, 0);
 });
 
-test("PROBABILITY reaches the player (a chance % per note) and the clip (Live's note probability)", () => {
+test("PROBABILITY goes into MOTIF's clip as Live's own note probability (drawn anew by Live on every pass)", () => {
   const L = fakeLive(4), a = boot("liveinit(); setp('prob', 0.9); setp('density', 0.8);", L);
-  a.out.length = 0; a.ctx.sendSeq();
-  const stores = a.out.filter((m) => Array.isArray(m[1]) && m[1][1] === "store").map((m) => m[1].slice(3));
-  for (const v of stores) { assert.strictEqual(v.length % 5, 0); for (let i = 4; i < v.length; i += 5) assert.ok(v[i] >= 2 && v[i] <= 100); }
-  assert.ok(stores.some((v) => { for (let i = 4; i < v.length; i += 5) if (v[i] < 60) return true; return false; }));
-  a.ctx.writeNew();
-  assert.ok(L.slots[0].notes.some((n) => n.probability < 0.6), "clip notes carry their probability");
+  a.ctx.launch(true);
+  const k = a.ctx.player;
+  assert.ok(L.slots[k].notes.some((n) => n.probability < 0.6), "some notes often drop");
+  assert.ok(L.slots[k].notes.every((n) => n.probability >= 0.02 && n.probability <= 1));
   a.ctx.setp("prob", 0); a.flush();
-  assert.ok(L.slots[0].notes.every((n) => n.probability === 1), "0 = every note plays");
+  assert.ok(L.slots[k].notes.every((n) => n.probability === 1), "0 = every note plays");
   const svg = a.svg(); assert.ok(svg.includes(">Probability<") && svg.includes(">Shift<") && !svg.includes(">Slide<"));
 });

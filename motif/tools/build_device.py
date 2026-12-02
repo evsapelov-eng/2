@@ -117,71 +117,18 @@ def build():
         to_ui = P.obj("prepend p " + spec[0], 1, 1, x=x, y=y + 56, w=90)
         P.connect(d, 0, to_ui, 0)
         P.connect(to_ui, 0, ui, 0)
-    # ---- LIVE PLAYBACK (Max objects, high-priority thread: tight timing) ----
-    # [metro 16n] locked to Live's transport -> [transport] says where we are (bars, beats, units, resolution) ->
-    # the 16th step since the start of the song -> modulo the pattern length -> [coll] -> the notes of that step
-    # ("pitch vel dur_ms delay_ms" x n) -> gate (Play / quiet while a clip plays) -> each note: [pipe] waits its
-    # swing delay -> [makenote] -> [midiformat] -> [midiout]
-    met = P.obj("metro 16n @quantize 16n @active 1", 2, 1, ["bang"], x=1100, y=40, w=220)
-    trp = P.obj("transport", 2, 9, ["int", "int", "float", "int", "float", "int", "int", "int", "float"], x=1100, y=70, w=80)
-    P.connect(met, 0, trp, 0)
-    pk = P.obj("pack 0 0 0. 480", 4, 1, x=1100, y=100, w=120)
-    for i in range(4):
-        P.connect(trp, i, pk, i)
-    ex = P.obj("expr ($i1 - 1) * 16 + ($i2 - 1) * 4 + int($f3 * 4. / $i4 + 0.5)", 4, 1, x=1100, y=130, w=360)
-    P.connect(pk, 0, ex, 0)
-    md = P.obj("% 64", 2, 1, ["int"], x=1100, y=160)
-    P.connect(ex, 0, md, 0)
-    tii = P.obj("t i i", 1, 2, ["int", "int"], x=1100, y=190)
-    P.connect(md, 0, tii, 0)
-    ppos = P.obj("prepend pos", 1, 1, x=1200, y=220, w=90)
-    P.connect(tii, 1, ppos, 0)
-    P.connect(ppos, 0, ui, 0)
-    seq = P.obj("coll motif_seq", 1, 4, ["", "", "", "bang"], x=1100, y=220, w=110)
-    P.connect(tii, 0, seq, 0)
-    gt = P.obj("gate 1 1", 2, 1, x=1100, y=250)
-    P.connect(seq, 0, gt, 1)
-    zi = P.obj("zl iter 5", 2, 2, ["", ""], x=1100, y=280)
-    P.connect(gt, 0, zi, 0)
-    up = P.obj("unpack 0 0 0 0 0", 1, 5, ["int", "int", "int", "int", "int"], x=1100, y=310)
-    P.connect(zi, 0, up, 0)
-    pp = P.obj("pipe 0 0 0", 4, 3, ["int", "int", "int"], x=1100, y=370)
-    # PROBABILITY: unpack fires right to left, so the chance (%) comes first: [random 100] < chance opens or closes
-    # this note's own gate, then the delay, length and velocity are set, and the pitch (which triggers) passes or not
-    tbi2 = P.obj("t b i", 1, 2, ["bang", "int"], x=1300, y=310)
-    P.connect(up, 4, tbi2, 0)
-    rnd = P.obj("random 100", 2, 1, ["int"], x=1300, y=340, w=80)
-    lt = P.obj("< 100", 2, 1, ["int"], x=1300, y=370)
-    P.connect(tbi2, 1, lt, 1)
-    P.connect(tbi2, 0, rnd, 0)
-    P.connect(rnd, 0, lt, 0)
-    ng = P.obj("gate 1 1", 2, 1, x=1220, y=340, w=60)
-    P.connect(lt, 0, ng, 0)
-    for i in (3, 2, 1):
-        P.connect(up, i, pp, i)
-    P.connect(up, 0, ng, 1)
-    P.connect(ng, 0, pp, 0)
-    mk = P.obj("makenote 100 100", 3, 2, ["float", "float"], x=1100, y=370, w=120)
-    for i in range(3):
-        P.connect(pp, i, mk, i)
-    np_ = P.obj("pack 0 0", 2, 1, x=1100, y=400)
-    P.connect(mk, 0, np_, 0)
-    P.connect(mk, 1, np_, 1)
-    mf = P.obj("midiformat", 7, 1, ["int"], x=1100, y=430)
-    P.connect(np_, 0, mf, 0)
-    P.connect(mf, 0, mo, 0)
-    # from the panel: seq (coll contents), len (pattern length in 16ths), open (the gate: 1 / 0), flush (stop all notes)
-    rt2 = P.obj("route seq len open flush ed openeditor editsdata", 8, 8, x=1300, y=250, w=300)
+    # ---- playback: Live plays MOTIF's own clip (sample-accurate); the panel writes it through LiveAPI ----
+    rt2 = P.obj("route ed openeditor editsdata seeddata", 5, 5, x=1300, y=250, w=300)
     P.connect(rt, len(names), rt2, 0)
-    P.connect(rt2, 0, seq, 0)
-    P.connect(rt2, 1, md, 1)
-    P.connect(rt2, 2, gt, 0)
-    fl = P.obj("t b b", 1, 2, ["bang", "bang"], x=1460, y=280)
-    P.connect(rt2, 3, fl, 0)
-    stp = P.msg("stop", 1460, 310)
-    clr = P.msg("clear", 1520, 310)
-    P.connect(fl, 0, stp, 0); P.connect(stp, 0, mk, 0)
-    P.connect(fl, 1, clr, 0); P.connect(clr, 0, pp, 0)
+    # the seed is kept by a [pattr] (not a Live dial: a dial could send an old value back and undo New)
+    psd = P.add({"maxclass": "newobj", "text": "pattr motif_seed", "numinlets": 1, "numoutlets": 3, "outlettype": ["", "", ""],
+                 "patching_rect": [1640, 360, 120, 22], "varname": "motif_seed", "parameter_enable": 1,
+                 "saved_attribute_attributes": {"valueof": {"parameter_longname": "Seed", "parameter_shortname": "Seed",
+                                                            "parameter_type": 3, "parameter_invisible": 1}}})
+    pss = P.obj("prepend seedval", 1, 1, x=1640, y=330, w=110)
+    P.connect(rt2, 3, pss, 0)
+    P.connect(pss, 0, psd, 0)
+    P.connect(psd, 0, ui, 0)
 
     # ---- the big EDITOR: a jsui in a sub-patcher, opened as its own (movable) window by [pcontrol] ----
     ED_W, ED_H = 900, 420
@@ -204,12 +151,12 @@ def build():
             "openinpresentation": 1, "toolbarvisible": 0, "boxes": E.boxes, "lines": E.lines}
     edp = P.obj("p motif_editor", 1, 1, [""], x=1300, y=360, w=120, patcher=esub)
     ped = P.obj("prepend ed", 1, 1, x=1300, y=330, w=90)
-    P.connect(rt2, 4, ped, 0)
+    P.connect(rt2, 0, ped, 0)
     P.connect(ped, 0, edp, 0)
     P.connect(edp, 0, ui, 0)                       # edadd / eddel / edlen / edclear back to the panel
     opn = P.msg("open", 1420, 300)
     pc = P.obj("pcontrol", 1, 1, x=1420, y=330, w=70)
-    P.connect(rt2, 5, opn, 0)
+    P.connect(rt2, 1, opn, 0)
     P.connect(opn, 0, pc, 0)
     P.connect(pc, 0, edp, 0)
     # ---- YOUR NOTES are kept in the set by a [pattr] (a Live parameter of type blob, stored only) ----
@@ -218,7 +165,7 @@ def build():
                 "saved_attribute_attributes": {"valueof": {"parameter_longname": "Edits", "parameter_shortname": "Edits",
                                                            "parameter_type": 3, "parameter_invisible": 1}}})
     pre = P.obj("prepend edits", 1, 1, x=1500, y=330, w=100)
-    P.connect(rt2, 6, pre, 0)
+    P.connect(rt2, 2, pre, 0)
     P.connect(pre, 0, pe, 0)
     P.connect(pe, 0, ui, 0)
     dl = P.obj("deferlow", 1, 1, x=1620, y=330, w=70)
@@ -226,6 +173,7 @@ def build():
     bg = P.msg("bang", 1620, 360)
     P.connect(dl, 0, bg, 0)
     P.connect(bg, 0, pe, 0)
+    P.connect(bg, 0, psd, 0)
 
     # LiveAPI only after the device is fully loaded (never in global code)
     ltd = P.obj("live.thisdevice", 1, 3, ["bang", "int", "int"], x=900, y=100, w=110)
