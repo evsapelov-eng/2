@@ -41,3 +41,20 @@ kick, rolling 16ths) with the organic palette (Phrygian colours, hypnotic ostina
 - Phrase ends (every 4th bar and the last bar) may change in the last beat (a note added / dropped, a turnaround).
 - SWING 0 = exactly on the grid in every style; up to 100 % it delays the off-16ths by up to 1/8 beat (75 % MPC swing).
   No random timing (an earlier "organic looseness" made every pattern limp and was removed).
+
+## Harmony (v0.10)
+
+| Fact | Source |
+|---|---|
+| i–VI–III–VII is the melodic-techno staple (Am–F–C–G); i–v–VI–iv another reliable one; i–VII as a two-chord backbone; harmonic-minor lift i–V–VI–V | [WeMakeDanceMusic — melodic techno progressions](https://www.wemakedancemusic.com/en/news/melodic-techno-chord-progressions-guide), [Presetground](https://presetground.com/blogs/news/melodic-techno-chord-progressions), [Chordoo](https://www.chordoo.com/blog/melodic-techno-chord-progressions-for-dark-atmosphere) |
+| Deep house: a two-chord minor-9th loop i → iv is among the most common shapes; minor 7ths soften a minor chord; Dorian (IV major) adds brightness | [ChordCreate — house progressions](https://chordcreate.com/blog/house-chord-progressions), [LANDR — EDM, house & techno progressions](https://blog.landr.com/edm-chord-progression/), [finalmartin — melodic house](https://finalmartin.com/best-chord-progressions-for-melodic-house/) |
+| Detroit / deep / dub techno: one minor chord (e.g. i9) as a short stab for the whole track; lush voicings with open fifths and suspended seconds; parallel stab shapes | [Attack — theory of parallel chord stabs](https://www.attackmagazine.com/technique/tutorials/the-theory-of-techno-parallel-chord-stabs/), [Attack — Basic Channel-style dub techno](https://www.attackmagazine.com/technique/beat-dissected/basic-channel-style-dub-techno/), [Transmission Samples — dub chords](https://www.transmissionsamples.com/tutorials/sound-design/dub-chords-sound-design) |
+
+Rules in `src/core.js` (HARMONY): VARIATION < 35 % = one chord; 35–65 % = the style's core progressions (MINIMAL: i–iv,
+i–VII, i–i–iv–i; ORG HOUSE: i–iv, i–VI–III–VII, i–VII–VI–VII; ORG TECHNO: i–VII, i–VI–III–VII, i–iv); from 65 % the
+whole library (i–v–VI–iv, i–VI–VII, i–bII in Phrygian …) and FREE walks by each style's moves (start on i, no chord
+twice in a row, end on a chord that leads home, no diminished chords, bII only in the Phrygian scales). Chords are built
+from the chosen scale (DORIAN gives IV major, HARM MINOR gives V major). A chord lasts the pattern / the number of chords,
+at least half a bar. Bass, lead arpeggio and stab follow it; the first bass note after a change is the chord's root.
+Stab shapes widen from 50 %: m9, 7+9 without the 3rd, sus2 (MINIMAL); add9, sus2, 11 (ORG HOUSE); sus4+octave, triad
+(ORG TECHNO). Parallel (out-of-key) stabs are not used: bass and lead stay in the scale, they would clash.

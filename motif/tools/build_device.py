@@ -14,7 +14,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spec import SPEC  # noqa: E402
+from spec import SPEC, OVERLAY  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAXDIR = os.path.join(ROOT, "max")
@@ -95,12 +95,36 @@ class Patcher:
 APPV = {"major": 8, "minor": 6, "revision": 0, "architecture": "x64", "modernui": 1}
 
 
+CLEAR = [0.0, 0.0, 0.0, 0.0]   # fully transparent: the panel draws the control, Live maps this one
+DIAL_COLORS = ["activedialcolor", "activeneedlecolor", "dialcolor", "needlecolor", "textcolor", "focusbordercolor", "panelcolor", "bgcolor"]
+TEXT_COLORS = ["bgcolor", "bgoncolor", "activebgcolor", "activebgoncolor", "bordercolor", "textcolor", "textoncolor",
+               "activetextcolor", "activetextoncolor", "focusbordercolor"]
+
+
 def param_box(P, spec, x, y):
     name, long, lo, hi, d, integer = spec
+    ov = OVERLAY.get(name)
+    kind = ov[0] if ov else "dial"
     va = {"parameter_longname": long, "parameter_shortname": long[:12], "parameter_mmin": lo, "parameter_mmax": hi,
           "parameter_initial": [d], "parameter_initial_enable": 1, "parameter_type": 1 if integer else 0, "parameter_unitstyle": 0 if integer else 1}
-    b = {"maxclass": "live.dial", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "varname": name,
-         "parameter_enable": 1, "patching_rect": [x, y, 44, 48], "saved_attribute_attributes": {"valueof": va}}
+    if kind == "dial":
+        b = {"maxclass": "live.dial", "numinlets": 1, "numoutlets": 2, "outlettype": ["", "float"], "varname": name,
+             "parameter_enable": 1, "patching_rect": [x, y, 44, 48], "saved_attribute_attributes": {"valueof": va}}
+        if ov:
+            b.update({"showname": 0, "shownumber": 0})
+            for c in DIAL_COLORS:
+                b[c] = CLEAR
+    else:   # live.text: toggle (mode 1) or a momentary button (mode 0)
+        va.update({"parameter_type": 2, "parameter_enum": ["off", "on"], "parameter_mmax": 1})
+        if kind == "button":
+            va["parameter_initial_enable"] = 0      # a button is not restored (it would fire on load)
+        b = {"maxclass": "live.text", "numinlets": 1, "numoutlets": 2, "outlettype": ["", ""], "varname": name,
+             "parameter_enable": 1, "mode": 0 if kind == "button" else 1, "text": "", "texton": "",
+             "patching_rect": [x, y, 44, 20], "saved_attribute_attributes": {"valueof": va}}
+        for c in TEXT_COLORS:
+            b[c] = CLEAR
+    if ov:   # visible (so Live can map it) and transparent, exactly over the panel's control
+        b.update({"presentation": 1, "presentation_rect": [ov[1], ov[2], ov[3], ov[4]]})
     return P.add(b)
 
 
@@ -126,7 +150,8 @@ def build():
         y = 160 + (i // 10) * 110
         d = param_box(P, spec, x, y)
         P.connect(rt, i, d, 0)
-        P.connect(lb, 0, d, 0)
+        if not spec[0].startswith("btn_"):
+            P.connect(lb, 0, d, 0)               # (a button is not banged on load)
         to_ui = P.obj("prepend p " + spec[0], 1, 1, x=x, y=y + 56, w=90)
         P.connect(d, 0, to_ui, 0)
         P.connect(to_ui, 0, ui, 0)

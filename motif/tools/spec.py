@@ -16,5 +16,24 @@ SPEC = [
     ("play", "Play", 0, 1, 0, True),          # MOTIF's own clip plays (and starts again with Live's transport)
     ("shift", "Shift", 0, 127, 0, True),
     ("arp", "Arp", 0, 1, 0, True),            # the pattern's rhythm plays the keys you hold
-    ("hold", "Hold", 0, 1, 0, True),          # ARP: the chord stays after you let go      # the pattern moved by this many 16ths (the arrows under the dials)
+    ("hold", "Hold", 0, 1, 0, True),          # ARP: the chord stays after you let go
+    # actions as Live parameters (momentary buttons): MIDI-mappable
+    ("btn_new", "New", 0, 1, 0, True),
+    ("btn_back", "Back", 0, 1, 0, True),
+    ("btn_mutate", "Mutate", 0, 1, 0, True),
+    ("btn_write", "Write", 0, 1, 0, True),
+    ("btn_left", "Shift Left", 0, 1, 0, True),
+    ("btn_right", "Shift Right", 0, 1, 0, True),
 ]
+
+# MIDI MAP: Live maps a controller only onto a VISIBLE live.* control. These parameters therefore get a transparent
+# live.dial / live.text laid exactly over the control the panel draws (presentation rect = the panel's own hit box,
+# checked by tests/device.test.js). kind: dial | toggle | button (momentary). The others stay hidden (automatable).
+OVERLAY = {
+    "density": ("dial", 448, 6, 48, 56), "variation": ("dial", 498, 6, 48, 56), "gate": ("dial", 548, 6, 48, 56),
+    "accent": ("dial", 448, 86, 48, 56), "swing": ("dial", 498, 86, 48, 56), "prob": ("dial", 548, 86, 48, 56),
+    "play": ("toggle", 10, 139, 52, 20),
+    "btn_new": ("button", 604, 8, 52, 26), "btn_back": ("button", 604, 38, 52, 20), "btn_mutate": ("button", 604, 62, 52, 20),
+    "btn_write": ("button", 604, 90, 52, 26), "arp": ("toggle", 604, 122, 52, 20), "hold": ("toggle", 604, 145, 52, 18),
+    "btn_left": ("button", 492, 148, 26, 16), "btn_right": ("button", 526, 148, 26, 16),
+}

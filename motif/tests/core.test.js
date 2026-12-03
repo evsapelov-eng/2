@@ -201,3 +201,78 @@ test("PROBABILITY 0 = every note always plays; up = each note its own chance (ba
   const o = { part: 0, style: 0, seed: 9, prob: 0.8, density: 1, accent: 1 };
   assert.ok(avg(o, (n) => n.vel >= 120) > avg(o, (n) => n.vel < 120), "the accented backbone is more likely to play");
 });
+
+// ---------- HARMONY ----------
+test("HARMONY: VARIATION < 35 % = one chord; 35-65 % = the style's core progressions; from 65 % the whole library + free walks", () => {
+  for (let style = 0; style < 3; style++) {
+    const core = M.LIB[style].core.map((d) => d.join(",")), all = core.concat(M.LIB[style].more.map((d) => d.join(",")));
+    for (const seed of SEEDS) {
+      assert.deepStrictEqual(Array.from(M.harmony({ style, seed, scale: 0, variation: 0.2 }).d), [0]);
+      assert.ok(core.includes(Array.from(M.harmony({ style, seed, scale: 0, variation: 0.5 }).d).join(",")));
+    }
+    const hi = SEEDS.map((seed) => M.harmony({ style, seed, scale: 0, variation: 0.95 }));
+    assert.ok(hi.some((h) => h.free) && hi.some((h) => !h.free), "both library and free ones at 95 %");
+    for (const h of hi) if (!h.free) assert.ok(all.includes(Array.from(h.d).join(",")));
+  }
+});
+
+test("HARMONY: a free progression starts on i, ends on a chord that leads home, never repeats a chord, follows the style's moves", () => {
+  for (let style = 0; style < 3; style++) for (let seed = 1; seed < 300; seed++) {
+    const h = M.harmony({ style, seed, scale: 0, variation: 1 });
+    if (!h.free) continue;
+    const d = Array.from(h.d);
+    assert.strictEqual(d[0], 0);
+    assert.ok(M.HOME[style].includes(d[d.length - 1]), M.STYLES[style] + " " + d);
+    for (let i = 1; i < d.length; i++) {
+      assert.notStrictEqual(d[i], d[i - 1]);
+      assert.ok(M.MOVES[style][d[i - 1]].some((m) => m[0] === d[i]), "a move the style knows: " + d);
+    }
+  }
+});
+
+test("HARMONY: many different progressions (no diminished chords, bII only in the Phrygian scales)", () => {
+  for (let style = 0; style < 3; style++) for (const scale of [0, 2, 3, 4, 5]) {
+    const set = new Set();
+    for (let seed = 1; seed < 200; seed++) {
+      const h = M.harmony({ style, seed, scale, variation: 0.9 });
+      set.add(h.name);
+      assert.ok(!/o/.test(h.name), "no diminished: " + h.name);
+      if (scale !== 3 && scale !== 4) assert.ok(!Array.from(h.d).includes(1), "bII only in Phrygian: " + h.name);
+    }
+    assert.ok(set.size >= 10, M.STYLES[style] + " scale " + scale + ": " + set.size);
+  }
+});
+
+test("HARMONY: bass, lead and stab from the same seed share the progression; the bass follows the chord roots", () => {
+  for (const seed of SEEDS) for (let style = 0; style < 3; style++) {
+    const names = [0, 2].map((part) => g({ part, style, seed, variation: 0.8 }).prog);
+    assert.strictEqual(names[0], names[1]);
+  }
+  let segs = 0, good = 0;
+  for (const seed of SEEDS) {
+    const o = { part: 0, style: 1, seed, key: 9, variation: 0.7, density: 0.8, bars: 4 }, r = g(o), h = M.harmony(o);
+    if (h.d.length < 2) continue;
+    const dur = Math.max(8, Math.floor(64 / h.d.length));
+    for (let k = 0; k * dur < 64; k++) {
+      const deg = h.d[k % h.d.length], pc = (9 + M.SCALES[0].s[deg]) % 12;
+      const first = r.notes.filter((n) => !n.ghost && n.step >= k * dur && n.step < (k + 1) * dur)[0];
+      if (!first) continue;
+      segs++; if (first.pitch % 12 === pc) good++;
+    }
+  }
+  assert.ok(good / segs >= 0.95, "the first bass note of every chord is its root: " + good + "/" + segs);
+});
+
+test("HARMONY: a 1-bar pattern with two chords changes in the middle of the bar; stab chords follow the progression", () => {
+  let seen = 0;
+  for (const seed of SEEDS) {
+    const o = { part: 2, style: 1, seed, variation: 0.5, bars: 1, density: 1 }, h = M.harmony(o);
+    if (h.d.length !== 2) continue;
+    const r = g(o), first = r.notes.filter((n) => n.step < 8), second = r.notes.filter((n) => n.step >= 8);
+    if (!first.length || !second.length) continue;
+    const pcs = (a) => [...new Set(a.map((n) => n.pitch % 12))].sort().join(",");
+    assert.notStrictEqual(pcs(first), pcs(second), "two chords in one bar");
+    seen++;
+  }
+  assert.ok(seen > 3);
+});

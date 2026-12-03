@@ -70,7 +70,7 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "js motif_arp_0_9_0.js",
+     "text": "js motif_arp_0_10_0.js",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
@@ -89,7 +89,7 @@
    {
     "box": {
      "maxclass": "jsui",
-     "filename": "motif_0_9_0.js",
+     "filename": "motif_0_10_0.js",
      "numinlets": 1,
      "numoutlets": 1,
      "outlettype": [
@@ -135,10 +135,16 @@
    {
     "box": {
      "maxclass": "newobj",
-     "text": "route part style key scale oct bars density variation gate accent swing prob play shift arp hold",
-     "numinlets": 17,
-     "numoutlets": 17,
+     "text": "route part style key scale oct bars density variation gate accent swing prob play shift arp hold btn_new btn_back btn_mutate btn_write btn_left btn_right",
+     "numinlets": 23,
+     "numoutlets": 23,
      "outlettype": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
       "",
       "",
       "",
@@ -509,6 +515,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      448,
+      6,
+      48,
+      56
+     ],
      "id": "obj-20"
     }
    },
@@ -561,6 +624,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      498,
+      6,
+      48,
+      56
+     ],
      "id": "obj-22"
     }
    },
@@ -613,6 +733,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      548,
+      6,
+      48,
+      56
+     ],
      "id": "obj-24"
     }
    },
@@ -665,6 +842,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      448,
+      86,
+      48,
+      56
+     ],
      "id": "obj-26"
     }
    },
@@ -717,6 +951,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      498,
+      86,
+      48,
+      56
+     ],
      "id": "obj-28"
     }
    },
@@ -769,6 +1060,63 @@
        "parameter_unitstyle": 1
       }
      },
+     "showname": 0,
+     "shownumber": 0,
+     "activedialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activeneedlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "dialcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "needlecolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "panelcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      548,
+      86,
+      48,
+      56
+     ],
      "id": "obj-30"
     }
    },
@@ -792,20 +1140,23 @@
    },
    {
     "box": {
-     "maxclass": "live.dial",
+     "maxclass": "live.text",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      "float"
+      ""
      ],
      "varname": "play",
      "parameter_enable": 1,
+     "mode": 1,
+     "text": "",
+     "texton": "",
      "patching_rect": [
       220,
       270,
       44,
-      48
+      20
      ],
      "saved_attribute_attributes": {
       "valueof": {
@@ -817,10 +1168,81 @@
         0
        ],
        "parameter_initial_enable": 1,
-       "parameter_type": 1,
-       "parameter_unitstyle": 0
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
       }
      },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      10,
+      139,
+      52,
+      20
+     ],
      "id": "obj-32"
     }
    },
@@ -896,20 +1318,23 @@
    },
    {
     "box": {
-     "maxclass": "live.dial",
+     "maxclass": "live.text",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      "float"
+      ""
      ],
      "varname": "arp",
      "parameter_enable": 1,
+     "mode": 1,
+     "text": "",
+     "texton": "",
      "patching_rect": [
       420,
       270,
       44,
-      48
+      20
      ],
      "saved_attribute_attributes": {
       "valueof": {
@@ -921,10 +1346,81 @@
         0
        ],
        "parameter_initial_enable": 1,
-       "parameter_type": 1,
-       "parameter_unitstyle": 0
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
       }
      },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      122,
+      52,
+      20
+     ],
      "id": "obj-36"
     }
    },
@@ -948,20 +1444,23 @@
    },
    {
     "box": {
-     "maxclass": "live.dial",
+     "maxclass": "live.text",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
       "",
-      "float"
+      ""
      ],
      "varname": "hold",
      "parameter_enable": 1,
+     "mode": 1,
+     "text": "",
+     "texton": "",
      "patching_rect": [
       520,
       270,
       44,
-      48
+      20
      ],
      "saved_attribute_attributes": {
       "valueof": {
@@ -973,10 +1472,81 @@
         0
        ],
        "parameter_initial_enable": 1,
-       "parameter_type": 1,
-       "parameter_unitstyle": 0
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
       }
      },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      145,
+      52,
+      18
+     ],
      "id": "obj-38"
     }
    },
@@ -996,6 +1566,762 @@
       22
      ],
      "id": "obj-39"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_new",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      620,
+      270,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "New",
+       "parameter_shortname": "New",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      8,
+      52,
+      26
+     ],
+     "id": "obj-40"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_new",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      620,
+      326,
+      90,
+      22
+     ],
+     "id": "obj-41"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_back",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      720,
+      270,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Back",
+       "parameter_shortname": "Back",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      38,
+      52,
+      20
+     ],
+     "id": "obj-42"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_back",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      720,
+      326,
+      90,
+      22
+     ],
+     "id": "obj-43"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_mutate",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      820,
+      270,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Mutate",
+       "parameter_shortname": "Mutate",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      62,
+      52,
+      20
+     ],
+     "id": "obj-44"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_mutate",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      820,
+      326,
+      90,
+      22
+     ],
+     "id": "obj-45"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_write",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      920,
+      270,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Write",
+       "parameter_shortname": "Write",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      604,
+      90,
+      52,
+      26
+     ],
+     "id": "obj-46"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_write",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      920,
+      326,
+      90,
+      22
+     ],
+     "id": "obj-47"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_left",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      20,
+      380,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Shift Left",
+       "parameter_shortname": "Shift Left",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      492,
+      148,
+      26,
+      16
+     ],
+     "id": "obj-48"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_left",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      20,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-49"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "live.text",
+     "numinlets": 1,
+     "numoutlets": 2,
+     "outlettype": [
+      "",
+      ""
+     ],
+     "varname": "btn_right",
+     "parameter_enable": 1,
+     "mode": 0,
+     "text": "",
+     "texton": "",
+     "patching_rect": [
+      120,
+      380,
+      44,
+      20
+     ],
+     "saved_attribute_attributes": {
+      "valueof": {
+       "parameter_longname": "Shift Right",
+       "parameter_shortname": "Shift Right",
+       "parameter_mmin": 0,
+       "parameter_mmax": 1,
+       "parameter_initial": [
+        0
+       ],
+       "parameter_initial_enable": 0,
+       "parameter_type": 2,
+       "parameter_unitstyle": 0,
+       "parameter_enum": [
+        "off",
+        "on"
+       ]
+      }
+     },
+     "bgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activebgoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "bordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "textoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextcolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "activetextoncolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "focusbordercolor": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "presentation": 1,
+     "presentation_rect": [
+      526,
+      148,
+      26,
+      16
+     ],
+     "id": "obj-50"
+    }
+   },
+   {
+    "box": {
+     "maxclass": "newobj",
+     "text": "prepend p btn_right",
+     "numinlets": 1,
+     "numoutlets": 1,
+     "outlettype": [
+      ""
+     ],
+     "patching_rect": [
+      120,
+      436,
+      90,
+      22
+     ],
+     "id": "obj-51"
     }
    },
    {
@@ -1020,7 +2346,7 @@
       420,
       22
      ],
-     "id": "obj-40"
+     "id": "obj-52"
     }
    },
    {
@@ -1038,7 +2364,7 @@
       90,
       22
      ],
-     "id": "obj-41"
+     "id": "obj-53"
     }
    },
    {
@@ -1056,7 +2382,7 @@
       90,
       22
      ],
-     "id": "obj-42"
+     "id": "obj-54"
     }
    },
    {
@@ -1074,7 +2400,7 @@
       90,
       22
      ],
-     "id": "obj-43"
+     "id": "obj-55"
     }
    },
    {
@@ -1104,7 +2430,7 @@
        "parameter_invisible": 1
       }
      },
-     "id": "obj-44"
+     "id": "obj-56"
     }
    },
    {
@@ -1122,7 +2448,7 @@
       110,
       22
      ],
-     "id": "obj-45"
+     "id": "obj-57"
     }
    },
    {
@@ -1180,7 +2506,7 @@
        {
         "box": {
          "maxclass": "jsui",
-         "filename": "motif_editor_0_9_0.js",
+         "filename": "motif_editor_0_10_0.js",
          "numinlets": 1,
          "numoutlets": 1,
          "outlettype": [
@@ -1341,7 +2667,7 @@
        }
       ]
      },
-     "id": "obj-46"
+     "id": "obj-58"
     }
    },
    {
@@ -1359,7 +2685,7 @@
       90,
       22
      ],
-     "id": "obj-47"
+     "id": "obj-59"
     }
    },
    {
@@ -1377,7 +2703,7 @@
       42,
       22
      ],
-     "id": "obj-48"
+     "id": "obj-60"
     }
    },
    {
@@ -1395,7 +2721,7 @@
       70,
       22
      ],
-     "id": "obj-49"
+     "id": "obj-61"
     }
    },
    {
@@ -1425,7 +2751,7 @@
        "parameter_invisible": 1
       }
      },
-     "id": "obj-50"
+     "id": "obj-62"
     }
    },
    {
@@ -1443,7 +2769,7 @@
       100,
       22
      ],
-     "id": "obj-51"
+     "id": "obj-63"
     }
    },
    {
@@ -1461,7 +2787,7 @@
       70,
       22
      ],
-     "id": "obj-52"
+     "id": "obj-64"
     }
    },
    {
@@ -1479,7 +2805,7 @@
       42,
       22
      ],
-     "id": "obj-53"
+     "id": "obj-65"
     }
    },
    {
@@ -1499,7 +2825,7 @@
       110,
       22
      ],
-     "id": "obj-54"
+     "id": "obj-66"
     }
    },
    {
@@ -1517,7 +2843,7 @@
       70,
       22
      ],
-     "id": "obj-55"
+     "id": "obj-67"
     }
    },
    {
@@ -1535,7 +2861,7 @@
       70,
       22
      ],
-     "id": "obj-56"
+     "id": "obj-68"
     }
    }
   ],
@@ -2360,10 +3686,226 @@
     "patchline": {
      "source": [
       "obj-40",
+      0
+     ],
+     "destination": [
+      "obj-41",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-41",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      17
+     ],
+     "destination": [
+      "obj-42",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-42",
+      0
+     ],
+     "destination": [
+      "obj-43",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-43",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      18
+     ],
+     "destination": [
+      "obj-44",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-44",
+      0
+     ],
+     "destination": [
+      "obj-45",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-45",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      19
+     ],
+     "destination": [
+      "obj-46",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-46",
+      0
+     ],
+     "destination": [
+      "obj-47",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-47",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      20
+     ],
+     "destination": [
+      "obj-48",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-48",
+      0
+     ],
+     "destination": [
+      "obj-49",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-49",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      21
+     ],
+     "destination": [
+      "obj-50",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-50",
+      0
+     ],
+     "destination": [
+      "obj-51",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-51",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-7",
+      22
+     ],
+     "destination": [
+      "obj-52",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-52",
       4
      ],
      "destination": [
-      "obj-41",
+      "obj-53",
       0
      ]
     }
@@ -2371,7 +3913,7 @@
    {
     "patchline": {
      "source": [
-      "obj-41",
+      "obj-53",
       0
      ],
      "destination": [
@@ -2383,11 +3925,11 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
+      "obj-52",
       5
      ],
      "destination": [
-      "obj-42",
+      "obj-54",
       0
      ]
     }
@@ -2395,7 +3937,7 @@
    {
     "patchline": {
      "source": [
-      "obj-42",
+      "obj-54",
       0
      ],
      "destination": [
@@ -2407,11 +3949,11 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
+      "obj-52",
       6
      ],
      "destination": [
-      "obj-43",
+      "obj-55",
       0
      ]
     }
@@ -2419,7 +3961,7 @@
    {
     "patchline": {
      "source": [
-      "obj-43",
+      "obj-55",
       0
      ],
      "destination": [
@@ -2443,11 +3985,11 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
+      "obj-52",
       3
      ],
      "destination": [
-      "obj-45",
+      "obj-57",
       0
      ]
     }
@@ -2455,11 +3997,11 @@
    {
     "patchline": {
      "source": [
-      "obj-45",
+      "obj-57",
       0
      ],
      "destination": [
-      "obj-44",
+      "obj-56",
       0
      ]
     }
@@ -2467,43 +4009,7 @@
    {
     "patchline": {
      "source": [
-      "obj-44",
-      0
-     ],
-     "destination": [
-      "obj-5",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-40",
-      0
-     ],
-     "destination": [
-      "obj-47",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-47",
-      0
-     ],
-     "destination": [
-      "obj-46",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-46",
+      "obj-56",
       0
      ],
      "destination": [
@@ -2515,11 +4021,47 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
+      "obj-52",
+      0
+     ],
+     "destination": [
+      "obj-59",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-59",
+      0
+     ],
+     "destination": [
+      "obj-58",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-58",
+      0
+     ],
+     "destination": [
+      "obj-5",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-52",
       1
      ],
      "destination": [
-      "obj-48",
+      "obj-60",
       0
      ]
     }
@@ -2527,11 +4069,11 @@
    {
     "patchline": {
      "source": [
-      "obj-48",
+      "obj-60",
       0
      ],
      "destination": [
-      "obj-49",
+      "obj-61",
       0
      ]
     }
@@ -2539,11 +4081,11 @@
    {
     "patchline": {
      "source": [
-      "obj-49",
+      "obj-61",
       0
      ],
      "destination": [
-      "obj-46",
+      "obj-58",
       0
      ]
     }
@@ -2551,11 +4093,11 @@
    {
     "patchline": {
      "source": [
-      "obj-40",
+      "obj-52",
       2
      ],
      "destination": [
-      "obj-51",
+      "obj-63",
       0
      ]
     }
@@ -2563,11 +4105,11 @@
    {
     "patchline": {
      "source": [
-      "obj-51",
+      "obj-63",
       0
      ],
      "destination": [
-      "obj-50",
+      "obj-62",
       0
      ]
     }
@@ -2575,7 +4117,7 @@
    {
     "patchline": {
      "source": [
-      "obj-50",
+      "obj-62",
       0
      ],
      "destination": [
@@ -2591,7 +4133,7 @@
       0
      ],
      "destination": [
-      "obj-52",
+      "obj-64",
       0
      ]
     }
@@ -2599,11 +4141,11 @@
    {
     "patchline": {
      "source": [
-      "obj-52",
+      "obj-64",
       0
      ],
      "destination": [
-      "obj-53",
+      "obj-65",
       0
      ]
     }
@@ -2611,11 +4153,11 @@
    {
     "patchline": {
      "source": [
-      "obj-53",
+      "obj-65",
       0
      ],
      "destination": [
-      "obj-50",
+      "obj-62",
       0
      ]
     }
@@ -2623,31 +4165,7 @@
    {
     "patchline": {
      "source": [
-      "obj-53",
-      0
-     ],
-     "destination": [
-      "obj-44",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-54",
-      0
-     ],
-     "destination": [
-      "obj-55",
-      0
-     ]
-    }
-   },
-   {
-    "patchline": {
-     "source": [
-      "obj-55",
+      "obj-65",
       0
      ],
      "destination": [
@@ -2659,7 +4177,31 @@
    {
     "patchline": {
      "source": [
-      "obj-56",
+      "obj-66",
+      0
+     ],
+     "destination": [
+      "obj-67",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-67",
+      0
+     ],
+     "destination": [
+      "obj-68",
+      0
+     ]
+    }
+   },
+   {
+    "patchline": {
+     "source": [
+      "obj-68",
       0
      ],
      "destination": [

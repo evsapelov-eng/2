@@ -21,7 +21,7 @@ test("patch: MIDI passes through (midiin -> midiout); every setting is a Live pa
   assert.ok(/^js motif_arp_\d+_\d+_\d+\.js$/.test(aj.text), "midiin -> the arp script");
   assert.ok(links(aj, 0).includes(one("midiout")), "-> midiout");
   const spec = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps(spec.SPEC))"], { cwd: ROOT }));
-  const dials = pat.boxes.map((b) => b.box).filter((b) => b.maxclass === "live.dial");
+  const dials = pat.boxes.map((b) => b.box).filter((b) => b.maxclass === "live.dial" || b.maxclass === "live.text");
   assert.strictEqual(dials.length, spec.length);
   for (const [n, , lo, hi, d] of spec) {
     const dl = dials.find((x) => x.varname === n), va = dl.saved_attribute_attributes.valueof;
@@ -60,7 +60,7 @@ test("WRITE: a copy in a new clip (the selected empty slot, else the first empty
   assert.strictEqual(c.loop_end, 16);
   assert.strictEqual(c.notes.length, a.ctx.gen.notes.length);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(c.notes[0])), { pitch: a.ctx.gen.notes[0].pitch, start_time: a.ctx.gen.notes[0].start, duration: a.ctx.gen.notes[0].dur, velocity: a.ctx.gen.notes[0].vel, mute: 0, probability: 1 });
-  assert.ok(/^BASS MINIMAL A minor #1$/.test(c.name), c.name);
+  assert.ok(/^BASS MINIMAL A minor( [ivIVb]+(-[ivIVbo]+)+)? #1$/.test(c.name), c.name);
   assert.ok(!c.fired, "a copy is not launched");
   a.ctx.writeNew();
   assert.ok(L.slots[0], "selected slot full -> the first empty one");
@@ -100,7 +100,7 @@ test("every change goes into MOTIF's clip while it loops: knobs, New, your notes
 
 test("the space bar: with Play on, Live's transport start launches MOTIF's clip (after the observer, not inside it)", () => {
   const L = fakeLive(4), a = boot("liveinit();", L);
-  a.ctx.launch(true);
+  a.ctx.setp("play", 1);
   const k = a.ctx.player; L.slots[k].fired = false; const f0 = L.fires;
   L.notify("is_playing", 1);
   assert.strictEqual(L.fires, f0, "not from inside the callback");
@@ -566,4 +566,50 @@ test("RECORDING with ARP: the printed notes are your held chord in the pattern's
   assert.deepStrictEqual([...new Set(ns.map((n) => n.pitch))].sort(), [57, 60, 64]);
   a.ctx.held(); for (const p of [2, 3.9]) L.notify("playing_position", p); L.songTime = 8.1; L.notify("playing_position", 0.1); runLater(a);
   assert.strictEqual(L.arr.length, 1, "no key held: a silent pass, nothing printed");
+});
+
+// ---------- MIDI MAP ----------
+test("MIDI map: every knob and button the panel draws has a visible, transparent live.* control exactly over it", () => {
+  const ov = JSON.parse(cp.execFileSync("python3", ["-c", "import sys,json;sys.path.insert(0,'tools');import spec;print(json.dumps(spec.OVERLAY))"], { cwd: ROOT }));
+  const a = boot("setp('arp', 1);"); a.svg();
+  const hitOf = { density: "density", variation: "variation", gate: "gate", accent: "accent", swing: "swing", prob: "prob", play: "play",
+    btn_new: "new", btn_back: "back", btn_mutate: "mutate", btn_write: "write", arp: "arp", hold: "hold", btn_left: "left", btn_right: "right" };
+  assert.deepStrictEqual(Object.keys(ov).sort(), Object.keys(hitOf).sort());
+  const jsuiIdx = pat.boxes.findIndex((b) => b.box.maxclass === "jsui");
+  for (const n in ov) {
+    const box = pat.boxes.map((b) => b.box).find((b) => b.varname === n), h = a.ctx.hits.filter((x) => x.name === hitOf[n])[0];
+    assert.ok(box && box.presentation === 1, n + " is visible (Live can map it)");
+    assert.ok(h, "the panel draws " + n);
+    assert.deepStrictEqual(box.presentation_rect, [h.x, h.y, h.w, h.h], n + " lies exactly over the drawn control");
+    assert.ok(pat.boxes.findIndex((b) => b.box.varname === n) > jsuiIdx, n + " is above the panel");
+    const colors = Object.keys(box).filter((k) => /color$/.test(k));
+    assert.ok(colors.length >= 5 && colors.every((k) => box[k][3] === 0), n + " is transparent");
+    assert.strictEqual(box.maxclass, ov[n][0] === "dial" ? "live.dial" : "live.text");
+    if (ov[n][0] !== "dial") assert.strictEqual(box.mode, ov[n][0] === "button" ? 0 : 1);
+  }
+  // the others stay hidden
+  for (const k of ["part", "style", "key", "scale", "oct", "bars", "shift"]) assert.ok(!pat.boxes.map((b) => b.box).find((b) => b.varname === k).presentation);
+});
+
+test("MIDI map: a controller press on a button parameter does the action; Play as a parameter starts / stops ostinato's clip", () => {
+  const L = fakeLive(4), a = boot("liveinit(); setp('density', 0.6);", L);
+  const notes = () => JSON.stringify(a.ctx.gen.notes);
+  let b = notes(); a.ctx.p("btn_new", 1); assert.notStrictEqual(notes(), b, "New"); a.ctx.p("btn_new", 0);
+  b = notes(); a.ctx.p("btn_back", 1); assert.notStrictEqual(notes(), b, "Back");
+  b = notes(); a.ctx.p("btn_mutate", 1); assert.notStrictEqual(notes(), b, "Mutate");
+  a.ctx.p("btn_mutate", 1); assert.ok(a.ctx.V.mut >= 2, "a second press of a held-on button acts again");
+  a.ctx.p("btn_right", 1); assert.strictEqual(a.ctx.V.shift, 1); a.ctx.p("btn_left", 1); a.ctx.p("btn_left", 1); assert.strictEqual(a.ctx.V.shift, 63);
+  a.ctx.p("btn_write", 1); assert.ok(L.slots.some((c) => c && c.name !== "ostinato live"), "Write");
+  a.ctx.p("play", 1);
+  const k = L.slots.findIndex((c) => c && c.name === "ostinato live"); assert.ok(k >= 0 && L.slots[k].fired, "Play 1 = launched");
+  a.ctx.p("play", 0); assert.ok(!L.slots[k].fired, "Play 0 = stopped");
+  // the panel's own Play click toggles the parameter (and so the clip)
+  a.svg(); const pb = a.ctx.hits.filter((h) => h.kind === "play")[0]; a.ctx.onclick(pb.x + 3, pb.y + 3);
+  assert.strictEqual(a.ctx.V.play, 1); assert.ok(L.slots[k].fired);
+});
+
+test("loading a set with Play saved on does not start Live (no launch before Live is ready)", () => {
+  const L = fakeLive(4), a = boot("p('play', 1);", L);
+  assert.ok(L.slots.every((c) => c === null), "nothing made or fired at load");
+  assert.strictEqual(a.ctx.V.play, 1, "armed: the space bar will start it");
 });

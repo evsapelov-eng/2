@@ -16,6 +16,9 @@ of the generated pattern and are saved with the set. NEW = a new seed (kept in a
 WRITE = a copy as a new clip. ARP: the pattern's rhythm (and shape) plays the keys you hold (HOLD = latch) — MOTIF's clip then
 carries roles (notes 0..23) and src/arp.js (a js in the MIDI path, immediate) turns each role into your held note.
 
+Harmony: a library of genre progressions per style + free walks by each style's moves; bass, arp and stabs follow it.
+MIDI map: transparent live.* controls over every knob and button (Live maps only visible live.* objects).
+
 The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/STYLE_RESEARCH.md).
 
 | Path | What |
@@ -31,7 +34,7 @@ The rules of each style and where they come from: [docs/STYLE_RESEARCH.md](docs/
 | `tools/examples.js` | example `.mid` files + a rough audio sketch → `examples/` |
 
 ```
-npm test      # 63 tests: style rules, generator, patch, clip writing (fake Live)
+npm test      # 71 tests: style rules, generator, patch, clip writing (fake Live)
 npm run dist  # dist/MOTIF_v<version>_test_build.zip
 node tools/examples.js
 ```

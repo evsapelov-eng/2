@@ -137,9 +137,15 @@ function sendSeq() { }                       // (the Max-timed engine is gone: L
 regen();
 
 // ---------- messages from the patch ----------
+// the action buttons are Live parameters too (MIDI-mappable): a press (from the mouse or a controller) = the action
+var ACTIONS = { btn_new: function () { newSeed(); }, btn_back: function () { backSeed(); }, btn_mutate: function () { mutate(); },
+  btn_write: function () { flash("write"); writeNew(); }, btn_left: function () { nudge(-1); }, btn_right: function () { nudge(1); } };
 function p(name, v) {
   if (!specOf(name)) return;      // only the Live parameters (the seed is not one of them)
+  if (ACTIONS[name]) { V[name] = +v; if (+v > 0.5) ACTIONS[name](); dirty = true; return; }
   var old = V[name]; V[name] = +v;
+  // PLAY is a Live parameter as well: 1 = ostinato's clip plays (a controller can start / stop it), 0 = stopped
+  if (name === "play") { if (old !== V.play) { if (V.play > 0.5) launch(false); else stopClip(); } dirty = true; return; }
   if (name === "hold") { outlet(0, "holdmode", V.hold > 0.5 ? 1 : 0); }
   else if (name === "arp") {
     outlet(0, "arpmode", V.arp > 0.5 ? 1 : 0);
@@ -327,16 +333,16 @@ function launch(fromPanel) {
   try {
     ensurePlayer(); updatePlayer();
     api(trackPath() + " clip_slots " + player).call("fire");
-    if (fromPanel && V.play <= 0.5) setp("play", 1);
     status = V.arp > 0.5 ? "Arp \u00b7 hold notes on your keyboard (track armed)" : "ostinato live \u00b7 slot " + (player + 1); statusCol = C.ink;
   } catch (e) { status = "Not started: " + e; statusCol = C.warn; if (typeof post === "function") post("ostinato: " + e + "\n"); }
   dirty = true;
 }
-function stopPlayer() {
-  try { if (player >= 0) api(trackPath() + " clip_slots " + player).call("stop"); } catch (e) { }
-  setp("play", 0); posStep = -1; dirty = true;
+function stopClip() {
+  try { if (live && player >= 0) api(trackPath() + " clip_slots " + player).call("stop"); } catch (e) { }
+  posStep = -1; dirty = true;
 }
-function playClick() { if (playerPlaying || (V.play > 0.5 && transportOn)) stopPlayer(); else launch(true); }
+function stopPlayer() { if (V.play > 0.5) setp("play", 0); else stopClip(); }
+function playClick() { setp("play", playerPlaying || V.play > 0.5 ? 0 : 1); }
 // ---------- RECORDING: Live records a track's INPUT (your keys), not what a MIDI effect on it plays. So while Live
 // records into the Arrangement (its Record button) and ostinato's clip plays, ostinato PRINTS itself onto its own
 // track: after every pass of the pattern, that pass — the notes as they sounded then (with ARP: your held chord) —

@@ -79,17 +79,23 @@ var MOTIF = (function () {
       [ // MINIMAL (dub): one or two short offbeat chords
         { n: "dub offbeat", w: W([2, 1, 10, 0.75, 13, 0.45, 6, 0.35, 15, 0.3]) },
         { n: "dub late", w: W([3, 1, 11, 0.6, 14, 0.45, 7, 0.3]) },
+        { n: "dub pair", w: W([2, 1, 3, 0.55, 10, 0.8, 11, 0.45, 14, 0.3]) },
+        { n: "one long", w: W([6, 1, 14, 0.35]) },
         { n: "cycle", cycle: true }
       ],
       [ // ORG HOUSE: plucked chords on offbeats and syncopations
         { n: "offbeats", w: W([2, 1, 6, 0.8, 10, 1, 14, 0.8, 7, 0.35, 15, 0.4]) },
         { n: "push", w: W([3, 1, 6, 0.7, 10, 0.85, 13, 0.6, 15, 0.45, 0, 0.3]) },
-        { n: "charleston", w: W([0, 1, 6, 1, 10, 0.6, 14, 0.5, 12, 0.3]) }
+        { n: "charleston", w: W([0, 1, 6, 1, 10, 0.6, 14, 0.5, 12, 0.3]) },
+        { n: "tresillo", w: W([0, 1, 3, 1, 6, 1, 8, 0.45, 11, 0.75, 14, 0.6]) },
+        { n: "2 & 4 push", w: W([4, 0.9, 7, 0.6, 12, 0.9, 15, 0.6, 2, 0.3]) }
       ],
       [ // ORG TECHNO: short percussive hits
         { n: "perc", w: W([3, 1, 6, 0.8, 11, 1, 14, 0.7, 9, 0.35, 15, 0.3]) },
         { n: "cycle", cycle: true },
-        { n: "offbeat", w: W([2, 1, 10, 1, 6, 0.6, 14, 0.6, 15, 0.3]) }
+        { n: "offbeat", w: W([2, 1, 10, 1, 6, 0.6, 14, 0.6, 15, 0.3]) },
+        { n: "3-3-2", w: W([0, 0.7, 3, 1, 6, 0.9, 10, 0.8, 13, 0.6]) },
+        { n: "late", w: W([7, 1, 15, 0.8, 11, 0.4]) }
       ]
     ],
     LEADARP: [ // ORG HOUSE arpeggio rhythms
@@ -114,16 +120,94 @@ var MOTIF = (function () {
       [{ d: 0, o: 1, c: 0.1 }, { d: 4, o: 0, c: 0.25 }, { d: 2, o: 0, c: 0.35 }, { d: 6, o: 0, c: 0.4 }, { d: 1, o: 0, c: 0.5 }, { d: 4, o: 1, c: 0.6 }, { d: 3, o: 0, c: 0.7 }]
     ]
   };
-  // chord progressions (scale-degree roots per bar of a 4-bar loop), by style; VARIATION chooses how far from i
-  var PROG = [
-    [[0, 0, 0, 0], [0, 0, 3, 0], [0, 5, 0, 6], [0, 3, 5, 6]],          // MINIMAL: mostly static (dub)
-    [[0, 0, 0, 0], [0, 5, 6, 0], [0, 6, 5, 6], [0, 3, 6, 5]],          // ORG HOUSE: i-VI-VII, i-VII-VI ...
-    [[0, 0, 0, 0], [0, 0, 1, 0], [0, 6, 0, 5], [0, 3, 0, 6]]           // ORG TECHNO: pedal, b2 colour
+  // ---------- HARMONY: chord progressions (docs/STYLE_RESEARCH.md) ----------
+  // Every progression is a list of scale-degree roots (0 = i, 3 = iv, 5 = VI, 6 = VII ...); the chord on each is built
+  // from the chosen scale, so "i-IV" is minor-major in DORIAN, "V" is major in HARM MINOR, "bII" exists in PHRYGIAN.
+  // core = the most typical ones (VARIATION 35-65 %); the rest join from 65 %, together with FREE progressions.
+  var LIB = [
+    { core: [[0, 3], [0, 6], [0, 0, 3, 0]],                                   // MINIMAL / dub: i-iv (m9), i-VII, mostly i
+      more: [[0, 4], [0, 3, 0, 6], [0, 0, 6, 0], [0, 5, 0, 6]] },
+    { core: [[0, 3], [0, 5, 2, 6], [0, 6, 5, 6]],                             // ORG HOUSE: i-iv, i-VI-III-VII, i-VII-VI-VII
+      more: [[0, 4, 5, 3], [0, 5, 6], [0, 6], [0, 3, 6, 2], [0, 5, 3, 4]] },
+    { core: [[0, 6], [0, 5, 2, 6], [0, 3]],                                   // ORG TECHNO: i-VII, the "melodic techno" i-VI-III-VII, i-iv
+      more: [[0, 4, 5, 3], [0, 1], [0, 0, 1, 0], [0, 5, 6, 4]] }
   ];
-  var CHORD = [[0, 2, 4, 6], [0, 2, 4, 6, 8], [0, 4, 7]];              // stab shapes: 7th (dub), 9th, 5th + octave (dyad)
-
-  // which progression: below `from` the chord stays (i); then the gentlest move; from 0.65 any of the others
-  function progIdx(p, salt, from) { return p.variation < from ? 0 : p.variation < 0.65 ? 1 : 1 + pick(p.seed, salt, 3); }
+  // FREE progressions: a walk by the moves each style likes (from -> [to, weight] ...), starting on i and ending on a
+  // chord that leads home; no chord twice in a row. "1" (bII) only in the Phrygian scales.
+  var MOVES = [
+    { 0: [[3, 3], [6, 3], [4, 1.5], [5, 1]], 3: [[0, 3], [6, 1.5], [4, 1]], 6: [[0, 3], [3, 1], [5, 1]], 4: [[0, 2], [3, 1.5], [5, 1]], 5: [[6, 2], [3, 1.5], [0, 1]] },
+    { 0: [[5, 3], [3, 3], [6, 2.5], [4, 1.5], [2, 1]], 5: [[2, 2.5], [6, 2.5], [3, 2], [4, 1]], 2: [[6, 3], [5, 1.5], [3, 1]], 6: [[0, 2], [5, 2], [2, 1.5], [3, 1]],
+      3: [[0, 2], [6, 2], [4, 1.5], [5, 1]], 4: [[5, 2.5], [0, 1.5], [3, 1]] },
+    { 0: [[6, 3], [5, 3], [3, 2], [4, 1.5], [1, 1.5]], 6: [[0, 2.5], [5, 2], [3, 1]], 5: [[2, 2], [6, 2.5], [3, 1.5], [4, 1]], 2: [[6, 3], [5, 1]],
+      3: [[0, 2], [6, 1.5], [4, 1.5]], 4: [[5, 2], [0, 1.5], [3, 1]], 1: [[0, 3], [6, 1]] }
+  ];
+  var HOME = [[3, 6, 4], [6, 4, 3, 2], [6, 4, 1, 3]];                      // last chords that lead back to i
+  var ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii"];
+  function phryg(p) { return p.scale === 3 || p.scale === 4; }
+  // a diminished triad on this degree (e.g. v in PHRYGIAN, ii in MINOR)? those are left out: they sound foreign here
+  function dim(p, d) { var sc = SCALES[p.scale].s, r = sc[d % 7]; return (sc[(d + 4) % 7] - r + 12) % 12 === 6; }
+  function walk(p, len) {
+    var mv = MOVES[p.style], out = [0], cur = 0, k, guard = 0;
+    for (k = 1; k < len; k++) {
+      var opts = [], tot = 0, i;
+      for (i = 0; i < mv[cur].length; i++) {
+        var to = mv[cur][i][0], w = mv[cur][i][1];
+        if (to === cur || (to === 1 && !phryg(p)) || dim(p, to)) continue;
+        if (k === len - 1 && HOME[p.style].indexOf(to) < 0) continue;     // the last chord leads home
+        opts.push([to, w]); tot += w;
+      }
+      if (!opts.length) {   // nothing fits: end on the first home chord that is allowed here, or stop the walk
+        var hm = -1;
+        for (i = 0; i < HOME[p.style].length; i++) { var hc = HOME[p.style][i]; if (hc !== cur && !dim(p, hc) && (hc !== 1 || phryg(p))) { hm = hc; break; } }
+        if (hm < 0) break;
+        cur = hm; out.push(cur); continue;
+      }
+      var x = Rraw(p.seed, 401, k, guard) * tot;
+      for (i = 0; i < opts.length; i++) { x -= opts[i][1]; if (x <= 0) break; }
+      cur = opts[Math.min(i, opts.length - 1)][0]; out.push(cur);
+    }
+    return out;
+  }
+  // the chord name of a degree in this scale: upper case = major triad, lower = minor, "o" = diminished, "b" = lowered
+  function roman(p, d) {
+    var s = SCALES[p.scale].s, r = s[d % 7], t = (s[(d + 2) % 7] - r + 12) % 12, f = (s[(d + 4) % 7] - r + 12) % 12;
+    var base = SCALES[1].s[d % 7], flat = r < base ? "b" : "", n = ROMAN[d % 7];
+    return flat + (t === 4 ? n.toUpperCase() : n) + (f === 6 ? "o" : "");
+  }
+  // the progression of this pattern: the same for every part with the same seed, style, scale and VARIATION
+  // (so a bass, a lead and a stab made from one seed agree)
+  function harmony(p) {
+    var v = p.variation, d;
+    if (v < 0.35) d = [0];
+    else {
+      var L = LIB[p.style], pool = L.core.slice(), i;
+      if (v >= 0.65) pool = pool.concat(L.more);
+      var ok = [];
+      for (i = 0; i < pool.length; i++) {
+        var good = pool[i].indexOf(1) < 0 || phryg(p);
+        for (var j = 0; j < pool[i].length; j++) if (dim(p, pool[i][j])) good = false;
+        if (good) ok.push(pool[i]);
+      }
+      if (!ok.length) ok.push([0]);
+      var free = v >= 0.65 && Rraw(p.seed, 402, 0, 0) < (v - 0.6) * 1.6;    // from 65 % free walks, more as it grows
+      d = free ? walk(p, Rraw(p.seed, 403, 0, 0) < 0.3 ? 2 : 4) : ok[Math.floor(Rraw(p.seed, 404, 0, 0) * ok.length) % ok.length];
+    }
+    var names = [];
+    for (var k = 0; k < d.length; k++) names.push(roman(p, d[k]));
+    return { d: d, name: names.join("-"), free: !!free };
+  }
+  // the chord at a step: each chord lasts the pattern / the number of chords, at least half a bar (a 1-bar
+  // pattern with two chords changes in the middle)
+  function chordAt(h, p, step) {
+    var total = p.bars * 16, dur = Math.max(8, Math.floor(total / h.d.length));
+    return h.d[Math.floor(step / dur) % h.d.length];
+  }
+  // stab chord shapes (scale degrees above the root), by style; VARIATION 50 %+ opens the colours
+  var SHAPES = [
+    { base: [[0, 2, 4, 6]], open: [[0, 2, 4, 6, 8], [0, 4, 6, 8], [0, 1, 4, 7]] },          // m7 | m9, 7+9 no 3rd, sus2
+    { base: [[0, 2, 4, 6], [0, 2, 4, 6, 8]], open: [[0, 2, 4, 8], [0, 1, 4, 7], [0, 2, 4, 6, 8, 10]] },   // 7, 9 | add9, sus2, 11
+    { base: [[0, 4, 7]], open: [[0, 3, 7], [0, 4, 7, 9], [0, 2, 4]] }                       // 5th+oct | sus4+oct, 5th+oct+3rd, triad
+  ];
   // does this set of hits inside a cycle of L repeat with a shorter period?
   function subPeriod(hits, L) {
     for (var q = 1; q < L; q++) {
@@ -198,27 +282,33 @@ var MOTIF = (function () {
     var arch = ARCH.BASS[p.style], a = arch[pick(p.seed, 3, arch.length)], ev = [], b, i;
     var techno = p.style !== 1, root = 36 + p.key + 12 * p.oct;
     var base = selectSteps(a.w, p.density, p.seed, 11, 2);
-    var cands = PITCH.BASS[p.style];
+    var cands = PITCH.BASS[p.style], h = harmony(p);
+    var lastChord = -1;
     for (b = 0; b < p.bars; b++) {
       var steps = phraseMutate(base, a.w, b, p, 31);
       for (i = 0; i < steps.length; i++) {
         var s = steps[i], c = choose(cands, p.variation, R(p.seed, 21, s, 0), R(p.seed, 22, s, 0));
+        // the bass follows the chord roots (the 6th / 7th degree below the tonic, the others above)
+        var cd = chordAt(h, p, b * 16 + s), shift = cd >= 4 ? cd - 7 : cd;
+        // the first bass note after a chord change is that chord's root: the progression is heard
+        if (h.d.length > 1 && cd !== lastChord) c = null;
+        lastChord = cd;
         // the turnaround: at the end of a phrase the last note may move (5th or octave) when VARIATION allows
         if (c === null && i === steps.length - 1 && p.variation > 0 && (b % 2 === 1 || b === p.bars - 1) && R(p.seed, 23, b, s) < 0.6 * p.variation + 0.15)
           c = R(p.seed, 24, b, 0) < 0.5 ? { d: 0, o: 1 } : { d: 4, o: 0 };
         // the techno octave flick: the last note of the bar jumps an octave (from VARIATION 10 %)
         if (c === null && techno && i === steps.length - 1 && p.variation >= 0.1 && R(p.seed, 25, 0, 0) < 0.55) c = { d: 0, o: 1 };
-        ev.push({ step: b * 16 + s, pitch: c ? degPitch(p.scale, root, c.d, c.o) : root, acc: a.w[s] });
+        ev.push({ step: b * 16 + s, pitch: degPitch(p.scale, root, (c ? c.d : 0) + shift, c ? c.o : 0), acc: a.w[s] });
       }
       // ghost notes (techno): soft 16ths next to the backbone, never on a kick step, from DENSITY 65 %
       if (techno && p.density > 0.65) {
         for (s = 1; s < 16; s++) {
           if (s % 4 === 0 || steps.indexOf(s) >= 0) continue;
-          if (R(p.seed, 41, s, 0) < (p.density - 0.65) * 1.6) ev.push({ step: b * 16 + s, pitch: root, acc: 0, ghost: true });
+          if (R(p.seed, 41, s, 0) < (p.density - 0.65) * 1.6) { var gd = chordAt(h, p, b * 16 + s); ev.push({ step: b * 16 + s, pitch: degPitch(p.scale, root, gd >= 4 ? gd - 7 : gd, 0), acc: 0, ghost: true }); }
         }
       }
     }
-    return { ev: ev, arch: a.n };
+    return { ev: ev, arch: a.n, prog: h };
   }
 
   function leadPart(p) {
@@ -244,9 +334,9 @@ var MOTIF = (function () {
       // 3rd, 7th, 9th, 11th), then moves the chord along a progression; bar 2 of each pair answers bar 1.
       var ar = ARCH.LEADARP[pick(p.seed, 61, ARCH.LEADARP.length)], st = selectSteps(ar.w, p.density, p.seed, 62, 3);
       var pool = [[0, 0], [4, 0], [0, 1], [2, 0], [6, 0], [8, 0], [10, 0]], size = 1 + Math.floor(p.variation * 6.99);
-      var mode = pick(p.seed, 63, 4), prog = PROG[1][progIdx(p, 65, 0.4)];
+      var mode = pick(p.seed, 63, 4), h = harmony(p);
       for (var b = 0; b < p.bars; b++) {
-        var chordRoot = prog[b % 4], answer = b % 2 === 1 && p.variation > 0.15, tones = [];
+        var answer = b % 2 === 1 && p.variation > 0.15, tones = [];
         for (i = 0; i < size; i++) tones.push(pool[i]);
         tones.sort(function (x, y) { return (x[0] + 7 * x[1]) - (y[0] + 7 * y[1]); });
         for (i = 0; i < st.length; i++) {
@@ -256,11 +346,11 @@ var MOTIF = (function () {
           else if (md === 1) idx = len - 1 - (k % len);                        // down
           else if (md === 2) { var per = Math.max(1, 2 * len - 2); idx = k % per; if (idx >= len) idx = per - idx; }   // up-down
           else idx = Math.floor(R(p.seed, 64, k, b % 2) * len);                // a fixed random order
-          var t = tones[idx];
+          var t = tones[idx], chordRoot = chordAt(h, p, b * 16 + st[i]);
           ev.push({ step: b * 16 + st[i], pitch: degPitch(p.scale, root, chordRoot + t[0], t[1]), acc: ar.w[st[i]] >= 0.95 ? 1 : 0.4 });
         }
       }
-      return { ev: ev, arch: "arp " + ar.n };
+      return { ev: ev, arch: "arp " + ar.n, prog: h };
     }
     // ORG TECHNO: a hypnotic 16th ostinato in groups (3+3+2 ...): every group starts with an accent;
     // DENSITY fills the groups, VARIATION gives the group notes their own pitches
@@ -278,9 +368,9 @@ var MOTIF = (function () {
 
   function stabPart(p) {
     var arch = ARCH.STAB[p.style], a = arch[pick(p.seed, 81, arch.length)], ev = [], b, i, steps;
-    var shape = CHORD[p.style === 0 ? 0 : p.style === 1 ? (R(p.seed, 82, 0, 0) < 0.5 ? 0 : 1) : 2];
-    var root = 48 + p.key + 12 * p.oct;
-    var prog = PROG[p.style][progIdx(p, 83, 0.35)];
+    var sh = SHAPES[p.style], spool = p.variation >= 0.5 ? sh.base.concat(sh.open) : sh.base;
+    var shape = spool[Math.floor(Rraw(p.seed, 82, 0, 0) * spool.length) % spool.length];
+    var root = 48 + p.key + 12 * p.oct, h = harmony(p);
     var cycL = [3, 5, 6][pick(p.seed, 84, 3)], cycHits = [];
     if (a.cycle) {
       cycHits = [0];
@@ -291,20 +381,25 @@ var MOTIF = (function () {
       steps = [];
       if (a.cycle) { for (i = 0; i < 16; i++) if (cycHits.indexOf((b * 16 + i) % cycL) >= 0) steps.push(i); }
       else steps = phraseMutate(base, a.w, b, p, 86);
-      var deg = prog[b % 4];
-      // voicing: VARIATION 25 %+ inverts the chord (lower tones an octave up) for movement inside the same register
-      var inv = p.variation >= 0.25 && p.style !== 2 ? Math.floor(R(p.seed, 87, b, 0) * 3) : 0, notes = [];   // (a 5th + octave is not inverted)
-      for (i = 0; i < shape.length; i++) {
-        var d = deg + shape[i] + (i < inv ? 7 : 0);
-        notes.push(degPitch(p.scale, root, d, 0));
+      for (i = 0; i < steps.length; i++) {
+        var notes = voice(p, root, shape, chordAt(h, p, b * 16 + steps[i]), b);
+        for (var k = 0; k < notes.length; k++) ev.push({ step: b * 16 + steps[i], pitch: notes[k], acc: a.cycle ? (i === 0 ? 1 : 0.6) : a.w[steps[i]], chord: true });
       }
-      notes.sort(function (x, y) { return x - y; });
-      // keep the chord in its home register (around the root's 5th): it never drifts up or down over the bars
-      var home = root + 7, shift = Math.round((home - (notes[0] + notes[notes.length - 1]) / 2) / 12) * 12;
-      for (i = 0; i < notes.length; i++) notes[i] += shift;
-      for (i = 0; i < steps.length; i++) for (var k = 0; k < notes.length; k++) ev.push({ step: b * 16 + steps[i], pitch: notes[k], acc: a.cycle ? (i === 0 ? 1 : 0.6) : a.w[steps[i]], chord: true });
     }
-    return { ev: ev, arch: a.cycle ? "cycle " + cycL + "/16" : a.n };
+    return { ev: ev, arch: a.cycle ? "cycle " + cycL + "/16" : a.n, prog: h };
+  }
+  // a chord on degree `deg`: VARIATION 25 %+ inverts it (lower tones an octave up, not for a 5th + octave), kept in its
+  // home register around the root's 5th (it never drifts over the bars)
+  function voice(p, root, shape, deg, b) {
+    var inv = p.variation >= 0.25 && p.style !== 2 ? Math.floor(R(p.seed, 87, b, deg) * 3) : 0, notes = [], i, seen = {};
+    for (i = 0; i < shape.length; i++) {
+      var q = degPitch(p.scale, root, deg + shape[i] + (i < inv ? 7 : 0), 0);
+      if (!seen[q]) { seen[q] = 1; notes.push(q); }
+    }
+    notes.sort(function (x, y) { return x - y; });
+    var home = root + 7, shift = Math.round((home - (notes[0] + notes[notes.length - 1]) / 2) / 12) * 12;
+    for (i = 0; i < notes.length; i++) notes[i] += shift;
+    return notes;
   }
 
   // ---------- timing, length, velocity ----------
@@ -360,11 +455,12 @@ var MOTIF = (function () {
     var notes = render(p, part);
     return {
       notes: notes, length: p.bars * 4, bars: p.bars, params: p, arch: part.arch,
-      name: PARTS[p.part] + " " + STYLES[p.style] + " " + KEYS[p.key] + " " + SCALES[p.scale].n.toLowerCase() + " #" + p.seed,
+      prog: part.prog ? part.prog.name : "i", progFree: part.prog ? part.prog.free : false,
+      name: PARTS[p.part] + " " + STYLES[p.style] + " " + KEYS[p.key] + " " + SCALES[p.scale].n.toLowerCase() + (part.prog && part.prog.d.length > 1 ? " " + part.prog.name : "") + " #" + p.seed,
       bpm: STYLE_BPM[p.style]
     };
   }
 
-  return { generate: generate, PARTS: PARTS, STYLES: STYLES, SCALES: SCALES, KEYS: KEYS, BARS: BARS, STYLE_BPM: STYLE_BPM, R: R, degPitch: degPitch, ARCH: ARCH };
+  return { generate: generate, harmony: function (o) { return harmony(normalize(o || {})); }, LIB: LIB, MOVES: MOVES, HOME: HOME, PARTS: PARTS, STYLES: STYLES, SCALES: SCALES, KEYS: KEYS, BARS: BARS, STYLE_BPM: STYLE_BPM, R: R, degPitch: degPitch, ARCH: ARCH };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = MOTIF;
