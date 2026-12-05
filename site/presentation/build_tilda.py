@@ -1,10 +1,8 @@
 """Builds presentation/tilda/presentation-tilda.html: the press page as one T123 block.
-Images come from this repo via jsDelivr, pinned to a commit.  Run: python3 site/presentation/build_tilda.py <sha>"""
+Images come from Tilda's CDN (site/tilda-assets.json).  Run: python3 site/presentation/build_tilda.py x"""
 import json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).parent
-SHA = sys.argv[1]
-GH = f"https://cdn.jsdelivr.net/gh/evsapelov-eng/2@{SHA}/site/presentation/assets/"
 html = (ROOT / "src/presentation.html").read_text(encoding="utf-8")
 a = html.index("<!--ARTIFACT-START-->") + len("<!--ARTIFACT-START-->"); b = html.index("<!--ARTIFACT-END-->")
 s = html[a:b].replace("</head>\n<body>\n", "")
