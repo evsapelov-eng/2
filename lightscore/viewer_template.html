@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ — световая партитура</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a lighting designer, calm and exact
+   IDEA a lighting desk's timeline: the track and its light lanes read like a score
+   PICTURE the stage lit live by the score above the full-width lane timeline
+   COLOUR night stage: blue-black ground, warm white ink, the light itself is the colour
+   TYPE Barlow Condensed for titles and figures + Barlow
+   LAYOUT title and transport on one row, stage then timeline full width; tables below in two columns, stacked on phones */
+:root{color-scheme:dark;--bg:#0b0d12;--panel:#12151c;--line:#232835;--ink:#ece8e1;--mute:#9aa0ad;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:18px max(3vw,16px)}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);margin-top:6px}
+.meta b{color:var(--ink);font:600 20px "Barlow Condensed",sans-serif;margin-right:4px}
+.tr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.file{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:#3a4254}
+button:focus-visible,.file:focus-within,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#play{background:var(--acc);color:#16130a;border-color:var(--acc);min-width:110px;justify-content:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+select{font:16px Barlow,sans-serif;min-height:44px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 10px}
+#clock{font:600 22px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stageBox{height:clamp(220px,32vw,340px);border-radius:10px;overflow:hidden;background:#05060a}
+#overBox{height:46px;margin-top:12px;cursor:pointer}
+#tlBox{height:470px;margin-top:8px;cursor:pointer}
+.now{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;color:var(--mute);min-height:26px}
+.now b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#tlBox{height:420px}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid #1a1e27;padding:6px 8px;vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td{background:#1b2030}
+tbody tr{cursor:pointer}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-4px;margin-right:4px}
+.bar{height:8px;border-radius:4px;background:var(--acc)}
+#cues{max-height:420px;overflow:auto}
+.rules{color:var(--mute);font-size:15px;columns:2 300px;column-gap:28px}
+.rules p{margin:0 0 8px;break-inside:avoid}
+.rules b{color:var(--ink)}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1 id="ttl">Световая партитура</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="tr">
+    <button id="play" type="button">▶ Пуск</button>
+    <span id="clock">0:00.0</span>
+    <label class="file" for="aud">Подключить трек<input id="aud" type="file" accept="audio/*"></label>
+    <label class="note" for="span">Окно</label>
+    <select id="span"><option value="15">15 с</option><option value="30" selected>30 с</option><option value="60">60 с</option><option value="0">вся песня</option></select>
+  </div>
+</header>
+<main class="band" style="padding-top:0">
+  <div class="fig" id="stageBox"><canvas id="stage"></canvas></div>
+  <div class="now" id="now"></div>
+  <div class="fig" id="overBox"><canvas id="over"></canvas></div>
+  <div class="fig" id="tlBox"><canvas id="tl"></canvas></div>
+  <p class="note">Без звука партитура проигрывается по часам. Кнопка «Подключить трек» берёт файл с вашего диска и играет его синхронно со светом; файл никуда не отправляется. Клик по шкале — перемотка, пробел — пуск/пауза.</p>
+</main>
+<section class="band grid">
+  <div>
+    <h2>Сцены</h2>
+    <div class="scroll"><table id="secT"><thead><tr><th>№</th><th>Начало</th><th>Тональность</th><th>Цвет</th><th>Характер</th><th>Энергия</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+    <h2>Список событий</h2>
+    <div class="tr" style="margin-bottom:8px"><label class="note" for="cf">Показать</label>
+      <select id="cf"><option value="main">сцены, дропы, нарастания</option><option value="all">всё, включая вспышки</option></select></div>
+    <div id="cues" class="scroll"><table id="cueT"><thead><tr><th>Время</th><th>Событие</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+<section class="band">
+  <h2>Как музыка становится светом</h2>
+  <div class="rules">
+    <p><b>Громкость → яркость.</b> Фронт следует за громкостью с быстрой атакой и мягким спадом; тишина даёт затемнение.</p>
+    <p><b>Тональность → цвет.</b> Тоника на квинтовом круге задаёт оттенок: соседние тональности получают соседние цвета. Минор уводит цвет к синему.</p>
+    <p><b>Аккорды → дрейф цвета.</b> Внутри сцены текущая гармония сдвигает оттенок на 25° в свою сторону.</p>
+    <p><b>Тембр → белизна.</b> Яркий, «звонкий» спектр на громком месте разбеляет цвет.</p>
+    <p><b>Бас → контровой свет.</b> В тихих частях контры дышат в противофазе; в энергичных перекликаются по долям: слева, справа.</p>
+    <p><b>Малый и тарелки → лучи.</b> Лучи вспыхивают на ударах малого и следуют за верхами, в тихих частях спят.</p>
+    <p><b>Структура → сцены.</b> Части песни становятся сценами со своей палитрой; смена приходится на сильную долю.</p>
+    <p><b>Скачок энергии → дроп.</b> Блиндер в зал и полтакта строба; перед дропом строб разгоняется на нарастании.</p>
+  </div>
+</section>
+<script>
+{
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
+const MOOD = {calm: "спокойно", drive: "драйв", peak: "пик"};
+const LANES = ["front", "back_l", "back_r", "beams", "strobe", "blinder"];
+const SHORT = {front: "Фронт", back_l: "Контр Л", back_r: "Контр П", beams: "Лучи", strobe: "Строб", blinder: "Блиндер"};
+
+function hsv(h, s, v) {
+  h = ((h % 360) + 360) % 360 / 60; const i = Math.floor(h), f = h - i;
+  const p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  const r = [[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i % 6];
+  return r.map(x => Math.round(x * 255));
+}
+const G = D.groups;
+function col(g, f, dimMul = 1) {
+  const L = G[g]; f = Math.min(Math.max(f, 0), D.frames - 1);
+  if (g === "strobe") { const v = L.dim[f] / 100 * dimMul; return [255 * v, 255 * v, 255 * v]; }
+  if (g === "blinder") { const v = L.dim[f] / 100 * dimMul; return [255 * v, 214 * v, 160 * v]; }
+  return hsv(L.hue[f], L.sat[f] / 100, L.dim[f] / 100 * dimMul);
+}
+const rgbs = a => `rgb(${a[0] | 0},${a[1] | 0},${a[2] | 0})`;
+const rgba = (a, al) => `rgba(${a[0] | 0},${a[1] | 0},${a[2] | 0},${al})`;
+
+$("ttl").textContent = D.title;
+const nDrops = D.cues.filter(c => c.type === "drop").length;
+$("meta").innerHTML = [[fmt(D.duration).replace(/\.\d$/, ""), "длина"], [Math.round(D.tempo), "уд/мин"], [esc(D.key), ""], [D.sections.length, "сцен"], [nDrops, "дропов"]]
+  .map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join("");
+
+// ---------- clock & audio ----------
+let playing = false, t0 = 0, base = 0, audio = null;
+const now = () => audio ? audio.currentTime : (playing ? base + (performance.now() - t0) / 1000 : base);
+function seek(t) { t = Math.min(Math.max(t, 0), D.duration); if (audio) audio.currentTime = t; base = t; t0 = performance.now(); }
+function toggle() {
+  if (audio) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); playing = !audio.paused; }
+  else { if (playing) base = now(); else t0 = performance.now(); playing = !playing; }
+  $("play").textContent = playing ? "❚❚ Пауза" : "▶ Пуск";
+}
+$("play").onclick = toggle;
+document.addEventListener("keydown", e => { if (e.code === "Space" && e.target.tagName !== "SELECT") { e.preventDefault(); toggle(); } });
+$("aud").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const t = now(); if (audio) audio.pause();
+  audio = new Audio(URL.createObjectURL(f)); audio.currentTime = t;
+  audio.onplay = () => { playing = true; $("play").textContent = "❚❚ Пауза"; };
+  audio.onpause = () => { playing = false; $("play").textContent = "▶ Пуск"; };
+  $("aud").parentNode.firstChild.textContent = f.name.length > 28 ? f.name.slice(0, 26) + "…" : f.name;
+};
+
+// ---------- canvases ----------
+function fit(c) {
+  const r = c.parentNode.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const x = c.getContext("2d"); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, r.height];
+}
+
+function drawStage(t) {
+  const [x, W, H] = fit($("stage")); const f = Math.round(t * D.fps);
+  x.globalCompositeOperation = "source-over"; x.fillStyle = "#05060a"; x.fillRect(0, 0, W, H);
+  const floor = H * 0.78;
+  x.globalCompositeOperation = "lighter";
+  // back washes: cones from the rear truss
+  [["back_l", 0.22], ["back_r", 0.78]].forEach(([g, px]) => {
+    const c = col(g, f), cx = W * px;
+    const gr = x.createRadialGradient(cx, H * 0.1, 4, cx, floor, H * 0.9);
+    gr.addColorStop(0, rgba(c, 0.95)); gr.addColorStop(1, rgba(c, 0));
+    x.fillStyle = gr; x.beginPath(); x.moveTo(cx - 10, H * 0.08); x.lineTo(cx + W * 0.22, floor); x.lineTo(cx - W * 0.22, floor); x.closePath(); x.fill();
+  });
+  // beams: four rays fanning, angle swings with time
+  const bc = col("beams", f); const sw = Math.sin(t * 2 * Math.PI * D.tempo / 60 / 8) * 0.35;
+  for (let i = 0; i < 4; i++) {
+    const sx = W * (0.32 + i * 0.12), a = (i - 1.5) * 0.18 + sw * (i % 2 ? 1 : -1);
+    const ex = sx + Math.sin(a) * H * 1.2, ey = H * 0.08 + Math.cos(a) * H * 1.2;
+    const gr = x.createLinearGradient(sx, H * 0.08, ex, ey);
+    gr.addColorStop(0, rgba(bc, 0.9)); gr.addColorStop(1, rgba(bc, 0));
+    x.strokeStyle = gr; x.lineWidth = 7; x.beginPath(); x.moveTo(sx, H * 0.08); x.lineTo(ex, ey); x.stroke();
+  }
+  // front wash on the stage floor and band
+  const fc = col("front", f);
+  const gr = x.createRadialGradient(W / 2, floor, 10, W / 2, floor, W * 0.5);
+  gr.addColorStop(0, rgba(fc, 0.9)); gr.addColorStop(1, rgba(fc, 0));
+  x.fillStyle = gr; x.fillRect(0, H * 0.3, W, H * 0.7);
+  // strobe & blinder
+  const st = G.strobe.dim[f] / 100, bl = G.blinder.dim[f] / 100;
+  if (st > 0.02) { x.fillStyle = `rgba(255,255,255,${st * 0.75})`; x.fillRect(0, 0, W, H); }
+  if (bl > 0.02) { const g2 = x.createRadialGradient(W / 2, H, 10, W / 2, H, W * 0.7); g2.addColorStop(0, `rgba(255,214,160,${bl})`); g2.addColorStop(1, "rgba(255,214,160,0)"); x.fillStyle = g2; x.fillRect(0, 0, W, H); }
+  x.globalCompositeOperation = "source-over";
+  // truss, fixtures, floor, silhouettes
+  x.fillStyle = "#1c2029"; x.fillRect(W * 0.08, H * 0.06, W * 0.84, 5);
+  x.fillStyle = "#0a0b10"; x.fillRect(0, floor, W, H - floor);
+  x.fillStyle = "#020203";
+  [[0.36, 1], [0.5, 1.15], [0.64, 1]].forEach(([px, s]) => {
+    const cx = W * px, hh = H * 0.3 * s;
+    x.beginPath(); x.arc(cx, floor - hh, hh * 0.13, 0, 7); x.fill();
+    x.beginPath(); x.moveTo(cx - hh * 0.2, floor); x.lineTo(cx - hh * 0.16, floor - hh * 0.82); x.lineTo(cx + hh * 0.16, floor - hh * 0.82); x.lineTo(cx + hh * 0.2, floor); x.fill();
+  });
+  [0.22, 0.78].forEach(px => { const c = col(px < 0.5 ? "back_l" : "back_r", f); x.fillStyle = rgbs(c.map(v => 60 + v * 0.8)); x.fillRect(W * px - 7, H * 0.06 + 5, 14, 8); });
+}
+
+// precomputed overview image: waveform coloured by the front light
+function drawOver(t) {
+  const [x, W, H] = fit($("over")); x.fillStyle = "#0f1218"; x.fillRect(0, 0, W, H);
+  const w = D.wave, n = w.length;
+  for (let i = 0; i < W; i++) {
+    const k = Math.floor(i / W * n), f = Math.floor(i / W * D.frames);
+    const c = col("front", f, 1.2); const a = w[k][0] / 1000, b = w[k][1] / 1000;
+    x.fillStyle = rgbs(c.map(v => Math.min(255, 40 + v))); x.fillRect(i, H / 2 - b * H / 2, 1, Math.max(1, (b - a) * H / 2));
+  }
+  D.sections.forEach(s => { const px = s.start / D.duration * W; x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(px, 0, 1, H); });
+  const a = win(t); x.strokeStyle = "#ffd166"; x.lineWidth = 2; x.strokeRect(a[0] / D.duration * W + 1, 1, Math.max(3, (a[1] - a[0]) / D.duration * W - 2), H - 2);
+}
+function win(t) { const sp = +$("span").value || D.duration; let a = t - sp * 0.35; a = Math.max(0, Math.min(a, D.duration - sp)); return [Math.max(0, a), Math.min(D.duration, Math.max(0, a) + sp)]; }
+
+function drawTL(t) {
+  const [x, W, H] = fit($("tl")); x.fillStyle = "#0b0d12"; x.fillRect(0, 0, W, H);
+  const LW = W < 520 ? 58 : 84, PW = W - LW, [a, b] = win(t), sp = b - a;
+  const X = s => LW + (s - a) / sp * PW;
+  const rows = [["Сцены", 26], ["Волна", 64], ["Спектр", 86]].concat(LANES.map(g => [SHORT[g], 40]));
+  const total = rows.reduce((s, r) => s + r[1] + 6, 0), k = (H - 20) / total;
+  let y = 4; x.font = "14px Barlow, sans-serif"; x.textBaseline = "middle";
+  const Y = {}; rows.forEach(([nm, h]) => { Y[nm] = [y, h * k]; y += (h + 6) * k; });
+  rows.forEach(([nm]) => { x.fillStyle = "#9aa0ad"; x.fillText(nm, 4, Y[nm][0] + Y[nm][1] / 2); });
+  // sections
+  let [y0, h] = Y["Сцены"];
+  D.sections.forEach(s => {
+    if (s.end < a || s.start > b) return; const x0 = Math.max(LW, X(s.start)), x1 = Math.min(W, X(s.end));
+    x.fillStyle = rgbs(hsv(s.hue, 0.8, 0.75)); x.fillRect(x0, y0, x1 - x0 - 2, h);
+    x.fillStyle = "#08090c"; x.font = "600 13px Barlow, sans-serif"; if (x1 - x0 > 70) x.fillText(`${s.index + 1} · ${s.key}`, x0 + 6, y0 + h / 2);
+  });
+  // waveform
+  [y0, h] = Y["Волна"]; const wn = D.wave.length;
+  for (let i = 0; i < PW; i++) {
+    const tt = a + i / PW * sp, kk = Math.min(wn - 1, Math.floor(tt / D.duration * wn)), f = Math.floor(tt * D.fps);
+    const c = col("front", f, 1.1), lo = D.wave[kk][0] / 1000, hi = D.wave[kk][1] / 1000;
+    x.fillStyle = rgbs(c.map(v => Math.min(255, 50 + v))); x.fillRect(LW + i, y0 + h / 2 - hi * h / 2, 1, Math.max(1, (hi - lo) * h / 2));
+  }
+  // spectrum heat
+  [y0, h] = Y["Спектр"]; const nb = D.mel[0].length, mn = D.mel.length;
+  for (let i = 0; i < PW; i += 2) {
+    const tt = a + i / PW * sp, kk = Math.min(mn - 1, Math.floor(tt * D.mel_fps));
+    for (let j = 0; j < nb; j++) { const v = D.mel[kk][j] / 100; x.fillStyle = `rgb(${40 + 215 * v | 0},${20 + 170 * v * v | 0},${60 + 80 * v - 60 * v * v | 0})`; x.fillRect(LW + i, y0 + h - (j + 1) / nb * h, 2, h / nb + 0.5); }
+  }
+  // lanes
+  LANES.forEach(g => {
+    [y0, h] = Y[SHORT[g]]; x.fillStyle = "#12151c"; x.fillRect(LW, y0, PW, h);
+    for (let i = 0; i < PW; i++) {
+      const f = Math.floor((a + i / PW * sp) * D.fps), d = G[g].dim[Math.min(f, D.frames - 1)] / 100;
+      if (d <= 0.01) continue; x.fillStyle = rgbs(col(g, f, 1 / Math.max(d, 0.25))); x.fillRect(LW + i, y0 + h * (1 - d), 1, h * d);
+    }
+  });
+  // beat grid
+  x.fillStyle = "rgba(255,255,255,.08)";
+  if (sp <= 60) D.beats.forEach(bf => { const s = bf / D.fps; if (s >= a && s <= b) x.fillRect(X(s), Y["Волна"][0], 1, H - 20 - Y["Волна"][0]); });
+  x.fillStyle = "rgba(255,255,255,.22)";
+  if (sp <= 60) D.downbeats.forEach(bf => { const s = bf / D.fps; if (s >= a && s <= b) x.fillRect(X(s), Y["Волна"][0], 1, H - 20 - Y["Волна"][0]); });
+  // cue markers
+  D.cues.forEach(c => { if (c.t < a || c.t > b || c.type === "strobe" || c.type === "scene") return; x.fillStyle = c.type === "drop" ? "#ffd166" : "#7fd1ff"; x.beginPath(); x.moveTo(X(c.t), Y["Волна"][0]); x.lineTo(X(c.t) - 5, Y["Волна"][0] - 4); x.lineTo(X(c.t) + 5, Y["Волна"][0] - 4); x.fill(); x.fillRect(X(c.t), Y["Волна"][0], 1.5, H - 20 - Y["Волна"][0]); });
+  // time axis
+  x.fillStyle = "#9aa0ad"; x.font = "13px Barlow, sans-serif"; const st = sp > 120 ? 30 : sp > 40 ? 10 : 5;
+  for (let s = Math.ceil(a / st) * st; s <= b; s += st) { const px = X(s); if (px > W - 30) continue; x.fillText(fmt(s).replace(/\.\d$/, ""), px + 2, H - 8); x.fillRect(px, H - 18, 1, 5); }
+  // playhead
+  x.fillStyle = "#ffd166"; x.fillRect(X(t) - 1, 0, 2, H - 18);
+  tlMap = { LW, PW, a, sp };
+}
+let tlMap = null;
+$("tl").onclick = e => { const r = e.target.getBoundingClientRect(), px = e.clientX - r.left; if (tlMap && px > tlMap.LW) seek(tlMap.a + (px - tlMap.LW) / tlMap.PW * tlMap.sp); };
+$("over").onclick = e => { const r = e.target.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * D.duration); };
+
+// ---------- tables ----------
+$("secT").tBodies[0].innerHTML = D.sections.map(s => `<tr data-t="${s.start}" id="sr${s.index}"><td class="n">${s.index + 1}</td><td class="n">${fmt(s.start).replace(/\.\d$/, "")}</td><td>${esc(s.key)}</td><td><span class="sw" style="background:${rgbs(hsv(s.hue, .85, .9))}"></span><span class="sw" style="background:${rgbs(hsv(s.accent_hue, .85, .9))}"></span></td><td>${MOOD[s.mood] || esc(s.mood)}</td><td style="width:28%"><div class="bar" style="width:${Math.round(s.energy * 100)}%"></div></td></tr>`).join("");
+function cueRows() {
+  const all = $("cf").value === "all";
+  $("cueT").tBodies[0].innerHTML = D.cues.filter(c => all || c.type !== "strobe").map(c => `<tr data-t="${c.t}"><td class="n">${fmt(c.t)}</td><td>${esc(c.label)}</td></tr>`).join("");
+}
+cueRows(); $("cf").onchange = cueRows;
+document.querySelectorAll("tbody").forEach(tb => tb.addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) seek(+tr.dataset.t); }));
+
+// ---------- loop ----------
+let lastSec = -1;
+function frame() {
+  let t = now(); if (!audio && t >= D.duration) { t = D.duration; if (playing) toggle(); }
+  drawStage(t); drawOver(t); drawTL(t); $("clock").textContent = fmt(t) + " / " + fmt(D.duration).replace(/\.\d$/, "");
+  const s = D.sections.find(q => t >= q.start && t < q.end) || D.sections[D.sections.length - 1];
+  if (s && s.index !== lastSec) { document.querySelectorAll("#secT tr.cur").forEach(r => r.classList.remove("cur")); const r = $("sr" + s.index); if (r) r.classList.add("cur"); lastSec = s.index; }
+  const f = Math.min(D.frames - 1, Math.round(t * D.fps));
+  if (s) $("now").innerHTML = `<span>Сцена <b>${s.index + 1}</b></span><span>Тональность <b>${esc(s.key)}</b></span><span>Громкость <b>${D.loud[f]}%</b></span><span>Фронт <b>${G.front.dim[f]}%</b></span><span>Строб <b>${G.strobe.dim[f]}%</b></span>`;
+  requestAnimationFrame(frame);
+}
+seek(0); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

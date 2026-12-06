@@ -1,0 +1,29 @@
+{
+  "_comment": "Световой рисунок сцены: группы приборов и их MIDI-адреса. Поменяйте под свой пульт/софт. CC — номера контроллеров, channel — MIDI-канал 1..16.",
+  "groups": {
+    "front":   {"label": "Фронтальный заливочный (лица)", "type": "rgb", "channel": 1, "cc": {"dim": 1, "hue": 2, "sat": 3}},
+    "back_l":  {"label": "Контровой заливочный слева",   "type": "rgb", "channel": 1, "cc": {"dim": 11, "hue": 12, "sat": 13}},
+    "back_r":  {"label": "Контровой заливочный справа",  "type": "rgb", "channel": 1, "cc": {"dim": 21, "hue": 22, "sat": 23}},
+    "beams":   {"label": "Лучи / головы",                "type": "rgb", "channel": 1, "cc": {"dim": 31, "hue": 32, "sat": 33}},
+    "strobe":  {"label": "Стробоскоп",                   "type": "strobe", "channel": 1, "cc": {"dim": 41, "rate": 42}},
+    "blinder": {"label": "Блиндер (зал)",                "type": "dim", "channel": 1, "cc": {"dim": 51}}
+  },
+  "notes": {
+    "_comment": "Ноты-триггеры: канал cue_channel — смены сцен (нота = 36 + номер секции), канал hit_channel — удары и акценты.",
+    "cue_channel": 2,
+    "cue_base_note": 36,
+    "hit_channel": 3,
+    "kick": 36, "snare": 38, "strobe_hit": 40, "blinder_hit": 42, "pulse_l": 44, "pulse_r": 45, "drop": 48, "riser_start": 50
+  },
+  "rules": {
+    "front_floor": 0.18,
+    "blackout_below": 0.03,
+    "strobe_min_energy": 0.72,
+    "strobe_min_gap_s": 0.12,
+    "drop_jump": 0.18,
+    "riser_min_s": 6.0,
+    "pulse_energy": 0.42,
+    "chase_energy": 0.68,
+    "hue_drift_deg": 25
+  }
+}
