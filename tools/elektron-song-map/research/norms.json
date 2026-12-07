@@ -1,0 +1,20 @@
+{
+ "_about": "Нормы формы для генератора. Значения — 25-й, 50-й и 75-й процентили (середина половины треков). Такты при 4/4.",
+ "m": {"label": "Минимал / техно", "source": "Raveform: 547 техно-треков из DJ-миксов; длина — Discogs, релизы Minimal+Techno/House c 2010 г.",
+       "minutes_dj": [6.3, 6.9, 7.4], "minutes_discogs": [4.9, 6.35, 7.5],
+       "intro_bars": [16, 24, 32], "outro_bars": [16, 16, 32],
+       "first_peak_pos": [0.17, 0.23, 0.30], "first_peak_bar": [38, 48, 64],
+       "main_break_pos": [0.40, 0.47, 0.54], "main_break_bars": [16, 24, 32],
+       "breaks_per_track": {"1": 21, "2": 39, "3": 27, "4+": 13},
+       "peak_share": [0.35, 0.42, 0.50], "sections": [8, 10, 11]},
+ "o": {"label": "Органик / мелодик", "source": "Raveform: 109 треков Melodic House & Techno, Progressive House, Electronica",
+       "minutes_dj": [5.6, 6.7, 7.8],
+       "intro_bars": [16, 24, 32], "outro_bars": [16, 16, 32],
+       "first_peak_pos": [0.19, 0.26, 0.33], "first_peak_bar": [32, 54, 68],
+       "main_break_pos": [0.40, 0.48, 0.53], "main_break_bars": [24, 33, 48],
+       "breaks_per_track": {"1": 22, "2": 44, "3": 21, "4+": 13},
+       "peak_share": [0.29, 0.34, 0.44], "sections": [8, 9, 11]},
+ "e": {"label": "Эксперимент", "source": "Discogs: Experimental + Techno/IDM, длина; структурной разметки нет",
+       "minutes_discogs": [3.6, 4.7, 6.1]},
+ "phrases": {"share_multiple_of_8": 0.89, "most_common_bars": [16, 32, 8, 24]}
+}
