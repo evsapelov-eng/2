@@ -7,64 +7,52 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: спокойный инструмент композитора, без шума.
-   IDEA: партитура формы — ряд кубиков-частей с кривой энергии над ними, как раскадровка фильма.
-   PICTURE: кривая энергии и кубики во всю ширину; под ними карточка выбранной части с драматургией.
-   COLOUR and TYPE: графит ночью / светлый алюминий днём; цвет роли части — единственный цвет; Inter Tight + JetBrains Mono для цифр.
-   LAYOUT: шапка с настройками генерации, форма, карточка части; на узком экране кубики листаются вбок. */
+/* VOICE: тихий инструмент композитора, минимум слов.
+   IDEA: раскадровка трека — ряд цветных частей с линией энергии над ними.
+   PICTURE: линия энергии и кубики во всю ширину; под ними одна карточка выбранной части.
+   COLOUR and TYPE: графит ночью / светлый камень днём; цвет части — единственный цвет; Inter Tight.
+   LAYOUT: одна строка настроек, форма, карточка. */
 :root{color-scheme:light dark;
---bg:light-dark(#e9e8e4,#141517);--panel:light-dark(#f7f6f3,#1e1f22);--line:light-dark(#d1cfc8,#2f3135);
---ink:light-dark(#18191b,#ecebe7);--mute:light-dark(#66676b,#8f9196);--cell:light-dark(#d9d7d0,#2a2c30);
+--bg:light-dark(#ecebe7,#141517);--panel:light-dark(#f8f7f4,#1e1f22);--line:light-dark(#d6d4cd,#2f3135);
+--ink:light-dark(#18191b,#ecebe7);--mute:light-dark(#6a6b6f,#8f9196);
 --acc:#ef5b3f;--ok:#3f9d7a;
 --c-intro:#5f8ba3;--c-pulse:#6f8f8a;--c-groove:#3f9d7a;--c-layer:#4aa36a;--c-motif:#3b9cc4;--c-tension:#c9922a;--c-ret:#d4733a;--c-peak:#e0533d;--c-brk:#7d6bc2;--c-shift:#a0679e;--c-strip:#7b8f6a;--c-outro:#7f848b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel)}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
 button:hover{border-color:var(--mute)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-button:disabled{opacity:.4;cursor:default}
+button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-select,input,textarea{font-size:16px;min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel)}
-textarea{width:100%;min-height:110px;line-height:1.45}
-label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-.wrap{padding:16px max(3vw,14px);max-width:1400px;margin:0 auto}
-.top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:0 auto 0 0;font-weight:600}
-h1 input{font:inherit;border:0;background:none;padding:0;min-height:0;width:100%;max-width:16ch}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
-.gen{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.story{margin:16px 0 6px;font-size:17px;max-width:75ch}.story b{font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:10px}
-.stat b{font:700 22px/1.1 "JetBrains Mono",monospace;display:block}.stat span{font-size:13px;color:var(--mute)}
-.form{overflow-x:auto;padding-bottom:6px}
+select,input,textarea{font-size:16px;min-height:44px;padding:6px 12px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
+textarea{width:100%;min-height:100px;border-radius:12px;line-height:1.45}
+.wrap{padding:18px max(3vw,14px) 40px;max-width:1300px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{margin:0 auto 0 0;font-size:clamp(28px,3.6vw,42px);line-height:1.05;font-weight:600}
+h1 input{font:inherit;border:0;background:none;padding:0;min-height:0;width:100%;max-width:18ch;border-radius:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.sum{color:var(--mute);font-size:15px;margin-left:auto;white-space:nowrap}
+.form{overflow-x:auto;padding:6px 0}
 .formIn{min-width:var(--mw)}
-.fig{position:relative;height:110px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig{position:relative;height:80px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cubes{display:flex;gap:4px;position:relative}
-.cube{flex:var(--f) 1 0;min-width:96px;border:0;border-radius:10px;padding:10px 9px;min-height:150px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--col);position:relative;overflow:hidden;transition:transform .15s}
+.cube{flex:var(--f) 1 0;min-width:88px;border:0;border-radius:12px;padding:12px 10px;min-height:96px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--col);transition:transform .15s}
 .cube:hover{transform:translateY(-2px)}
 .cube.sel{outline:3px solid var(--ink);outline-offset:2px}
-.cube b{font-size:15px;line-height:1.2}.cube small{font-size:12px;opacity:.85;white-space:nowrap}
-.cube .el{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
-.cube .el i{height:6px;border-radius:2px;background:rgba(255,255,255,.22)}.cube .el i.on{background:#fff}
-.cube .lk{position:absolute;top:6px;right:8px;font-size:13px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);margin-top:16px}
-.det{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
-.det h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:4px 0 10px}
-.role{font-size:19px;line-height:1.45;margin:0 0 14px}
-.kicker{font-size:14px;color:var(--mute)}
-h3{font-size:15px;margin:18px 0 6px}
-ul{margin:0;padding-left:20px}li{margin:4px 0}
-.els{display:flex;flex-wrap:wrap;gap:6px}.els span{padding:4px 10px;border-radius:20px;font-size:14px;background:var(--cell);color:var(--mute)}
-.els span.on{background:var(--col);color:#fff}
-.diff .p{color:var(--ok)}.diff .m{color:var(--acc)}
-.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px;color:var(--mute);margin-top:12px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.hint{font-size:13px;color:var(--mute)}
+.cube b{font-size:15px;line-height:1.2;font-weight:600}.cube small{font-size:13px;opacity:.85}
+.card{background:var(--panel);border-radius:16px;padding:clamp(18px,2.6vw,30px);margin-top:18px;border-left:8px solid var(--col)}
+.card .when{font-size:14px;color:var(--mute)}
+.card h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:4px 0 8px}
+.drama{font-size:20px;line-height:1.45;margin:0 0 16px;max-width:60ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ul{margin:0;padding-left:20px}li{margin:5px 0}
+h3{font-size:14px;color:var(--mute);font-weight:500;margin:0 0 6px}
+.chg{margin:0 0 14px;font-size:16px}.chg .p{color:var(--ok)}.chg .m{color:var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(640px,94vw)}
-@media(max-width:760px){.det{grid-template-columns:1fr}.cube{min-height:130px}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.sum{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -72,24 +60,21 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
 <div class="wrap">
   <div class="top">
     <h1><input id="tName" aria-label="Название трека"></h1>
-    <label>Трек<select id="tSel"></select></label>
-    <button id="tNew">Новый трек</button>
-    <button id="undo">Отменить</button>
+    <select id="tSel" aria-label="Трек"></select>
+    <button id="tNew">+ трек</button>
+    <button id="undo" aria-label="Отменить">↶</button>
   </div>
-  <div class="gen">
-    <label>Стиль<select id="gStyle"></select></label>
-    <label>Форма<select id="gArch"></select></label>
-    <label>Длина, мин<input id="gMin" type="number" min="3" max="16" step="0.5" style="width:90px"></label>
-    <label>BPM<input id="gBpm" type="number" min="60" max="180" style="width:90px"></label>
-    <button class="pri" id="gGo">Сгенерировать форму</button>
-    <button id="gRe" title="Закреплённые части не меняются">Перемешать незакреплённые</button>
+  <div class="bar">
+    <select id="gStyle" aria-label="Стиль"></select>
+    <select id="gArch" aria-label="Форма"></select>
+    <input id="gMin" type="number" min="3" max="16" step="0.5" style="width:84px" aria-label="Минут"> мин
+    <input id="gBpm" type="number" min="60" max="180" style="width:84px" aria-label="BPM"> BPM
+    <button class="pri" id="gGo">Новая форма</button>
+    <span class="sum" id="sum"></span>
   </div>
-  <p class="story" id="story"></p>
-  <div class="stats" id="stats"></div>
   <div class="form"><div class="formIn" id="formIn"><div class="fig"><svg id="curve"></svg></div><div class="cubes" id="cubes"></div></div></div>
-  <div class="legend" id="legend"></div>
   <div class="card" id="det"></div>
-  <div class="row" style="margin-top:16px"><button id="copy">Копировать форму текстом</button><button id="del">Удалить трек</button><span class="hint">Сохраняется само; в claude.ai — между вашими устройствами.</span></div>
+  <div class="tools"><button id="copy">Скопировать форму текстом</button><button id="del">Удалить трек</button></div>
 </div>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"></dialog>
@@ -304,82 +289,55 @@ function render(){
   $('#tSel').innerHTML=S.tracks.map((x,i)=>`<option value="${i}"${i==S.ti?' selected':''}>${esc(x.name)}</option>`).join('');
   $('#gStyle').innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${k===t.style?' selected':''}>${v}</option>`).join('');
   $('#gArch').innerHTML=Object.keys(ARCH[t.style]).map(k=>`<option${k===t.arch?' selected':''}>${esc(k)}</option>`).join('');
+  $('#gArch').title=ARCH[t.style][t.arch]?.d||'';
   $('#gMin').value=t.min;$('#gBpm').value=t.bpm;
-  const A=ARCH[t.style][t.arch];
-  $('#story').innerHTML=`<b>${esc(t.arch)}.</b> ${esc(A?A.d:'')}`;
   const bars=t.blocks.reduce((a,b)=>a+b.bars,0);
-  $('#stats').innerHTML=[[fmt(secs(bars,t.bpm)),'длина'],[bars,'тактов'],[t.blocks.length,'частей'],[t.bpm,'BPM']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#formIn').style.setProperty('--mw',Math.max(600,t.blocks.length*100)+'px');
-  let at=0;
-  $('#cubes').innerHTML=t.blocks.map((b,i)=>{const L=LIB[b.k];const st=fmt(secs(at,t.bpm));at+=b.bars;
-    return`<button class="cube${b.id===sel?' sel':''}" style="--f:${b.bars};--col:${col(b.t)}" data-sel="${b.id}"><span class="kicker" style="color:#fff;opacity:.8">${i+1} · ${ROLES[b.t]}</span><b>${esc(L.n)}</b><small>${b.bars} т · ${st}</small>${b.lock?'<span class="lk" aria-label="закреплено">●</span>':''}
-    <span class="el">${ELK.map(k=>`<i class="${b.el.includes(k)?'on':''}"></i>`).join('')}</span></button>`}).join('');
-  $('#legend').innerHTML=Object.entries(ROLES).map(([k,v])=>`<span><i style="background:${col(k)}"></i>${v}</span>`).join('')+'<span>Полоски внизу кубика: кик, бас, хэты, перкуссия / мотив, пэд, текстура, шум</span>';
+  $('#sum').textContent=`${fmt(secs(bars,t.bpm))} · ${bars} тактов`;
+  $('#formIn').style.setProperty('--mw',Math.max(600,t.blocks.length*92)+'px');
+  $('#cubes').innerHTML=t.blocks.map(b=>`<button class="cube${b.id===sel?' sel':''}" style="--f:${b.bars};--col:${col(b.t)}" data-sel="${b.id}"><b>${b.lock?'● ':''}${esc(LIB[b.k].n)}</b><small>${b.bars} т</small></button>`).join('');
   drawCurve();renderDet();
 }
 function drawCurve(){
   const s=$('#curve'),t=T();const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const cs=[...document.querySelectorAll('#cubes .cube')];
-  const pts=t.blocks.map((b,i)=>[cs[i]?cs[i].offsetLeft+cs[i].offsetWidth/2:0,H-8-(b.e-1)/4*(H-34)]);
+  const pts=t.blocks.map((b,i)=>[cs[i]?cs[i].offsetLeft+cs[i].offsetWidth/2:0,H-6-(b.e-1)/4*(H-20)]);
   if(!pts.length){s.innerHTML='';return}
   const all=[[0,pts[0][1]],...pts,[W,pts[pts.length-1][1]]];
   let d=`M${all[0][0]},${all[0][1]}`;for(let i=1;i<all.length;i++){const [x0,y0]=all[i-1],[x1,y1]=all[i];const mx=(x0+x1)/2;d+=` C${mx},${y0} ${mx},${y1} ${x1},${y1}`}
-  s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".28"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
-  <path d="${d} L${W},${H} L0,${H} Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>
-  ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${t.blocks[i].id===sel?6:4}" fill="var(--bg)" stroke="var(--acc)" stroke-width="2.5"/>`).join('')}
-  <text x="0" y="12" font-size="12" fill="var(--mute)">энергия</text>`;
+  s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+  <path d="${d} L${W},${H} L0,${H} Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
 }
 const ro=new ResizeObserver(drawCurve);ro.observe($('#curve'));
 function renderDet(){
   const t=T();const i=t.blocks.findIndex(b=>b.id===sel);const b=t.blocks[i];
-  if(!b){$('#det').innerHTML='<p>Нет частей. Нажмите «Сгенерировать форму».</p>';return}
+  if(!b){$('#det').innerHTML='<p>Нажмите «Новая форма».</p>';return}
   const L=LIB[b.k],p=t.blocks[i-1];
   const plus=p?ELK.filter(k=>b.el.includes(k)&&!p.el.includes(k)):[];const minus=p?ELK.filter(k=>!b.el.includes(k)&&p.el.includes(k)):[];
-  let at=t.blocks.slice(0,i).reduce((a,x)=>a+x.bars,0);
-  $('#det').style.borderTop=`6px solid ${col(b.t)}`;
-  $('#det').innerHTML=`<div class="det"><div>
-   <div class="kicker">Часть ${i+1} из ${t.blocks.length} · ${ROLES[b.t]} · такты ${at+1}–${at+b.bars} · ${fmt(secs(at,t.bpm))}–${fmt(secs(at+b.bars,t.bpm))}</div>
-   <h2>${esc(L.n)}</h2><p class="role">${esc(L.r)}</p>
-   <h3>Что происходит</h3><ul>${L.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-   <h3>Идеи на Digitakt / Digitone</h3><ul>${L.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-   <h3>Переход дальше</h3><p style="margin:0">${esc(L.x)}</p>
-  </div><div>
-   <h3 style="margin-top:0">Звучит</h3><div class="els" style="--col:${col(b.t)}">${ELK.map(k=>`<span class="${b.el.includes(k)?'on':''}">${EL[k]}</span>`).join('')}</div>
-   <h3>По сравнению с прошлой частью</h3><div class="diff">${!p?'<span class="hint">Первая часть.</span>':(plus.length||minus.length)?plus.map(k=>`<div class="p">+ ${EL[k]}</div>`).join('')+minus.map(k=>`<div class="m">− ${EL[k]}</div>`).join(''):'<span class="hint">Состав тот же — меняется характер.</span>'}</div>
-   <h3>Энергия: ${b.e} из 5</h3>
-   <h3>Что у меня здесь происходит</h3><textarea id="notes" placeholder="Ваши звуки, паттерны, идеи для этой части">${esc(b.notes)}</textarea>
-  </div></div>
-  <div class="tools">
-   <button data-a="prev" ${i?'':'disabled'}>← пред.</button><button data-a="next" ${i<t.blocks.length-1?'':'disabled'}>след. →</button>
-   <button data-a="lock">${b.lock?'Открепить':'Закрепить'}</button><button data-a="idea">Другая идея</button>
-   <label style="display:flex;align-items:center;gap:6px">Роль<select id="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===b.t?' selected':''}>${v}</option>`).join('')}</select></label>
-   <button data-a="less">−8 т</button><span class="mono" style="align-self:center">${b.bars} т</span><button data-a="more">+8 т</button>
-   <button data-a="eDn">энергия −</button><button data-a="eUp">энергия +</button>
-   <button data-a="left">←</button><button data-a="right">→</button><button data-a="add">Вставить после</button><button data-a="dup">Дублировать</button><button data-a="rm">Удалить</button>
-  </div>`;
+  const at=t.blocks.slice(0,i).reduce((a,x)=>a+x.bars,0);
+  const chg=[...plus.map(k=>`<span class="p">+ ${EL[k].toLowerCase()}</span>`),...minus.map(k=>`<span class="m">− ${EL[k].toLowerCase()}</span>`)].join(' &nbsp; ');
+  $('#det').style.setProperty('--col',col(b.t));
+  $('#det').innerHTML=`<div class="when">${ROLES[b.t]} · ${fmt(secs(at,t.bpm))}–${fmt(secs(at+b.bars,t.bpm))}</div>
+   <h2>${esc(L.n)}</h2><p class="drama">${esc(L.r)}</p>
+   ${chg?`<p class="chg">${chg}</p>`:''}
+   <div class="cols"><div><h3>Что происходит</h3><ul>${L.h.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${esc(L.x)}</li></ul>
+    <h3 style="margin-top:16px">На машине</h3><ul>${L.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div><h3>Мои заметки</h3><textarea id="notes" placeholder="Что у меня здесь звучит">${esc(b.notes)}</textarea></div></div>
+   <div class="tools"><button data-a="idea">Другой вариант</button><button data-a="lock">${b.lock?'Открепить':'Закрепить'}</button>
+    <button data-a="less" aria-label="Короче">−8</button><span>${b.bars} тактов</span><button data-a="more" aria-label="Длиннее">+8</button>
+    <button data-a="rm">Удалить</button></div>`;
 }
 
 // ---------- действия ----------
 $('#cubes').addEventListener('click',e=>{const c=e.target.closest('[data-sel]');if(!c)return;sel=c.dataset.sel;render();if(innerWidth<760)$('#det').scrollIntoView({behavior:'smooth',block:'start'})});
 $('#det').addEventListener('click',e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const t=T();const i=t.blocks.findIndex(b=>b.id===sel);const b=t.blocks[i];const r=rng(Date.now()%1e6);
-  const mv=(d)=>{const j=i+d;if(j<0||j>=t.blocks.length)return;change(()=>t.blocks.splice(j,0,t.blocks.splice(i,1)[0]))};
-  ({prev:()=>{sel=t.blocks[i-1].id;render()},next:()=>{sel=t.blocks[i+1].id;render()},
-    lock:()=>change(()=>b.lock=!b.lock),
+  ({lock:()=>change(()=>b.lock=!b.lock),
     idea:()=>change(()=>{const n=mkBlock(b.t,b.e,t.style,r,b.k);b.k=n.k;b.el=n.el}),
     less:()=>b.bars>4&&change(()=>b.bars=Math.max(4,b.bars-8)),more:()=>change(()=>b.bars+=8),
-    eDn:()=>b.e>1&&change(()=>b.e--),eUp:()=>b.e<5&&change(()=>b.e++),
-    left:()=>mv(-1),right:()=>mv(1),
-    add:()=>change(()=>{const n=mkBlock('groove',3,t.style,r);t.blocks.splice(i+1,0,n);sel=n.id}),
-    dup:()=>change(()=>{const n={...structuredClone(b),id:uid(),lock:false};t.blocks.splice(i+1,0,n);sel=n.id}),
     rm:()=>t.blocks.length>1&&change(()=>t.blocks.splice(i,1))})[a]?.();
 });
-$('#det').addEventListener('change',e=>{const t=T(),b=t.blocks.find(x=>x.id===sel);
-  if(e.target.id==='notes')change(()=>b.notes=e.target.value);
-  if(e.target.id==='role')change(()=>{const n=mkBlock(e.target.value,b.e,t.style,rng(Date.now()%1e6));Object.assign(b,{t:n.t,k:n.k,el:n.el})});
-});
-$('#gGo').onclick=()=>change(()=>generate(T(),false));
-$('#gRe').onclick=()=>change(()=>generate(T(),true));
+$('#det').addEventListener('change',e=>{const b=T().blocks.find(x=>x.id===sel);if(e.target.id==='notes')change(()=>b.notes=e.target.value)});
+$('#gGo').onclick=()=>change(()=>{const t=T();generate(t,t.blocks.some(b=>b.lock))});
 $('#gStyle').onchange=e=>change(()=>{const t=T();t.style=e.target.value;t.arch=Object.keys(ARCH[t.style])[0];if(t.style==='o')t.bpm=Math.min(t.bpm,124);generate(t,false)});
 $('#gArch').onchange=e=>change(()=>{T().arch=e.target.value;generate(T(),false)});
 $('#gMin').onchange=e=>change(()=>{const t=T();t.min=Math.max(3,Math.min(16,+e.target.value||7));fitBars(t.blocks,t,rng(t.seed))});
@@ -390,7 +348,7 @@ $('#tNew').onclick=()=>change(()=>{S.tracks.push(newTrack('Трек '+(S.tracks.
 $('#undo').onclick=undo;
 function undo(){const p=hist.pop();if(!p)return note('Нечего отменять');S=JSON.parse(p);save();render();note('Отменено')}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}});
-$('#del').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Удалить «${esc(T().name)}»?</h2><p>Можно вернуть кнопкой «Отменить».</p><div class="row"><button class="pri" id="y">Удалить</button><button id="n">Оставить</button></div>`;d.showModal();
+$('#del').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Удалить «${esc(T().name)}»?</h2><p>Можно вернуть кнопкой ↶.</p><div class="tools"><button class="pri" id="y">Удалить</button><button id="n">Оставить</button></div>`;d.showModal();
   $('#n').onclick=()=>d.close();$('#y').onclick=()=>{d.close();change(()=>{S.tracks.splice(S.ti,1);if(!S.tracks.length)S.tracks.push(newTrack('Новый трек','m'));S.ti=0;sel=null})}};
 $('#copy').onclick=async()=>{const t=T();let at=0;
   const txt=`${t.name} — ${STYLES[t.style]}, «${t.arch}», ${t.bpm} BPM\n\n`+t.blocks.map((b,i)=>{const L=LIB[b.k];const s=`${i+1}. ${ROLES[b.t]}: ${L.n} — ${b.bars} т (${fmt(secs(at,t.bpm))}), энергия ${b.e}\n   ${L.r}\n   Звучит: ${ELK.filter(k=>b.el.includes(k)).map(k=>EL[k]).join(', ')}${b.notes?'\n   Заметки: '+b.notes:''}`;at+=b.bars;return s}).join('\n\n');
