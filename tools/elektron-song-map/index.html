@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта трека · Elektron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: рабочий инструмент музыканта, спокойный и точный, как экран секвенсора.
+   IDEA: аранжировочная карта = лист с рядами треков Digitakt/Digitone и колонками частей формы.
+   PICTURE: сама карта — сетка 32 треков × секции, ширина колонок пропорциональна тактам.
+   COLOUR and TYPE: графитовый корпус / алюминий днём; цвет части формы — единственный цвет; Inter Tight + JetBrains Mono для кодов паттернов.
+   LAYOUT: шапка трека с цифрами, вкладки, карта во всю ширину; Live — крупный экран для iPad. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e6e2,#151618);--panel:light-dark(#f6f5f2,#1f2023);--line:light-dark(#cfcdc6,#2e3034);
+--ink:light-dark(#18191b,#ecebe7);--mute:light-dark(#6b6c70,#8d8f94);--cell:light-dark(#dcdad4,#26282c);
+--acc:#ef5b3f;--ok:#3f9d7a;
+--t-intro:#5f8ba3;--t-groove:#3f9d7a;--t-build:#c9922a;--t-peak:#e0533d;--t-break:#7d6bc2;--t-var:#3b9cc4;--t-outro:#7f848b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+button:hover{border-color:var(--mute)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select,input,textarea{font-size:16px;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+textarea{width:100%;min-height:90px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+header{padding:14px max(3vw,14px) 0;display:grid;gap:12px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.top h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 auto 0 0;font-weight:600;text-wrap:balance}
+.stats{display:flex;flex-wrap:wrap;gap:6px 26px}
+.stat b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "JetBrains Mono",monospace}.stat span{font-size:13px;color:var(--mute)}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:10px 14px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;font-weight:500}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+main{padding:16px max(3vw,14px) 60px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+h2{font-size:22px;margin:0 0 10px;font-weight:600}h3{font-size:16px;margin:14px 0 8px}
+.hint{font-size:13px;color:var(--mute)}
+/* карта */
+.arr{display:grid;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden}
+.arr .lb{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;align-self:center}
+.arr .grp{grid-column:1/-1;font-weight:600;font-size:13px;padding:8px 0 2px}
+.sh{border:0;border-radius:6px;color:#fff;text-align:left;padding:6px 7px;min-height:52px;display:grid;align-content:start;overflow:hidden}
+.sh b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh small{font-size:12px;opacity:.85;white-space:nowrap}
+.sh.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.en{height:34px;display:flex;align-items:end}.en i{display:block;width:100%;border-radius:3px 3px 0 0;opacity:.75}
+.pc{font-size:12px;text-align:center;color:var(--mute)}
+.c{height:20px;border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0}
+.c.on{background:var(--col)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:10px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* секция */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.tg button{justify-content:start;text-align:left;font-size:14px;min-height:44px;display:flex;gap:8px;align-items:center}
+.tg button.on{background:var(--col,var(--ok));color:#fff;border-color:transparent}
+.tg em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.7}
+.mv{display:grid;grid-template-columns:70px 120px minmax(0,1fr) 70px 70px 44px;gap:6px;margin-bottom:6px}
+.mv button{padding:0}
+.diff{font-size:15px}.diff .p{color:var(--ok)}.diff .m{color:var(--acc)}
+/* таблицы */
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}td.n{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.warn{color:var(--acc)}
+/* live */
+.live{display:grid;gap:14px}
+.now{border-radius:16px;padding:clamp(16px,3vw,32px);color:#fff;display:grid;gap:8px;background:var(--col)}
+.now .nm{font-size:clamp(40px,7vw,84px);line-height:1;font-weight:700}
+.now .meta{font:700 clamp(18px,2.4vw,26px) "JetBrains Mono",monospace;display:flex;flex-wrap:wrap;gap:6px 26px}
+.bar{height:12px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden}.bar i{display:block;height:100%;background:#fff;width:0}
+.cnt{font:700 clamp(56px,10vw,120px)/1 "JetBrains Mono",monospace}
+.strip{display:flex;gap:2px;height:46px;position:relative}.strip button{border:0;border-radius:4px;padding:0 4px;color:#fff;font-size:12px;overflow:hidden;white-space:nowrap;min-height:0}
+.ph{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;pointer-events:none}
+.todo li{margin:4px 0;font-size:17px}
+.gens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mini{display:flex;gap:2px;height:28px;margin:8px 0}.mini i{border-radius:3px}
+.set li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.set li b{margin-right:auto}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:min(640px,94vw);width:100%}
+@media(max-width:700px){.mv{grid-template-columns:60px minmax(0,1fr) 60px 60px 44px}.mv .pp{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="ttl">Карта трека</h1>
+    <label>Сет<select id="selSet"></select></label>
+    <label>Трек<select id="selTrack"></select></label>
+    <button id="undo" title="Отменить (Ctrl+Z)">Отменить</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <nav id="nav">
+    <a href="#map">Карта</a><a href="#section">Секция</a><a href="#song">Song mode</a><a href="#live">Live</a><a href="#gen">Генератор</a><a href="#set">Сет</a><a href="#setup">Настройки</a>
+  </nav>
+</header>
+<main id="main"><p class="hint">Загрузка…</p></main>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const BANKS='ABCDEFGH';
+const TYPES={intro:'Интро',groove:'Грув',build:'Нарастание',peak:'Пик',break:'Брейк',var:'Вариация',outro:'Аутро'};
+const col=t=>`var(--t-${t})`;
+const DEV={dt:'Digitakt II',dn:'Digitone II'};
+const NAMES={dt:['Kick','Clap','Hat закр.','Hat откр.','Rim','Perc 1','Perc 2','Shaker','Ride','Tom','Loop','Vox','Текстура','FX','Noise','Атмо'],
+             dn:['Bass','Sub','Stab','Chord','Pad','Lead','Arp','Seq','Drone','Bell','FM perc','Pluck','Акцент','FX','Атмо','Резерв']};
+// энергия, с которой трек вступает (9 — не играет по умолчанию)
+const LAYERS={dt:[2,3,2,3,3,3,4,2,4,4,3,5,1,4,1,1],dn:[2,3,3,4,1,5,4,3,1,4,3,4,5,4,1,9]};
+const PARAMS=['Filter Freq','Resonance','Env Depth','Decay','Release','Delay Send','Reverb Send','LFO Depth','LFO Speed','Overdrive','Bit Reduction','Sample Start','Tune / Pitch','Level','Pan','Algorithm','Ratio','Harmonics','Feedback','Mix','Swing','Trig probability','Retrig'];
+const STYLES={minimal:'Минимал техно',organic:'Органик техно',exp:'Эксперимент'};
+const TPL={
+ minimal:[['intro',16,1],['groove',32,2],['groove',32,3],['build',16,3],['peak',32,4],['break',16,2],['build',8,3],['peak',32,5],['groove',32,3],['outro',16,1]],
+ organic:[['intro',32,1],['groove',32,2],['var',32,3],['groove',32,3],['break',32,2],['peak',64,4],['var',32,3],['outro',32,1]],
+ exp:[['intro',24,1],['var',20,2],['break',12,1],['groove',36,3],['var',28,4],['peak',24,5],['break',20,2],['outro',24,1]]};
+
+const secs=(bars,bpm)=>bars*240/bpm;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+
+function autoOn(T,type,e){
+  const o={};
+  for(const d of ['dt','dn']){
+    o[d]=T.layers[d].map(l=>l<=e);
+    if(type==='break'){if(d==='dt'){o.dt[0]=o.dt[1]=false;o.dt[12]=o.dt[15]=true}else{o.dn[0]=o.dn[1]=false;o.dn[4]=o.dn[8]=true}}
+    if(type==='build'){if(d==='dt'){o.dt[14]=o.dt[13]=true}else o.dn[1]=false}
+    if(type==='intro'&&d==='dn')o.dn[0]=e>=2;
+  }
+  return o;
+}
+function mkSection(T,type,bars,e,name){return{id:uid(),name:name||TYPES[type],type,bars,energy:e,pat:{dt:'',dn:''},on:autoOn(T,type,e),moves:[],notes:''}}
+function assignPatterns(T){
+  const map={};let n=0;
+  for(const s of T.sections){
+    const k=s.type==='var'?s.id:s.type+':'+s.energy;
+    if(!(k in map))map[k]=++n;
+    const code=BANKS[T.bank%8]+String(((map[k]-1)%16)+1).padStart(2,'0');
+    s.pat={dt:code,dn:code};
+  }
+}
+function suggestMoves(T){
+  for(const s of T.sections){
+    if(s.moves.length)continue;
+    if(s.type==='build')s.moves.push({d:'dn',t:0,p:'Filter Freq',a:'40',b:'90'},{d:'dt',t:14,p:'Level',a:'0',b:'100'});
+    if(s.type==='break')s.moves.push({d:'dn',t:4,p:'Reverb Send',a:'40',b:'90'},{d:'dt',t:12,p:'Delay Send',a:'20',b:'70'});
+    if(s.type==='peak')s.moves.push({d:'dt',t:2,p:'Decay',a:'20',b:'45'});
+    if(s.type==='var')s.moves.push({d:'dn',t:6,p:'Algorithm',a:'',b:'другой'});
+    if(s.type==='outro')s.moves.push({d:'dn',t:0,p:'Filter Freq',a:'90',b:'30'});
+  }
+}
+function generate(T,style,minutes,seed){
+  const r=rng(seed);let tpl=TPL[style].map(x=>[...x]);
+  if(style==='exp'){tpl=[];const n=6+Math.floor(r()*4);const ks=Object.keys(TYPES);for(let i=0;i<n;i++){const t=i===0?'intro':i===n-1?'outro':ks[1+Math.floor(r()*5)];tpl.push([t,[12,16,20,24,28,36][Math.floor(r()*6)],t==='intro'||t==='outro'?1:1+Math.floor(r()*5)])}}
+  else{
+    tpl=tpl.map(([t,b,e])=>[t,Math.max(8,Math.round(b*[0.5,1,1,1,1.5][Math.floor(r()*5)]/8)*8),Math.min(5,Math.max(1,e+(r()<.25?(r()<.5?-1:1):0)))]);
+    if(r()<.4){const i=2+Math.floor(r()*(tpl.length-3));tpl.splice(i,0,['var',16,3])}
+  }
+  const target=Math.round(minutes*T.bpm/4);let guard=0;
+  const sum=()=>tpl.reduce((a,x)=>a+x[1],0);
+  const step=style==='exp'?4:8;
+  while(Math.abs(sum()-target)>=step&&guard++<200){
+    const grow=sum()<target;const cand=tpl.map((x,i)=>i).filter(i=>['groove','peak','var'].includes(tpl[i][0])&&(grow||tpl[i][1]>step));
+    const i=cand.length?cand[Math.floor(r()*cand.length)]:1;tpl[i][1]+=grow?step:-step;
+  }
+  return tpl.map(([t,b,e])=>mkSection(T,t,b,e));
+}
+function newTrack(name,style,bpm,bank){return{id:uid(),name,style,bpm,key:'',patLen:64,bank,names:structuredClone(NAMES),layers:structuredClone(LAYERS),sections:[]}}
+function demo(){
+  const a=newTrack('Тёплая пыль','minimal',128,0);a.key='F минор';a.sections=generate(a,'minimal',7,11);
+  const b=newTrack('Мох','organic',122,1);b.key='A минор';b.sections=generate(b,'organic',8,5);
+  for(const t of [a,b]){assignPatterns(t);suggestMoves(t)}
+  a.sections[0].notes='Начать с текстуры и хэта, кик на 9-м такте.';
+  return{v:1,sets:[{id:uid(),name:'Сет · пример',tracks:[a,b]}],si:0,ti:0,cfg:{lenStep:16,mute:94,dtCh:1,dnCh:1,pcDt:true,pcDn:true,muteOut:true},t:Date.now()};
+}
+
+// ---------- состояние и хранение ----------
+let S,hist=[],selId=null,db=null,dbDoc=null,saveT=null;
+const LS='elektron-song-map-v1';
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.sets)S=demo();
+const set=()=>S.sets[S.si]||S.sets[0];
+const cur=()=>set().tracks[S.ti]||set().tracks[0];
+function commit(snapshot=true){
+  if(snapshot){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
+  S.t=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(saveRemote,1200);
+}
+function change(fn){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();fn();commit(false);render()}
+async function saveRemote(){if(!dbDoc)return;try{await dbDoc.set({json:JSON.stringify(S),t:S.t});note('Сохранено в облаке')}catch(e){}}
+(async()=>{
+  try{
+    const user=await window.claude?.use?.('user');db=await window.claude?.use?.('db');
+    if(!db||!user)return;const id=await user.id();if(!id)return;
+    dbDoc=db.collection('data/users/'+id).doc('state');
+    const snap=await dbDoc.get();const d=snap&&(snap.data?snap.data():snap);
+    if(d&&d.json&&d.t>(S.t||0)){S=JSON.parse(d.json);render();note('Загружено из облака')}
+    else saveRemote();
+  }catch(e){}
+})();
+function note(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(note.t);note.t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+// ---------- шапка ----------
+function renderHead(){
+  const T=cur();
+  $('#selSet').innerHTML=S.sets.map((s,i)=>`<option value="${i}"${i==S.si?' selected':''}>${esc(s.name)}</option>`).join('');
+  $('#selTrack').innerHTML=set().tracks.map((t,i)=>`<option value="${i}"${i==S.ti?' selected':''}>${i+1}. ${esc(t.name)}</option>`).join('');
+  if(!T){$('#ttl').textContent='Пустой сет';$('#stats').innerHTML='';return}
+  $('#ttl').textContent=T.name;
+  const bars=T.sections.reduce((a,s)=>a+s.bars,0);
+  const pats=new Set(T.sections.map(s=>s.pat.dt)).size;
+  $('#stats').innerHTML=[[fmt(secs(bars,T.bpm)),'длина'],[bars,'тактов'],[T.bpm,'BPM'],[T.sections.length,'частей'],[pats+' · банк '+BANKS[T.bank%8],'паттернов'],[esc(STYLES[T.style]||''),esc(T.key||'тональность не задана')]]
+    .map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+// ---------- карта ----------
+function renderMap(){
+  const T=cur();if(!T.sections.length)return`<div class="card"><h2>В треке пока нет частей</h2><p>Сгенерируйте форму во вкладке «Генератор» или добавьте часть вручную.</p><button class="pri" data-act="addsec">Добавить часть</button></div>`;
+  const cols='minmax(70px,120px) '+T.sections.map(s=>`minmax(0,${s.bars}fr)`).join(' ');
+  let t=0;const head=T.sections.map((s,i)=>{const st=fmt(secs(t,T.bpm));t+=s.bars;
+    return`<button class="sh${s.id===selId?' sel':''}" style="background:${col(s.type)}" data-sel="${s.id}" title="${esc(s.name)}"><b>${esc(s.name)}</b><small>${s.bars} т · ${st}</small></button>`}).join('');
+  const en=T.sections.map(s=>`<div class="en"><i style="height:${s.energy*20}%;background:${col(s.type)}"></i></div>`).join('');
+  const pc=d=>T.sections.map(s=>`<div class="pc mono">${esc(s.pat[d])}</div>`).join('');
+  const rows=d=>T.names[d].map((n,ti)=>`<div class="lb">${ti+1} ${esc(n)}</div>`+T.sections.map(s=>`<button class="c${s.on[d][ti]?' on':''}" style="--col:${col(s.type)}" data-cell="${s.id}|${d}|${ti}" aria-label="${esc(n)} в части ${esc(s.name)}"></button>`).join('')).join('');
+  return`<div class="row" style="margin-bottom:10px"><button data-act="addsec">+ часть</button><button data-act="autoall">Авто-мьюты по энергии</button><button data-act="pats">Перераздать паттерны</button><span class="hint">Нажмите на клетку, чтобы включить или заглушить трек в части. Нажмите на заголовок части, чтобы её редактировать.</span></div>
+  <div style="overflow-x:auto"><div class="arr" style="grid-template-columns:${cols};min-width:${Math.max(560,T.sections.length*56)}px">
+   <div class="lb">Часть</div>${head}<div class="lb">Энергия</div>${en}
+   <div class="lb">DT паттерн</div>${pc('dt')}<div class="lb">DN паттерн</div>${pc('dn')}
+   <div class="grp">${DEV.dt}</div>${rows('dt')}<div class="grp">${DEV.dn}</div>${rows('dn')}
+  </div></div>
+  <div class="legend">${Object.entries(TYPES).map(([k,v])=>`<span><i style="background:${col(k)}"></i>${v}</span>`).join('')}</div>`;
+}
+
+// ---------- секция ----------
+function diffText(T,i){
+  const s=T.sections[i],p=T.sections[i-1];if(!p)return{plus:[],minus:[]};
+  const plus=[],minus=[];
+  for(const d of ['dt','dn'])s.on[d].forEach((v,ti)=>{if(v&&!p.on[d][ti])plus.push(d.toUpperCase()+' '+(ti+1)+' '+T.names[d][ti]);if(!v&&p.on[d][ti])minus.push(d.toUpperCase()+' '+(ti+1)+' '+T.names[d][ti])});
+  return{plus,minus};
+}
+function renderSection(){
+  const T=cur();const i=Math.max(0,T.sections.findIndex(s=>s.id===selId));const s=T.sections[i];
+  if(!s)return renderMap();selId=s.id;
+  const df=diffText(T,i);
+  const tg=d=>`<div class="tg">${T.names[d].map((n,ti)=>`<button class="${s.on[d][ti]?'on':''}" style="--col:${col(s.type)}" data-tog="${d}|${ti}"><em>${ti+1}</em>${esc(n)}</button>`).join('')}</div>`;
+  const opt=(arr,v)=>arr.map((x,k)=>`<option value="${k}"${k==v?' selected':''}>${esc(x)}</option>`).join('');
+  const mv=s.moves.map((m,k)=>`<div class="mv"><select data-mv="${k}|d"><option value="dt"${m.d==='dt'?' selected':''}>DT</option><option value="dn"${m.d==='dn'?' selected':''}>DN</option></select>
+    <select data-mv="${k}|t">${opt(T.names[m.d].map((n,ti)=>(ti+1)+' '+n),m.t)}</select>
+    <input class="pp" list="params" data-mv="${k}|p" value="${esc(m.p)}" placeholder="Параметр"><input data-mv="${k}|a" value="${esc(m.a)}" placeholder="с"><input data-mv="${k}|b" value="${esc(m.b)}" placeholder="до"><button data-mvdel="${k}" aria-label="Удалить">×</button></div>`).join('');
+  return`<div class="row" style="margin-bottom:12px"><button data-nav="-1" ${i?'':'disabled'}>← пред.</button><span class="mono">${i+1} / ${T.sections.length}</span><button data-nav="1" ${i<T.sections.length-1?'':'disabled'}>след. →</button>
+    <button data-act="dup">Дублировать</button><button data-act="left">Сдвинуть влево</button><button data-act="right">Вправо</button><button data-act="del">Удалить часть</button></div>
+  <div class="grid2"><div class="card" style="border-top:6px solid ${col(s.type)}">
+   <div class="row"><label style="flex:2">Название<input data-f="name" value="${esc(s.name)}"></label>
+   <label>Тип<select data-f="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v}</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:8px"><label>Такты<input type="number" min="1" max="512" data-f="bars" value="${s.bars}" style="width:90px"></label>
+   <label>Энергия 1–5<input type="number" min="1" max="5" data-f="energy" value="${s.energy}" style="width:80px"></label>
+   <label>DT паттерн<input data-f="pat.dt" value="${esc(s.pat.dt)}" style="width:80px" class="mono"></label>
+   <label>DN паттерн<input data-f="pat.dn" value="${esc(s.pat.dn)}" style="width:80px" class="mono"></label></div>
+   <p class="hint">${fmt(secs(s.bars,T.bpm))} · ${s.bars*16} шагов · повторов паттерна длиной ${T.patLen}: ${+(s.bars*16/T.patLen).toFixed(2)}</p>
+   <h3>Что меняется на входе в часть</h3>
+   <div class="diff">${i===0?'<span class="hint">Первая часть: стартовое состояние.</span>':(df.plus.length||df.minus.length)?`${df.plus.map(x=>`<div class="p">+ ${esc(x)}</div>`).join('')}${df.minus.map(x=>`<div class="m">− ${esc(x)}</div>`).join('')}`:'<span class="hint">Мьюты не меняются.</span>'}</div>
+   <h3>Заметки</h3><textarea data-f="notes" placeholder="Что крутить, на что обратить внимание">${esc(s.notes)}</textarea>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Движения ручками</h3>${mv||'<p class="hint">Пока нет. Добавьте, какой параметр и куда вести в этой части.</p>'}
+   <button data-act="addmv">+ движение</button><datalist id="params">${PARAMS.map(p=>`<option value="${p}">`).join('')}</datalist></div></div>
+  <div class="card" style="margin-top:14px"><div class="row"><h3 style="margin:0 auto 0 0">${DEV.dt}: что звучит</h3><button data-act="autoone">Авто по энергии</button></div>${tg('dt')}
+  <h3>${DEV.dn}: что звучит</h3>${tg('dn')}</div>`;
+}
+
+// ---------- song mode ----------
+function songText(T,d){return T.sections.map((s,i)=>{const r=s.bars*16/T.patLen;return`${i+1}. ${s.pat[d]}  x${+r.toFixed(2)}  ${s.name}`}).join('\n')}
+function renderSong(){
+  const T=cur();
+  const tb=d=>`<div class="card"><div class="row"><h2 style="margin:0 auto 0 0">${DEV[d]}</h2><button data-copy="${d}">Копировать список</button></div>
+  <table class="stack"><thead><tr><th>Ряд</th><th>Паттерн</th><th>Повторы</th><th>Длина</th><th>BPM</th><th>Часть</th></tr></thead><tbody>
+  ${T.sections.map((s,i)=>{const r=s.bars*16/T.patLen;const bad=r%1!==0;return`<tr><td class="n">${i+1}</td><td class="mono"><b>${esc(s.pat[d])}</b></td><td class="n${bad?' warn':''}">${bad?r.toFixed(2)+' ⚠':r}</td><td class="n">${T.patLen}</td><td class="n">${T.bpm}</td><td>${esc(s.name)}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+  return`<div class="card" style="margin-bottom:14px"><div class="row"><label>Длина паттерна, шагов<select data-tf="patLen">${[16,32,48,64,96,128].map(n=>`<option${n==T.patLen?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label>Банк трека<select data-tf="bank">${[...BANKS].map((b,k)=>`<option value="${k}"${k==T.bank?' selected':''}>${b}</option>`).join('')}</select></label><button data-act="pats">Перераздать паттерны</button></div>
+  <p class="hint">Таблица — то, что вы набираете в режиме Song на каждой машине: один ряд на часть формы. «Повторы» = такты × 16 / длина паттерна при масштабе 1/16. ⚠ значит, что часть не делится на длину паттерна ровно: поменяйте такты или длину. Одинаковые части с одинаковой энергией получают один паттерн, поэтому их удобно копировать на машине (Copy/Paste паттерна) и менять только мьюты. Сверьте названия полей Song mode со своей версией прошивки.</p></div>
+  <div class="grid2">${tb('dt')}${tb('dn')}</div>`;
+}
+
+// ---------- live ----------
+const L={pos:0,playing:false,src:'int',last:0,ticks:0,idx:-1,pcSent:-1};
+function bounds(T){let t=0;return T.sections.map(s=>{const b=[t,t+s.bars];t+=s.bars;return b})}
+function renderLive(){
+  const T=cur();if(!T.sections.length)return renderMap();
+  const total=T.sections.reduce((a,s)=>a+s.bars,0);
+  return`<div class="live"><div class="row"><button class="pri" data-act="play" id="playBtn">${L.playing?'Стоп':'Старт'}</button><button data-act="rew">В начало</button>
+   <button data-act="lprev">← часть</button><button data-act="lnext">часть →</button>
+   <label>Источник времени<select id="src"><option value="int"${L.src==='int'?' selected':''}>Внутренние часы (${T.bpm} BPM)</option><option value="midi"${L.src==='midi'?' selected':''}>MIDI clock с машины</option></select></label>
+   <span class="hint" id="midiState">${midiInfo()}</span></div>
+   <div class="strip" id="strip">${T.sections.map((s,i)=>`<button style="flex:${s.bars};background:${col(s.type)}" data-jump="${i}">${esc(s.name)}</button>`).join('')}<div class="ph" id="ph"></div></div>
+   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+    <div class="now" id="now"></div>
+    <div class="card"><div class="hint">До следующей части, тактов</div><div class="cnt" id="cnt">–</div><div class="hint" id="clock"></div><h3 id="nextT"></h3><ul class="todo" id="todo"></ul></div>
+   </div><p class="hint">Пробел — старт/стоп, стрелки — переход по частям. Всего ${total} тактов, ${fmt(secs(total,T.bpm))}.</p></div>`;
+}
+function liveUpdate(force){
+  if(location.hash!=='#live')return;const T=cur();const B=bounds(T);if(!B.length||!$('#now'))return;
+  const total=B[B.length-1][1];if(L.pos>=total){L.pos=total-0.001;if(L.src==='int')L.playing=false}
+  let i=B.findIndex(b=>L.pos>=b[0]&&L.pos<b[1]);if(i<0)i=0;
+  const s=T.sections[i],b=B[i];
+  if(i!==L.idx||force){
+    if(L.idx>=0&&i!==L.idx&&L.playing)onEnter(T,i);
+    L.idx=i;const n=T.sections[i+1];const df=n?diffText(T,i+1):null;
+    $('#now').style.setProperty('--col',col(s.type));
+    $('#now').innerHTML=`<div>${i+1} / ${T.sections.length} · ${TYPES[s.type]} · энергия ${s.energy}</div><div class="nm">${esc(s.name)}</div>
+     <div class="meta"><span>DT ${esc(s.pat.dt)}</span><span>DN ${esc(s.pat.dn)}</span><span id="barN"></span></div><div class="bar"><i id="prog"></i></div>
+     ${s.moves.map(m=>`<div>↻ ${m.d.toUpperCase()} ${m.t+1} ${esc(T.names[m.d][m.t])} · ${esc(m.p)} ${esc(m.a)} → ${esc(m.b)}</div>`).join('')}${s.notes?`<div>✎ ${esc(s.notes)}</div>`:''}`;
+    $('#nextT').textContent=n?`Дальше: ${n.name} (${n.bars} т)`:'Дальше: конец трека';
+    $('#todo').innerHTML=n?[(n.pat.dt!==s.pat.dt?`<li>DT: паттерн <b class="mono">${esc(n.pat.dt)}</b></li>`:''),(n.pat.dn!==s.pat.dn?`<li>DN: паттерн <b class="mono">${esc(n.pat.dn)}</b></li>`:''),...df.plus.map(x=>`<li style="color:var(--ok)">+ включить ${esc(x)}</li>`),...df.minus.map(x=>`<li style="color:var(--acc)">− заглушить ${esc(x)}</li>`)].join('')||'<li class="hint">Ничего не меняется</li>':'';
+  }
+  const inBar=L.pos-b[0];
+  $('#prog').style.width=(inBar/s.bars*100)+'%';$('#barN').textContent=`такт ${Math.floor(inBar)+1}/${s.bars}`;
+  $('#cnt').textContent=Math.ceil(b[1]-L.pos);
+  $('#clock').textContent=`${fmt(secs(L.pos,T.bpm))} из ${fmt(secs(total,T.bpm))}`;
+  $('#ph').style.left=`calc(${L.pos/total*100}% - 1px)`;
+  // смена паттерна заранее: за 1 такт до границы
+  if(L.playing&&i+1<T.sections.length&&b[1]-L.pos<=1&&L.pcSent!==i+1){L.pcSent=i+1;sendPC(T.sections[i+1])}
+}
+function loop(now){
+  if(L.playing&&L.src==='int'){L.pos+=(now-L.last)/1000*cur().bpm/240}
+  L.last=now;liveUpdate();requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- MIDI ----------
+let MA=null;
+function midiInfo(){if(!('requestMIDIAccess' in navigator))return'MIDI недоступен в этом браузере';if(!MA)return'MIDI не подключён (вкладка «Настройки»)';return'MIDI подключён'}
+async function midiConnect(){
+  try{MA=await navigator.requestMIDIAccess({sysex:false});MA.onstatechange=()=>{if(location.hash==='#setup')render()};hookIn();note('MIDI подключён');render()}
+  catch(e){note('Браузер не дал доступ к MIDI');$('#midiErr')&&($('#midiErr').textContent='Нет доступа к MIDI. В окне claude.ai и на iPad это нормально: для USB откройте файл tools/elektron-song-map/index.html в Chrome или Edge на компьютере.')}
+}
+const outs=()=>MA?[...MA.outputs.values()]:[];const ins=()=>MA?[...MA.inputs.values()]:[];
+const outBy=id=>outs().find(o=>o.id===id);
+function hookIn(){for(const i of ins())i.onmidimessage=i.id===S.cfg.clockIn?onMidi:null}
+function onMidi(e){
+  if(L.src!=='midi')return;const st=e.data[0];
+  if(st===0xFA){L.ticks=0;L.pos=0;L.playing=true;L.idx=-1;L.pcSent=-1}
+  else if(st===0xFB)L.playing=true;else if(st===0xFC)L.playing=false;
+  else if(st===0xF8&&L.playing){L.ticks++;L.pos=L.ticks/96}
+}
+function sendPC(s){
+  const c=S.cfg;for(const d of ['dt','dn']){if(!c['pc'+(d==='dt'?'Dt':'Dn')])continue;const o=outBy(c[d+'Out']);if(!o)continue;
+    const code=s.pat[d]||'';const bank=BANKS.indexOf(code[0]);const n=parseInt(code.slice(1),10);if(bank<0||!n)continue;
+    o.send([0xC0+((c[d+'Ch']||1)-1),bank*16+n-1])}
+}
+function onEnter(T,i){
+  if(!S.cfg.muteOut)return;const s=T.sections[i];
+  for(const d of ['dt','dn']){const o=outBy(S.cfg[d+'Out']);if(!o)continue;s.on[d].forEach((v,ti)=>o.send([0xB0+ti,S.cfg.mute||94,v?0:127]))}
+}
+
+// ---------- генератор ----------
+let G={style:'minimal',min:7,seed:1,vars:[]};
+function renderGen(){
+  const T=cur();if(!G.vars.length)regen(false);
+  return`<div class="card" style="margin-bottom:14px"><div class="row"><label>Стиль<select id="gStyle">${Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${k===G.style?' selected':''}>${v}</option>`).join('')}</select></label>
+   <label>Длина, мин<input id="gMin" type="number" min="2" max="20" step="0.5" value="${G.min}" style="width:90px"></label>
+   <label>BPM трека<input data-tf="bpm" type="number" min="60" max="200" value="${T.bpm}" style="width:90px"></label>
+   <button class="pri" data-act="regen">Новые варианты</button></div>
+   <p class="hint">Генератор строит форму из частей, подгоняет такты под длину, раздаёт мьюты по энергии (каждому треку задан порог вступления во вкладке «Настройки») и паттерны из банка трека. Выбранный вариант заменит части текущего трека «${esc(T.name)}» — это можно отменить.</p></div>
+  <div class="gens">${G.vars.map((v,k)=>{const bars=v.reduce((a,s)=>a+s.bars,0);return`<div class="card"><b>Вариант ${k+1}</b> <span class="hint">${fmt(secs(bars,T.bpm))} · ${bars} т · ${v.length} частей</span>
+   <div class="mini">${v.map(s=>`<i style="flex:${s.bars};background:${col(s.type)};opacity:${.45+s.energy*.11}" title="${esc(s.name)}"></i>`).join('')}</div>
+   <div class="hint">${v.map(s=>`${esc(s.name)} ${s.bars}`).join(' → ')}</div><button style="margin-top:10px" data-apply="${k}">Взять этот</button></div>`}).join('')}</div>`;
+}
+function regen(r=true){const T=cur();G.vars=[0,1,2].map(k=>generate(T,G.style,G.min,G.seed*7+k*131));G.seed++;if(r)render()}
+
+// ---------- сет ----------
+function renderSet(){
+  const st=set();let tot=0;
+  const li=st.tracks.map((t,i)=>{const b=t.sections.reduce((a,s)=>a+s.bars,0);const sc=secs(b,t.bpm);tot+=sc;
+   return`<li><span class="mono">${i+1}</span><b>${esc(t.name)}</b><span>${esc(STYLES[t.style]||'')}</span><span class="mono">${t.bpm} BPM</span><span class="mono">банк ${BANKS[t.bank%8]}</span><span class="mono">${fmt(sc)}</span>
+   <button data-open="${i}">Открыть</button><button data-up="${i}" ${i?'':'disabled'}>↑</button><button data-tdel="${i}">Удалить</button></li>`}).join('');
+  return`<div class="grid2"><div class="card"><div class="row"><label style="flex:1">Название сета<input data-sf="name" value="${esc(st.name)}"></label><button data-act="newset">Новый сет</button></div>
+   <ul class="set" style="list-style:none;padding:0">${li||'<li class="hint">В сете нет треков</li>'}</ul><p><b class="mono">${fmt(tot)}</b> <span class="hint">общая длина сета · ${st.tracks.length} треков</span></p></div>
+   <div class="card"><h2>Новый трек</h2><div class="row"><label style="flex:1">Название<input id="nName" placeholder="Например, Туман"></label>
+   <label>Стиль<select id="nStyle">${Object.entries(STYLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+   <label>BPM<input id="nBpm" type="number" value="126" style="width:90px"></label><button class="pri" data-act="newtrack">Создать</button></div>
+   <p class="hint">Каждый трек получает свой банк паттернов (трек 1 — A, трек 2 — B …): в одном проекте Digitakt/Digitone помещается 8 треков сета, и переключение между ними — просто смена банка.</p>
+   <h3>Трек</h3><div class="row"><label style="flex:1">Название<input data-tf="name" value="${esc(cur()?.name||'')}"></label><label>Тональность<input data-tf="key" value="${esc(cur()?.key||'')}" style="width:130px"></label><button data-act="duptrack">Дублировать трек</button></div></div></div>`;
+}
+
+// ---------- настройки ----------
+function renderSetup(){
+  const T=cur(),c=S.cfg;
+  const sel=(k,list)=>`<select data-cfg="${k}"><option value="">—</option>${list.map(o=>`<option value="${esc(o.id)}"${o.id===c[k]?' selected':''}>${esc(o.name)}</option>`).join('')}</select>`;
+  const lay=d=>`<table><thead><tr><th>#</th><th>Имя трека</th><th>Вступает с энергии</th></tr></thead><tbody>${T.names[d].map((n,i)=>`<tr><td class="n">${i+1}</td><td><input data-nm="${d}|${i}" value="${esc(n)}"></td><td><select data-ly="${d}|${i}">${[1,2,3,4,5,9].map(v=>`<option value="${v}"${v==T.layers[d][i]?' selected':''}>${v===9?'не играет':v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
+  return`<div class="grid2"><div class="card"><h2>USB / MIDI</h2>
+   <p class="hint">Работает в Chrome или Edge на компьютере, когда страница открыта как файл, а не внутри claude.ai. Safari на iPad Web MIDI не поддерживает — там это карта.</p>
+   <button class="pri" data-act="midi">Подключить MIDI</button> <span id="midiErr" class="hint">${midiInfo()}</span>
+   <div class="row" style="margin-top:10px"><label>Выход на Digitakt II${sel('dtOut',outs())}</label><label>Канал смены паттерна<input type="number" min="1" max="16" data-cfg="dtCh" value="${c.dtCh}" style="width:70px"></label></div>
+   <div class="row" style="margin-top:8px"><label>Выход на Digitone II${sel('dnOut',outs())}</label><label>Канал смены паттерна<input type="number" min="1" max="16" data-cfg="dnCh" value="${c.dnCh}" style="width:70px"></label></div>
+   <div class="row" style="margin-top:8px"><label>Вход MIDI clock${sel('clockIn',ins())}</label><label>CC мьюта<input type="number" min="0" max="127" data-cfg="mute" value="${c.mute}" style="width:70px"></label></div>
+   <div class="row" style="margin-top:8px"><label><span><input type="checkbox" data-cfgc="pcDt"${c.pcDt?' checked':''}> Слать Program Change на DT</span></label><label><span><input type="checkbox" data-cfgc="pcDn"${c.pcDn?' checked':''}> на DN</span></label><label><span><input type="checkbox" data-cfgc="muteOut"${c.muteOut?' checked':''}> Слать мьюты</span></label></div>
+   <p class="hint">Во вкладке Live при игре: за такт до новой части уходит Program Change (A01 = 0, B01 = 16 …), на входе в часть — мьюты CC по каналам треков 1–16. На машине включите приём Program Change и CC (Settings › MIDI config) и задайте каналы треков 1–16. Номер CC мьюта сверьте с таблицей MIDI вашей прошивки.</p>
+   <h3>Перенос между компьютером и iPad</h3><div class="row"><button data-act="exp">Копировать JSON</button><button data-act="dl">Скачать файл</button><label>Загрузить файл<input type="file" id="imp" accept=".json,application/json"></label><button data-act="paste">Вставить JSON</button><button data-act="reset">Сбросить к примеру</button></div>
+   <p class="hint">Внутри claude.ai данные синхронизируются между вашими устройствами сами. Файл нужен, чтобы перенести проект в локальную версию для USB.</p></div>
+   <div class="card"><h2>Треки машин для «${esc(T.name)}»</h2><p class="hint">Порог энергии решает, в каких частях трек включён при авто-раскладке.</p><h3>${DEV.dt}</h3>${lay('dt')}<h3>${DEV.dn}</h3>${lay('dn')}</div></div>`;
+}
+
+// ---------- рендер ----------
+const VIEWS={map:renderMap,section:renderSection,song:renderSong,live:renderLive,gen:renderGen,set:renderSet,setup:renderSetup};
+function render(){
+  const v=(location.hash||'#map').slice(1);const view=VIEWS[v]?v:'map';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+view));
+  renderHead();
+  if(!cur()){$('#main').innerHTML=renderSet();return}
+  $('#main').innerHTML=VIEWS[view]();
+  if(view==='live')liveUpdate(true);
+}
+window.addEventListener('hashchange',()=>{L.idx=-1;render()});
+
+// ---------- события ----------
+const sec=id=>cur().sections.find(s=>s.id===id);
+function go(h){if(location.hash===h)render();else location.hash=h}
+$('#selSet').onchange=e=>{S.si=+e.target.value;S.ti=0;selId=null;G.vars=[];commit(false);render()};
+$('#selTrack').onchange=e=>{S.ti=+e.target.value;selId=null;G.vars=[];L.pos=0;commit(false);render()};
+$('#undo').onclick=undo;
+function undo(){const p=hist.pop();if(!p)return note('Нечего отменять');S=JSON.parse(p);commit(false);render();note('Отменено')}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}
+  if(location.hash==='#live'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){
+    if(e.key===' '){e.preventDefault();act('play')}if(e.key==='ArrowRight')act('lnext');if(e.key==='ArrowLeft')act('lprev')}
+});
+function act(a){
+  const T=cur();const i=T.sections.findIndex(s=>s.id===selId);
+  ({
+   addsec:()=>change(()=>{const s=mkSection(T,'groove',16,3);s.pat={dt:BANKS[T.bank%8]+'01',dn:BANKS[T.bank%8]+'01'};T.sections.splice(i<0?T.sections.length:i+1,0,s);selId=s.id}),
+   autoall:()=>change(()=>T.sections.forEach(s=>s.on=autoOn(T,s.type,s.energy))),
+   autoone:()=>change(()=>{const s=sec(selId);s.on=autoOn(T,s.type,s.energy)}),
+   pats:()=>change(()=>assignPatterns(T)),
+   dup:()=>change(()=>{const s=structuredClone(T.sections[i]);s.id=uid();s.name+=' 2';T.sections.splice(i+1,0,s);selId=s.id}),
+   left:()=>i>0&&change(()=>T.sections.splice(i-1,0,T.sections.splice(i,1)[0])),
+   right:()=>i<T.sections.length-1&&change(()=>T.sections.splice(i+1,0,T.sections.splice(i,1)[0])),
+   del:()=>change(()=>{T.sections.splice(i,1);selId=(T.sections[i]||T.sections[i-1]||{}).id;if(!T.sections.length)location.hash='#map'}),
+   addmv:()=>change(()=>sec(selId).moves.push({d:'dn',t:0,p:'Filter Freq',a:'',b:''})),
+   play:()=>{if(L.src==='midi')return note('Старт/стоп — с машины');L.playing=!L.playing;L.last=performance.now();if(L.playing)L.pcSent=-1;const b=$('#playBtn');if(b)b.textContent=L.playing?'Стоп':'Старт'},
+   rew:()=>{L.pos=0;L.ticks=0;L.idx=-1;L.pcSent=-1;liveUpdate(true)},
+   lnext:()=>{const B=bounds(T);const k=B.findIndex(b=>L.pos<b[1]);if(B[k+1]){L.pos=B[k+1][0];L.ticks=L.pos*96}},
+   lprev:()=>{const B=bounds(T);const k=B.findIndex(b=>L.pos<b[1]);const b=B[Math.max(0,L.pos-B[k][0]<1?k-1:k)];L.pos=b[0];L.ticks=L.pos*96},
+   regen:()=>regen(),
+   newtrack:()=>{const n=$('#nName').value.trim()||'Новый трек';change(()=>{const t=newTrack(n,$('#nStyle').value,+$('#nBpm').value||126,set().tracks.length%8);t.sections=generate(t,t.style,7,Date.now()%9999);assignPatterns(t);suggestMoves(t);set().tracks.push(t);S.ti=set().tracks.length-1;selId=null;G.vars=[]});go('#map')},
+   duptrack:()=>change(()=>{const t=structuredClone(T);t.id=uid();t.name+=' (копия)';t.bank=set().tracks.length%8;assignPatterns(t);set().tracks.push(t);S.ti=set().tracks.length-1}),
+   newset:()=>change(()=>{S.sets.push({id:uid(),name:'Новый сет',tracks:[newTrack('Трек 1','minimal',126,0)]});S.si=S.sets.length-1;S.ti=0}),
+   midi:midiConnect,
+   exp:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));note('JSON скопирован')}catch(e){showJson()}},
+   dl:async()=>{try{const d=await window.claude?.use?.('downloads');if(d){await d.save({filename:'elektron-song-map.json',data:JSON.stringify(S,null,1)});return}
+     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='elektron-song-map.json';a.click()}catch(e){showJson()}},
+   paste:()=>{const d=$('#dlg');d.innerHTML=`<h2>Вставьте JSON проекта</h2><textarea id="pj" style="min-height:200px"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="pjOk">Загрузить</button><button id="pjNo">Отмена</button></div>`;d.showModal();
+     $('#pjNo').onclick=()=>d.close();$('#pjOk').onclick=()=>{try{loadJson($('#pj').value);d.close()}catch(e){note('Это не похоже на проект')}}},
+   reset:()=>{const d=$('#dlg');d.innerHTML=`<h2>Сбросить всё к примеру?</h2><p>Текущие сеты заменятся примером. Отменить можно кнопкой «Отменить».</p><div class="row"><button class="pri" id="rOk">Сбросить</button><button id="rNo">Отмена</button></div>`;d.showModal();
+     $('#rNo').onclick=()=>d.close();$('#rOk').onclick=()=>{d.close();change(()=>{const k=S.cfg;S=demo();S.cfg=k})}},
+  })[a]?.();
+}
+function showJson(){const d=$('#dlg');d.innerHTML=`<h2>JSON проекта</h2><p class="hint">Выделите и скопируйте.</p><textarea style="min-height:240px" readonly>${esc(JSON.stringify(S))}</textarea><button id="jx">Закрыть</button>`;d.showModal();$('#jx').onclick=()=>d.close()}
+function loadJson(txt){const o=JSON.parse(txt);if(!o.sets)throw 0;change(()=>{o.cfg=Object.assign(S.cfg,o.cfg||{});S=o;S.si=0;S.ti=0});note('Проект загружен')}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-sel]');if(!b)return;const d=b.dataset;const T=cur();
+  if(d.act)return act(d.act);
+  if(d.sel){selId=d.sel;go('#section');return}
+  if(d.cell){const[id,dv,ti]=d.cell.split('|');change(()=>{const s=sec(id);s.on[dv][ti]=!s.on[dv][ti]});return}
+  if(d.tog){const[dv,ti]=d.tog.split('|');change(()=>{const s=sec(selId);s.on[dv][ti]=!s.on[dv][ti]});return}
+  if(d.nav){const i=T.sections.findIndex(s=>s.id===selId)+ +d.nav;if(T.sections[i]){selId=T.sections[i].id;render()}return}
+  if(d.mvdel){change(()=>sec(selId).moves.splice(+d.mvdel,1));return}
+  if(d.jump){L.pos=bounds(T)[+d.jump][0];L.ticks=L.pos*96;return}
+  if(d.apply){change(()=>{T.sections=structuredClone(G.vars[+d.apply]);assignPatterns(T);suggestMoves(T);T.style=G.style;selId=null});go('#map');note('Форма применена');return}
+  if(d.open){S.ti=+d.open;selId=null;commit(false);go('#map');return}
+  if(d.up){const k=+d.up;change(()=>{const a=set().tracks;a.splice(k-1,0,a.splice(k,1)[0])});return}
+  if(d.tdel){const k=+d.tdel;change(()=>{set().tracks.splice(k,1);S.ti=0});return}
+  if(d.copy){const txt=songText(T,d.copy);navigator.clipboard.writeText(txt).then(()=>note('Скопировано'),()=>{const g=$('#dlg');g.innerHTML=`<textarea readonly style="min-height:240px">${esc(txt)}</textarea><button id="jx">Закрыть</button>`;g.showModal();$('#jx').onclick=()=>g.close()});return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset,T=cur();
+  if(t.id==='src'){L.src=t.value;L.playing=false;return}
+  if(t.id==='gStyle'){G.style=t.value;regen();return}
+  if(t.id==='gMin'){G.min=+t.value||7;regen();return}
+  if(t.id==='imp'){const f=t.files[0];if(f)f.text().then(loadJson).catch(()=>note('Не удалось прочитать файл'));return}
+  if(d.f){change(()=>{const s=sec(selId);let v=t.value;if(d.f==='bars')v=Math.max(1,Math.min(512,+v||16));if(d.f==='energy')v=Math.max(1,Math.min(5,+v||3));
+    if(d.f.startsWith('pat.'))s.pat[d.f.slice(4)]=v.toUpperCase();else s[d.f]=v});return}
+  if(d.mv){const[k,f]=d.mv.split('|');change(()=>{const m=sec(selId).moves[+k];m[f]=f==='t'?+t.value:t.value;if(f==='d')m.t=0});return}
+  if(d.tf){change(()=>{T[d.tf]=['bpm','patLen','bank'].includes(d.tf)?+t.value:t.value;if(d.tf==='bank')assignPatterns(T)});return}
+  if(d.sf){change(()=>set()[d.sf]=t.value);return}
+  if(d.nm){const[dv,i]=d.nm.split('|');change(()=>T.names[dv][i]=t.value);return}
+  if(d.ly){const[dv,i]=d.ly.split('|');change(()=>T.layers[dv][i]=+t.value);return}
+  if(d.cfg){S.cfg[d.cfg]=t.type==='number'?+t.value:t.value;commit(false);if(d.cfg==='clockIn')hookIn();return}
+  if(d.cfgc){S.cfg[d.cfgc]=t.checked;commit(false);return}
+});
+render();
+}
+</script>
+</body>
+</html>
