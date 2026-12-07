@@ -35,12 +35,17 @@ h1 input{font:inherit;border:0;background:none;padding:0;min-height:0;width:100%
 .sum{color:var(--mute);font-size:15px;margin-left:auto;white-space:nowrap}
 .form{overflow-x:auto;padding:6px 0}
 .formIn{min-width:var(--mw)}
-.fig{position:relative;height:80px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig{position:relative;height:96px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cubes{display:flex;gap:4px;position:relative}
 .cube{flex:var(--f) 1 0;min-width:88px;border:0;border-radius:12px;padding:12px 10px;min-height:96px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--col);transition:transform .15s}
 .cube:hover{transform:translateY(-2px)}
 .cube.sel{outline:3px solid var(--ink);outline-offset:2px}
 .cube b{font-size:15px;line-height:1.2;font-weight:600}.cube small{font-size:13px;opacity:.85}
+.norm{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;font-size:14px}
+.norm button.more{min-height:32px;padding:0 12px;font-size:14px;border:0;background:none;color:var(--mute);text-decoration:underline}
+.norm .h{color:var(--mute);margin-right:4px}.norm span.c{padding:4px 10px;border-radius:16px;background:var(--panel);white-space:nowrap}
+.norm span.ok{color:var(--ok)}.norm span.no{color:var(--acc)}.norm span.no i{font-style:normal;color:var(--mute)}
+.card .nh{font-size:15px;color:var(--mute);margin:-6px 0 14px}
 .card{background:var(--panel);border-radius:16px;padding:clamp(18px,2.6vw,30px);margin-top:18px;border-left:8px solid var(--col)}
 .card .when{font-size:14px;color:var(--mute)}
 .card h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:4px 0 8px}
@@ -73,6 +78,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
     <span class="sum" id="sum"></span>
   </div>
   <div class="form"><div class="formIn" id="formIn"><div class="fig"><svg id="curve"></svg></div><div class="cubes" id="cubes"></div></div></div>
+  <div class="norm" id="norm"></div>
   <div class="card" id="det"></div>
   <div class="tools"><button id="copy">Скопировать форму текстом</button><button id="del">Удалить трек</button></div>
 </div>
@@ -239,10 +245,12 @@ const LIB=[
 
 // Архетипы формы: тип части и энергия 1–5
 const ARCH={
- m:{'Гипнотичная прямая':{d:'Почти без пиков: трек держит одно состояние и меняется по одной детали. Сила — в терпении.',s:[['intro',2],['pulse',2],['groove',3],['layer',3],['shift',3],['layer',4],['tension',4],['ret',4],['strip',3],['outro',2]]},
+ m:{'Норма жанра':{d:'Самая частая схема техно-треков из DJ-миксов: интро → нагнетание → брейк → полный грув → брейк → пик → спад → аутро.',s:[['intro',2],['pulse',3],['brk',2],['groove',4],['brk',2],['peak',5],['strip',3],['outro',2]]},
+    'Гипнотичная прямая':{d:'Почти без пиков: трек держит одно состояние и меняется по одной детали. Сила — в терпении.',s:[['intro',2],['pulse',2],['groove',3],['layer',3],['shift',3],['layer',4],['tension',4],['ret',4],['strip',3],['outro',2]]},
     'Два гребня':{d:'Классическая волна: подъём, первый пик, брейк, второй пик выше первого, спуск.',s:[['intro',2],['groove',3],['motif',3],['tension',4],['peak',4],['brk',2],['tension',4],['peak',5],['strip',3],['outro',2]]},
     'Длинный брейк':{d:'Всё строится ради середины: плотный грув, затем долгий провал, после которого возврат звучит как событие.',s:[['intro',2],['groove',3],['layer',3],['motif',4],['brk',2],['brk',1],['tension',4],['ret',5],['outro',2]]}},
- o:{'Восход':{d:'Медленное раскрытие из тишины к свету. Пик поздно, финал — растворение.',s:[['intro',1],['intro',2],['groove',3],['layer',3],['tension',4],['peak',5],['brk',2],['ret',4],['outro',1]]},
+ o:{'Норма жанра':{d:'Самая частая схема мелодик-треков из DJ-миксов: долгий вход, брейк, полный грув, длинный брейк посередине, пик, спад.',s:[['intro',1],['pulse',2],['brk',2],['groove',4],['brk',2],['peak',5],['strip',3],['outro',1]]},
+    'Восход':{d:'Медленное раскрытие из тишины к свету. Пик поздно, финал — растворение.',s:[['intro',1],['intro',2],['groove',3],['layer',3],['tension',4],['peak',5],['brk',2],['ret',4],['outro',1]]},
     'Дыхание':{d:'Волны: плотность прибывает и уходит, как вдох и выдох. Нет одного главного пика.',s:[['intro',1],['groove',3],['brk',2],['shift',3],['tension',4],['peak',4],['brk',2],['ret',4],['outro',1]]},
     'Путешествие':{d:'Трек начинается в одном месте, а заканчивается в другом. Важны сдвиги, а не повторы.',s:[['intro',1],['groove',3],['layer',3],['shift',3],['motif',4],['shift',4],['peak',5],['outro',2]]}},
  e:{'Коллаж':{d:'Сцены сменяют друг друга почти без переходов. Связь — в тембре, а не в ритме.',s:[['intro',1],['groove',3],['brk',1],['shift',3],['layer',4],['peak',5],['brk',1],['outro',1]]},
@@ -251,23 +259,72 @@ const ARCH={
 };
 
 const pick=(arr,r)=>arr[Math.floor(r()*arr.length)];
+// Нормы из статистики (research/README.md): 25-й, 50-й, 75-й процентили
+const NORM={
+ m:{src:'547 техно-треков из DJ-миксов (Raveform) и Discogs',name:'техно',min:[6.27,6.86,7.42],intro:[16,24,32],outro:[16,16,32],groove:[.17,.23,.30],brk:[.40,.47,.54],brkBars:[16,24,32],nbrk:[1,3]},
+ o:{src:'109 мелодик-треков из DJ-миксов (Raveform)',name:'мелодик',min:[5.63,6.68,7.81],intro:[16,24,32],outro:[16,16,32],groove:[.19,.26,.33],brk:[.40,.48,.53],brkBars:[24,33,48],nbrk:[1,3]},
+ e:{src:'Discogs: Experimental + Techno/IDM',name:'эксперимент',min:[3.62,4.72,6.12]}};
+const pct=x=>Math.round(x*100)+' %';const rg=a=>Math.round(a[0]*100)+'–'+Math.round(a[2]*100)+' %';let showAll=false;
+function analyze(t){
+  const B=t.blocks,total=B.reduce((a,b)=>a+b.bars,0)||1;let at=0;const st=B.map(b=>{const s=at;at+=b.bars;return s});
+  let intro=0;for(const b of B){if(b.t==='intro')intro+=b.bars;else break}
+  let outro=0;for(const b of [...B].reverse()){if(b.t==='outro')outro+=b.bars;else break}
+  const gi=B.findIndex(b=>b.el.includes('K')&&b.el.includes('B'));
+  const fk=B.findIndex(b=>b.el.includes('K'));let lk=-1;B.forEach((b,i)=>{if(b.el.includes('K'))lk=i});
+  const runs=[];let cur=null;
+  B.forEach((b,i)=>{if(i>fk&&i<lk&&fk>=0&&!b.el.includes('K')){if(!cur){cur={i0:i,i1:i,bars:0};runs.push(cur)}cur.i1=i;cur.bars+=b.bars}else cur=null});
+  const main=runs.reduce((m,r)=>!m||r.bars>m.bars?r:m,null);
+  return{total,st,intro,outro,gi,gpos:gi>=0?st[gi]/total:null,runs,main,mpos:main?st[main.i0]/total:null,m8:B.every(b=>b.bars%8===0)};
+}
+function checks(t){
+  const N=NORM[t.style],A=analyze(t),out=[];if(!N)return out;
+  const sec=secs(A.total,t.bpm),add=(ok,txt,norm)=>out.push({ok,txt,norm});
+  const mm=m=>fmt(m*60);
+  add(sec>=N.min[0]*60&&sec<=N.min[2]*60,'длина '+fmt(sec),mm(N.min[0])+'–'+mm(N.min[2]));
+  if(!N.intro)return out;
+  add(A.intro>=N.intro[0]&&A.intro<=N.intro[2],A.intro?'интро '+A.intro+' т':'без интро',N.intro[0]+'–'+N.intro[2]+' т');
+  if(A.gpos!=null)add(A.gpos>=N.groove[0]-.02&&A.gpos<=N.groove[2]+.02,'полный грув на '+pct(A.gpos),rg(N.groove));
+  else add(false,'нет полного грува (кик + бас)','');
+  add(A.runs.length>=N.nbrk[0]&&A.runs.length<=N.nbrk[1],'брейков: '+A.runs.length,N.nbrk[0]+'–'+N.nbrk[1]);
+  if(A.main){add(A.mpos>=N.brk[0]-.02&&A.mpos<=N.brk[2]+.02,'главный брейк на '+pct(A.mpos),rg(N.brk));
+    add(A.main.bars>=N.brkBars[0]&&A.main.bars<=N.brkBars[2],'главный брейк '+A.main.bars+' т',N.brkBars[0]+'–'+N.brkBars[2]+' т')}
+  add(A.outro>=N.outro[0]&&A.outro<=N.outro[2],A.outro?'аутро '+A.outro+' т':'без аутро',N.outro[0]+'–'+N.outro[2]+' т');
+  add(A.m8,A.m8?'части кратны 8 тактам':'есть части не кратные 8','');
+  return out;
+}
+function normFit(T,r){
+  const N=NORM[T.style];if(!N||!N.intro)return;const B=T.blocks;
+  const r8=x=>Math.max(8,Math.round(x/8)*8);
+  const ib=[];for(const b of B){if(b.t==='intro')ib.push(b);else break}
+  if(ib.length){const tot=pick(N.intro,r);ib.forEach(b=>{if(!b.lock){b.bars=r8(tot/ib.length);b._f=1}})}
+  const ob=B[B.length-1];if(ob&&ob.t==='outro'&&!ob.lock){ob.bars=r()<.65?16:32;ob._f=1}
+  const A=analyze(T);if(A.runs.length){const mid=(N.brk[0]+N.brk[2])/2;
+    const M=A.runs.reduce((m,x)=>Math.abs(A.st[x.i0]/A.total-mid)<Math.abs(A.st[m.i0]/A.total-mid)?x:m);
+    const tot=r8(pick(N.brkBars,r)),n=M.i1-M.i0+1;
+    for(let i=M.i0;i<=M.i1;i++)if(!B[i].lock){B[i].bars=r8(tot/n);B[i]._f=1}
+    for(const x of A.runs)if(x!==M)for(let i=x.i0;i<=x.i1;i++)if(!B[i].lock){B[i].bars=Math.max(8,Math.min(B[i].bars,r8(tot/2)));B[i]._f=1}}
+}
 const libFor=(t,st)=>{const a=LIB.map((e,k)=>k).filter(k=>LIB[k].t===t&&LIB[k].s.includes(st));return a.length?a:LIB.map((e,k)=>k).filter(k=>LIB[k].t===t)};
 function mkBlock(t,e,st,r,avoid){let ks=libFor(t,st);if(ks.length>1&&avoid!=null)ks=ks.filter(k=>k!==avoid);const k=pick(ks,r);const L=LIB[k];return{id:uid(),k,t,e,bars:pick(L.b,r),el:L.el,lock:false,notes:''}}
 function fitBars(blocks,T,r){
   const step=T.style==='e'?4:8,target=Math.round(T.min*T.bpm/4);let g=0;
   const sum=()=>blocks.reduce((a,b)=>a+b.bars,0);
   while(Math.abs(sum()-target)>=step&&g++<300){const grow=sum()<target;
-    const ok=b=>!b.lock&&['groove','layer','peak','ret','brk','shift','motif'].includes(b.t);
+    const ok=b=>!b.lock&&!b._f&&['groove','layer','peak','ret','brk','shift','motif'].includes(b.t);
     let c=blocks.filter(b=>ok(b)&&(grow?b.bars<48:b.bars>step));if(!c.length&&grow)c=blocks.filter(b=>ok(b)&&b.bars<96);
     if(!c.length)break;const b=pick(c,r);b.bars+=grow?step:-step}
 }
 function generate(T,keepLocked){
   const r=rng(T.seed=(T.seed||1)+977);const A=ARCH[T.style][T.arch];
-  if(keepLocked&&T.blocks.length){T.blocks=T.blocks.map(b=>b.lock?b:Object.assign(mkBlock(b.t,b.e,T.style,r,b.k),{notes:b.notes}))}
-  else T.blocks=A.s.map(([t,e])=>mkBlock(t,e,T.style,r));
-  fitBars(T.blocks,T,r);
+  const base=T.blocks;let best=null,bs=-1;
+  for(let k=0;k<14;k++){
+    let bl=keepLocked&&base.length?base.map(b=>b.lock?b:Object.assign(mkBlock(b.t,b.e,T.style,r,b.k),{notes:b.notes})):A.s.map(([t,e])=>mkBlock(t,e,T.style,r));
+    const C={...T,blocks:bl};normFit(C,r);fitBars(bl,C,r);bl.forEach(b=>delete b._f);
+    const sc=checks(C).filter(c=>c.ok).length;if(sc>bs){bs=sc;best=bl}
+  }
+  T.blocks=best;
 }
-function newTrack(name,style){const arch=Object.keys(ARCH[style])[0];const T={id:uid(),name,style,arch,min:7,bpm:style==='o'?122:style==='e'?118:128,seed:Math.floor(Math.random()*1e6),blocks:[]};generate(T);return T}
+function newTrack(name,style){const arch=Object.keys(ARCH[style])[0];const T={id:uid(),name,style,arch,min:Math.round(NORM[style].min[1]*2)/2,bpm:style==='o'?122:style==='e'?118:128,seed:Math.floor(Math.random()*1e6),blocks:[]};generate(T);return T}
 
 // ---------- состояние ----------
 const LS='track-form-builder-v1';let S,hist=[],sel=null,dbDoc=null,saveT;
@@ -295,6 +352,10 @@ function render(){
   $('#sum').textContent=`${fmt(secs(bars,t.bpm))} · ${bars} тактов`;
   $('#formIn').style.setProperty('--mw',Math.max(600,t.blocks.length*92)+'px');
   $('#cubes').innerHTML=t.blocks.map(b=>`<button class="cube${b.id===sel?' sel':''}" style="--f:${b.bars};--col:${col(b.t)}" data-sel="${b.id}"><b>${b.lock?'● ':''}${esc(LIB[b.k].n)}</b><small>${b.bars} т</small></button>`).join('');
+  const N=NORM[t.style],ch=checks(t),okn=ch.filter(c=>c.ok).length;
+  const vis=showAll?ch:ch.filter(c=>!c.ok);
+  $('#norm').innerHTML=N?`<span class="h">${okn===ch.length?'✓ Форма в норме жанра':'Сверка с нормой жанра'} (${esc(N.name)}): ${okn} из ${ch.length}</span>`+vis.map(c=>c.ok?`<span class="c ok">✓ ${esc(c.txt)}</span>`:`<span class="c no">${esc(c.txt)}${c.norm?` <i>· обычно ${esc(c.norm)}</i>`:''}</span>`).join('')+(t.style==='e'?'<span class="h">У эксперимента нормы формы нет — только длина.</span>':`<button class="more" id="nAll">${showAll?'скрыть':'подробнее'}</button>`):'';
+  $('#norm').title=N?'Источник: '+N.src:'';
   drawCurve();renderDet();
 }
 function drawCurve(){
@@ -304,7 +365,11 @@ function drawCurve(){
   if(!pts.length){s.innerHTML='';return}
   const all=[[0,pts[0][1]],...pts,[W,pts[pts.length-1][1]]];
   let d=`M${all[0][0]},${all[0][1]}`;for(let i=1;i<all.length;i++){const [x0,y0]=all[i-1],[x1,y1]=all[i];const mx=(x0+x1)/2;d+=` C${mx},${y0} ${mx},${y1} ${x1},${y1}`}
-  s.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+  const N=NORM[t.style],A=analyze(t);
+  const xAt=f=>{const bar=f*A.total;for(let i=0;i<t.blocks.length;i++){const b=t.blocks[i],c=cs[i];if(c&&bar<=A.st[i]+b.bars)return c.offsetLeft+(bar-A.st[i])/b.bars*c.offsetWidth}return W};
+  const band=(r,label,c)=>{const x0=xAt(r[0]),x1=xAt(r[2]);return`<rect x="${x0}" y="0" width="${Math.max(2,x1-x0)}" height="${H}" fill="${c}" opacity=".13" rx="4"/><text x="${x0+4}" y="13" font-size="12" fill="var(--mute)">${label}</text>`};
+  const bands=N&&N.groove?band(N.groove,'обычно здесь полный грув','var(--c-groove)')+band(N.brk,'обычно здесь главный брейк','var(--c-brk)'):'';
+  s.innerHTML=bands+`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
   <path d="${d} L${W},${H} L0,${H} Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
 }
 const ro=new ResizeObserver(drawCurve);ro.observe($('#curve'));
@@ -317,7 +382,7 @@ function renderDet(){
   const chg=[...plus.map(k=>`<span class="p">+ ${EL[k].toLowerCase()}</span>`),...minus.map(k=>`<span class="m">− ${EL[k].toLowerCase()}</span>`)].join(' &nbsp; ');
   $('#det').style.setProperty('--col',col(b.t));
   $('#det').innerHTML=`<div class="when">${ROLES[b.t]} · ${fmt(secs(at,t.bpm))}–${fmt(secs(at+b.bars,t.bpm))}</div>
-   <h2>${esc(L.n)}</h2><p class="drama">${esc(L.r)}</p>
+   <h2>${esc(L.n)}</h2><p class="drama">${esc(L.r)}</p>${normHint(t,i)}
    ${chg?`<p class="chg">${chg}</p>`:''}
    <div class="cols"><div><h3>Что происходит</h3><ul>${L.h.map(x=>`<li>${esc(x)}</li>`).join('')}<li>${esc(L.x)}</li></ul>
     <h3 style="margin-top:16px">На машине</h3><ul>${L.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
@@ -325,6 +390,15 @@ function renderDet(){
    <div class="tools"><button data-a="idea">Другой вариант</button><button data-a="lock">${b.lock?'Открепить':'Закрепить'}</button>
     <button data-a="less" aria-label="Короче">−8</button><span>${b.bars} тактов</span><button data-a="more" aria-label="Длиннее">+8</button>
     <button data-a="rm">Удалить</button></div>`;
+}
+
+function normHint(t,i){
+  const N=NORM[t.style];if(!N||!N.intro)return'';const A=analyze(t),b=t.blocks[i];let h='';
+  if(b.t==='intro'&&i===0)h=`Интро в ${N.name}е обычно ${N.intro[0]}–${N.intro[2]} тактов: диджею нужно время свести трек.`;
+  else if(i===A.gi)h=`Здесь входит полный грув. Обычно это ${rg(N.groove)} длины трека, у вас ${pct(A.gpos)}.`;
+  else if(A.main&&i>=A.main.i0&&i<=A.main.i1)h=`Это главный брейк. Обычно он стоит на ${rg(N.brk)} длины и длится ${N.brkBars[0]}–${N.brkBars[2]} тактов; у вас ${pct(A.mpos)} и ${A.main.bars} т.`;
+  else if(b.t==='outro'&&i===t.blocks.length-1)h=`Аутро обычно 16 тактов, реже 32 — под сведение.`;
+  return h?`<p class="nh">${h}</p>`:'';
 }
 
 // ---------- действия ----------
@@ -338,7 +412,7 @@ $('#det').addEventListener('click',e=>{
 });
 $('#det').addEventListener('change',e=>{const b=T().blocks.find(x=>x.id===sel);if(e.target.id==='notes')change(()=>b.notes=e.target.value)});
 $('#gGo').onclick=()=>change(()=>{const t=T();generate(t,t.blocks.some(b=>b.lock))});
-$('#gStyle').onchange=e=>change(()=>{const t=T();t.style=e.target.value;t.arch=Object.keys(ARCH[t.style])[0];if(t.style==='o')t.bpm=Math.min(t.bpm,124);generate(t,false)});
+$('#gStyle').onchange=e=>change(()=>{const t=T();t.style=e.target.value;t.arch=Object.keys(ARCH[t.style])[0];t.min=Math.round(NORM[t.style].min[1]*2)/2;if(t.style==='o')t.bpm=Math.min(t.bpm,124);generate(t,false)});
 $('#gArch').onchange=e=>change(()=>{T().arch=e.target.value;generate(T(),false)});
 $('#gMin').onchange=e=>change(()=>{const t=T();t.min=Math.max(3,Math.min(16,+e.target.value||7));fitBars(t.blocks,t,rng(t.seed))});
 $('#gBpm').onchange=e=>change(()=>{const t=T();t.bpm=Math.max(60,Math.min(180,+e.target.value||126));fitBars(t.blocks,t,rng(t.seed))});
@@ -346,6 +420,7 @@ $('#tName').onchange=e=>change(()=>T().name=e.target.value.trim()||'Без на�
 $('#tSel').onchange=e=>{S.ti=+e.target.value;sel=null;save();render()};
 $('#tNew').onclick=()=>change(()=>{S.tracks.push(newTrack('Трек '+(S.tracks.length+1),T().style));S.ti=S.tracks.length-1;sel=null});
 $('#undo').onclick=undo;
+$('#norm').addEventListener('click',e=>{if(e.target.id==='nAll'){showAll=!showAll;render()}});
 function undo(){const p=hist.pop();if(!p)return note('Нечего отменять');S=JSON.parse(p);save();render();note('Отменено')}
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}});
 $('#del').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Удалить «${esc(T().name)}»?</h2><p>Можно вернуть кнопкой ↶.</p><div class="tools"><button class="pri" id="y">Удалить</button><button id="n">Оставить</button></div>`;d.showModal();
