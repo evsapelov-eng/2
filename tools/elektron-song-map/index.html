@@ -41,6 +41,11 @@ h1 input{font:inherit;border:0;background:none;padding:0;min-height:0;width:100%
 .cube:hover{transform:translateY(-2px)}
 .cube.sel{outline:3px solid var(--ink);outline-offset:2px}
 .cube b{font-size:15px;line-height:1.2;font-weight:600}.cube small{font-size:13px;opacity:.85}
+.len{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);font-size:15px;color:var(--mute)}
+.len b{color:var(--ink);font-variant-numeric:tabular-nums;min-width:3.2em}
+.len input{-webkit-appearance:none;appearance:none;width:clamp(140px,22vw,240px);height:6px;min-height:0;padding:0;border:0;border-radius:3px;background:var(--trk,var(--line));cursor:pointer}
+.len input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);border:3px solid var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.len input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
 .norm{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;font-size:14px}
 .norm button.more{min-height:32px;padding:0 12px;font-size:14px;border:0;background:none;color:var(--mute);text-decoration:underline}
 .norm .h{color:var(--mute);margin-right:4px}.norm span.c{padding:4px 10px;border-radius:16px;background:var(--panel);white-space:nowrap}
@@ -72,7 +77,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
   <div class="bar">
     <select id="gStyle" aria-label="Стиль"></select>
     <select id="gArch" aria-label="Форма"></select>
-    <input id="gMin" type="number" min="3" max="16" step="0.5" style="width:84px" aria-label="Минут"> мин
+    <label class="len">Длина <b id="lenV"></b><input id="gMin" type="range" min="3" max="12" step="0.25" aria-label="Длина трека, минуты"></label>
     <input id="gBpm" type="number" min="60" max="180" style="width:84px" aria-label="BPM"> BPM
     <button class="pri" id="gGo">Новая форма</button>
     <span class="sum" id="sum"></span>
@@ -309,10 +314,16 @@ function mkBlock(t,e,st,r,avoid){let ks=libFor(t,st);if(ks.length>1&&avoid!=null
 function fitBars(blocks,T,r){
   const step=T.style==='e'?4:8,target=Math.round(T.min*T.bpm/4);let g=0;
   const sum=()=>blocks.reduce((a,b)=>a+b.bars,0);
-  while(Math.abs(sum()-target)>=step&&g++<300){const grow=sum()<target;
-    const ok=b=>!b.lock&&!b._f&&['groove','layer','peak','ret','brk','shift','motif'].includes(b.t);
-    let c=blocks.filter(b=>ok(b)&&(grow?b.bars<48:b.bars>step));if(!c.length&&grow)c=blocks.filter(b=>ok(b)&&b.bars<96);
-    if(!c.length)break;const b=pick(c,r);b.bars+=grow?step:-step}
+  const body=['groove','layer','peak','ret','shift','motif'];
+  const ok=(b,types)=>!b.lock&&!b._f&&types.includes(b.t);
+  while(Math.abs(sum()-target)>=step&&g++<400){const grow=sum()<target;
+    let c=[];
+    const rest=['tension','strip','pulse'];
+    for(const [types,cap] of [[body,64],[body,128],[[...body,...rest],128],[[...body,...rest,'brk'],128],[[...body,...rest,'brk','intro','outro'],256]]){
+      c=blocks.filter(b=>ok(b,types)&&(grow?b.bars<cap:b.bars>step));if(c.length)break}
+    if(!c.length)break;
+    // равномерно: растим самую короткую часть, укорачиваем самую длинную
+    const b=c.reduce((m,x)=>grow?(x.bars<m.bars?x:m):(x.bars>m.bars?x:m));b.bars+=grow?step:-step}
 }
 function generate(T,keepLocked){
   const r=rng(T.seed=(T.seed||1)+977);const A=ARCH[T.style][T.arch];
@@ -347,7 +358,10 @@ function render(){
   $('#gStyle').innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${k===t.style?' selected':''}>${v}</option>`).join('');
   $('#gArch').innerHTML=Object.keys(ARCH[t.style]).map(k=>`<option${k===t.arch?' selected':''}>${esc(k)}</option>`).join('');
   $('#gArch').title=ARCH[t.style][t.arch]?.d||'';
-  $('#gMin').value=t.min;$('#gBpm').value=t.bpm;
+  $('#gMin').value=t.min;$('#gBpm').value=t.bpm;$('#lenV').textContent=fmt(t.min*60);
+  {const N=NORM[t.style],g=$('#gMin'),lo=+g.min,hi=+g.max,f=x=>((x-lo)/(hi-lo)*100).toFixed(1)+'%';
+   g.style.setProperty('--trk',`linear-gradient(to right,var(--line) ${f(N.min[0])},color-mix(in srgb,var(--ok) 55%,transparent) ${f(N.min[0])},color-mix(in srgb,var(--ok) 55%,transparent) ${f(N.min[2])},var(--line) ${f(N.min[2])})`);
+   g.title='Зелёная зона — обычная длина ('+fmt(N.min[0]*60)+'–'+fmt(N.min[2]*60)+')'}
   const bars=t.blocks.reduce((a,b)=>a+b.bars,0);
   $('#sum').textContent=`${fmt(secs(bars,t.bpm))} · ${bars} тактов`;
   $('#formIn').style.setProperty('--mw',Math.max(600,t.blocks.length*92)+'px');
@@ -368,7 +382,7 @@ function drawCurve(){
   const N=NORM[t.style],A=analyze(t);
   const xAt=f=>{const bar=f*A.total;for(let i=0;i<t.blocks.length;i++){const b=t.blocks[i],c=cs[i];if(c&&bar<=A.st[i]+b.bars)return c.offsetLeft+(bar-A.st[i])/b.bars*c.offsetWidth}return W};
   const band=(r,label,c)=>{const x0=xAt(r[0]),x1=xAt(r[2]);return`<rect x="${x0}" y="0" width="${Math.max(2,x1-x0)}" height="${H}" fill="${c}" opacity=".13" rx="4"/><text x="${x0+4}" y="13" font-size="12" fill="var(--mute)">${label}</text>`};
-  const bands=N&&N.groove?band(N.groove,'обычно здесь полный грув','var(--c-groove)')+band(N.brk,'обычно здесь главный брейк','var(--c-brk)'):'';
+  const bands=N&&N.groove?band(N.groove,'обычно здесь грув','var(--c-groove)')+band(N.brk,'обычно здесь брейк','var(--c-brk)'):'';
   s.innerHTML=bands+`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".25"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
   <path d="${d} L${W},${H} L0,${H} Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
 }
@@ -414,7 +428,9 @@ $('#det').addEventListener('change',e=>{const b=T().blocks.find(x=>x.id===sel);i
 $('#gGo').onclick=()=>change(()=>{const t=T();generate(t,t.blocks.some(b=>b.lock))});
 $('#gStyle').onchange=e=>change(()=>{const t=T();t.style=e.target.value;t.arch=Object.keys(ARCH[t.style])[0];t.min=Math.round(NORM[t.style].min[1]*2)/2;if(t.style==='o')t.bpm=Math.min(t.bpm,124);generate(t,false)});
 $('#gArch').onchange=e=>change(()=>{T().arch=e.target.value;generate(T(),false)});
-$('#gMin').onchange=e=>change(()=>{const t=T();t.min=Math.max(3,Math.min(16,+e.target.value||7));fitBars(t.blocks,t,rng(t.seed))});
+$('#gMin').addEventListener('pointerdown',()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()});
+$('#gMin').addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift()}});
+$('#gMin').addEventListener('input',e=>{const t=T();t.min=+e.target.value;fitBars(t.blocks,t,rng(t.seed));save();render()});
 $('#gBpm').onchange=e=>change(()=>{const t=T();t.bpm=Math.max(60,Math.min(180,+e.target.value||126));fitBars(t.blocks,t,rng(t.seed))});
 $('#tName').onchange=e=>change(()=>T().name=e.target.value.trim()||'Без названия');
 $('#tSel').onchange=e=>{S.ti=+e.target.value;sel=null;save();render()};
