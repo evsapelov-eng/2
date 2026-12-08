@@ -65,12 +65,36 @@ h3{font-size:14px;color:var(--mute);font-weight:500;margin:0 0 6px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);width:min(640px,94vw)}
+.nav{display:flex;gap:4px;margin-bottom:14px}
+.nav a{padding:8px 14px;border-radius:20px;color:var(--mute);text-decoration:none;font-size:15px}
+.nav a.on{background:var(--panel);color:var(--ink)}
+.strip{display:flex;gap:2px;height:30px;margin:8px 0 4px}.strip i{flex:var(--f) 1 0;background:var(--col);border-radius:5px;min-width:3px}
+.ref{background:var(--panel);border-radius:14px;padding:14px 16px;margin:10px 0}
+.ref .hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ref .hd b{margin-right:auto;font-size:17px}
+.ref .hd span{color:var(--mute);font-size:14px}
+.ref .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}.ref .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--col);margin-right:4px}
+.segs{display:grid;grid-template-columns:auto 1fr 90px auto;gap:6px 10px;align-items:center;margin-top:10px;max-width:520px}
+.segs input{width:90px}.segs .n{color:var(--mute);font-size:13px}
+.cmp{border-collapse:collapse;font-size:15px;margin:8px 0}.cmp td,.cmp th{padding:6px 14px 6px 0;text-align:left;font-weight:400}.cmp th{color:var(--mute);font-size:13px}
+.cmp td.d{color:var(--acc)}
+.hint{color:var(--mute);font-size:15px;max-width:66ch}
+.hint+.drop{margin-top:18px}.drop{display:block;cursor:pointer;border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute);margin:12px 0}.drop.on{border-color:var(--acc);color:var(--ink)}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.sum{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <nav class="nav"><a href="#track" id="nTrack">Форма</a><a href="#refs" id="nRefs">Референсы</a></nav>
+  <section id="vRefs" hidden>
+    <h1 style="font-size:clamp(26px,3vw,36px)">Мои референсы</h1>
+    <p class="hint">Бросьте сюда свои треки или любимые чужие. Программа найдёт темп, кик, бас и брейки, разметит форму. Звук никуда не уходит — всё считается на этом устройстве, хранится только разметка.</p>
+    <label class="drop" id="drop">Перетащите аудиофайлы или <u>выберите</u><input id="rFiles" type="file" accept="audio/*" multiple hidden></label>
+    <div id="rProg" class="hint"></div>
+    <div id="rCmp"></div>
+    <div id="rList"></div>
+  </section>
+  <section id="vTrack">
   <div class="top">
     <h1><input id="tName" aria-label="Название трека"></h1>
     <select id="tSel" aria-label="Трек"></select>
@@ -83,6 +107,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
     <label class="len">Длина <b id="lenV"></b><input id="gMin" type="range" min="3" max="12" step="0.25" aria-label="Длина трека, минуты"></label>
     <label class="len" id="boldL">Смелость <b id="boldV"></b><input id="gBold" type="range" min="0" max="100" step="5" aria-label="Смелость: насколько уходить от нормы жанра"></label>
     <input id="gBpm" type="number" min="60" max="180" style="width:84px" aria-label="BPM"> BPM
+    <select id="gCmp" aria-label="Сравнить с референсом" hidden></select>
     <button class="pri" id="gGo">Новая форма</button>
     <span class="sum" id="sum"></span>
   </div>
@@ -90,10 +115,12 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);c
   <div class="norm" id="norm"></div>
   <div class="card" id="det"></div>
   <div class="tools"><button id="copy">Скопировать форму текстом</button><button id="del">Удалить трек</button></div>
+  </section>
 </div>
 <div class="toast" id="toast"></div>
 <dialog id="dlg"></dialog>
 <script src="data.js"></script>
+<script src="analyzer.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
