@@ -727,8 +727,7 @@ p { margin: 0 0 14px; max-width: 62ch; }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-goal]");
     if (!a || typeof window.ym !== "function") return;
-    var id = window.YM_ID || (window.Ya && Ya._metrika && Ya._metrika.counters && Object.keys(Ya._metrika.counters)[0]);
-    if (id) ym(parseInt(id, 10), "reachGoal", a.getAttribute("data-goal"), { show: a.getAttribute("data-show") });
+    ym(115171755, "reachGoal", a.getAttribute("data-goal"), { show: a.getAttribute("data-show") });
   });
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var up = SHOWS.filter(function (s) { return new Date(s.date + "T00:00:00") >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
