@@ -157,6 +157,18 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 8s cubic-bezier(.37, 0, .63, 1); }   /* a very slow, even crossfade from the photo */
 .hero.show-video video { opacity: 1; }
+/* nearest concert with its own page: a link that surfaces out of flickering letters somewhere on the wall, then moves */
+.promo { position: absolute; z-index: 2; display: inline-flex; flex-direction: column; gap: 6px; padding: 10px 12px; margin: -10px -12px;
+  color: #fff; text-decoration: none; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.3);
+  font-family: "Montserrat", var(--font); -webkit-tap-highlight-color: transparent; }
+.promo .pl { font-weight: 300; font-size: clamp(14px, 1.35vw, 20px); letter-spacing: .22em; }
+.promo .ps { font-weight: 400; font-size: clamp(10px, .8vw, 12px); letter-spacing: .26em; opacity: .85; }
+.promo .ch { display: inline-block; transition: opacity .3s ease; }
+.promo .ch.scr { opacity: .55; }
+.promo .ch.off { opacity: 0; }
+.promo .ps::after { content: ""; display: block; height: 1px; margin-top: 8px; background: currentColor; opacity: .6; transform-origin: left; transform: scaleX(var(--ul, 0)); transition: transform .6s ease; }
+.promo:hover .ps::after, .promo:focus-visible .ps::after { opacity: 1; }
+.promo:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 4px; }
 
 /* one vignette for both the photo and the video, so nothing jumps when the video takes over */
 .hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(to bottom, rgba(0,0,0,.42), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.5)); }
@@ -369,6 +381,7 @@ p { margin: 0 0 14px; max-width: 62ch; }
     <video id="hero-video" muted loop playsinline preload="auto" aria-label="Фрагмент живого выступления VERIFICATION">
       <source src="https://static.tildacdn.com/vide6234-6136-4862-a431-643461393531/25235806489180.mp4" type="video/mp4">
     </video>
+    <a class="promo" id="promo" href="#" hidden></a>
   </section>
 
   <section class="view page" id="view-about">
@@ -723,6 +736,71 @@ p { margin: 0 0 14px; max-width: 62ch; }
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var up = SHOWS.filter(function (s) { return new Date(s.date + "T00:00:00") >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var past = SHOWS.filter(function (s) { return new Date(s.date + "T00:00:00") < today; }).sort(function (a, b) { return a.date > b.date ? -1 : 1; });
+  /* floating link on the home screen to the nearest upcoming concert that has its own page */
+  (function () {
+    var s = up.filter(function (x) { return x.page; })[0], a = document.getElementById("promo"), hero = document.getElementById("view-home");
+    if (!s || !a) return;
+    var d = s.date.split("-"), title = s.name.replace(/[«»"]/g, "").toUpperCase();
+    var L1 = d[2] + "." + d[1] + " · " + title, L2 = "Подробнее и билеты ↗";
+    a.href = s.page; a.hidden = false;
+    a.setAttribute("aria-label", s.name + ", " + fmt(s.date) + ": подробнее и билеты");
+    a.innerHTML = '<span class="pl" aria-hidden="true"></span><span class="ps" aria-hidden="true"></span>';
+    var pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЭЮЯ";
+    var rnd = function () { return pool[(Math.random() * pool.length) | 0]; };
+    var cells = [];
+    [[a.firstChild, L1], [a.lastChild, L2]].forEach(function (pair) {
+      pair[1].split("").forEach(function (c) {
+        var el = document.createElement("span"); el.className = "ch off"; el.textContent = c === " " ? "\u00a0" : c; pair[0].appendChild(el);
+        cells.push({ el: el, c: el.textContent, blank: c === " " || c === "·" || c === "↗" });
+      });
+    });
+    a.addEventListener("click", function () {
+      if (typeof window.ym === "function") ym(115171755, "reachGoal", "promo_click", { show: s.date });
+    });
+    if (reduce) { cells.forEach(function (c) { c.el.className = "ch"; }); a.style.left = "8%"; a.style.top = "62%"; a.style.setProperty("--ul", 1); return; }
+    var hover = false;
+    a.addEventListener("pointerenter", function () { hover = true; });
+    a.addEventListener("pointerleave", function () { hover = false; });
+    a.addEventListener("focus", function () { hover = true; });
+    a.addEventListener("blur", function () { hover = false; });
+    var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    /* a free spot on the grey wall: left of the portrait on wide screens, above it on tall ones */
+    function spot() {
+      var W = hero.clientWidth, H = hero.clientHeight, w = a.offsetWidth, h = a.offsetHeight, tall = W / H < .75, x0, x1, y0, y1;
+      if (tall) { var ph = W * 2164 / 1442 * .82; x0 = .06 * W; x1 = W - w - .06 * W; y0 = 110; y1 = Math.max(y0, H - ph - h); }
+      else { x0 = .05 * W; x1 = Math.max(x0, Math.min(W * .42, W - H * 1442 / 2164 * .8) - w); y0 = H * .28; y1 = H * .78 - h; }
+      a.style.left = (x0 + Math.random() * Math.max(0, x1 - x0)) + "px";
+      a.style.top = (y0 + Math.random() * Math.max(0, y1 - y0)) + "px";
+    }
+    /* letters flicker and settle in random order; out, they flicker and fade */
+    async function decode(on) {
+      var order = cells.map(function (c, i) { return i; }).sort(function () { return Math.random() - .5; });
+      var start = performance.now(), span = 900;
+      var at = order.map(function (_, k) { return k / order.length * span; });
+      for (;;) {
+        var el = performance.now() - start, done = true;
+        order.forEach(function (i, k) {
+          var c = cells[i];
+          if (el < at[k]) { if (!on) return; done = false; return; }
+          if (el < at[k] + 220) { done = false; c.el.textContent = c.blank ? c.c : rnd(); c.el.className = "ch scr"; return; }
+          c.el.textContent = c.c; c.el.className = on ? "ch" : "ch off";
+        });
+        if (done) return;
+        await wait(45);
+      }
+    }
+    (async function loop() {
+      await wait(2200);
+      for (;;) {
+        if (!hero.classList.contains("is-active") || document.hidden) { await wait(800); continue; }
+        spot(); await decode(true); a.style.setProperty("--ul", 1);
+        var hold = matchMedia("(hover: hover)").matches ? 5200 : 7000;
+        for (var t = 0; t < hold || hover; t += 200) await wait(200);
+        a.style.setProperty("--ul", 0); await decode(false); await wait(900);
+      }
+    })();
+  })();
+
   document.getElementById("upcoming").innerHTML = up.length
     ? '<div class="shows">' + up.map(function (s) { return row(s, false); }).join("") + '</div>'
     : '<p class="live-note">Новых концертов пока нет. Следите за анонсами в <a class="link" href="https://t.me/verification_project" target="_blank" rel="noopener">Telegram</a>.</p>';
