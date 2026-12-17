@@ -57,7 +57,29 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
 .vc-small { font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
 .vc-place { margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.86); }
 .vc-age { display: inline-block; margin-left: .6em; padding: 0 .55em; border: 1px solid rgba(255,255,255,.45); border-radius: 4px; font-size: 12px; line-height: 1.7; vertical-align: 2px; color: var(--mist); }
-.vc-hero .vc-buy { margin-top: 30px; }
+.vc-hook { margin: 26px 0 0 !important; max-width: 34em; font-family: var(--display); font-weight: 300; font-size: clamp(16px, 1.35vw, 20px) !important; line-height: 1.55; color: rgba(255,255,255,.78) !important; }
+.vc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px 36px; margin-top: 32px; }
+
+/* listen link: thin circle with a play triangle */
+.vc-listen { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--paper); white-space: nowrap; }
+.vc-listen svg { width: 46px; height: 46px; flex: none; overflow: visible; }
+.vc-listen circle, .vc-listen path { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vc-listen span { font-family: var(--display); font-weight: 200; font-size: 22px; letter-spacing: .08em; transition: opacity .4s ease; }
+.vc-listen:hover span { opacity: .7; }
+.vc-listen:focus-visible { outline: 1px solid rgba(255,255,255,.6); outline-offset: 6px; border-radius: 999px; }
+
+/* phone: ticket bar pinned to the bottom once the main button scrolls away */
+.vc-dock { display: none; }
+@media (max-width: 760px) {
+  .vc-dock { display: flex; position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.86);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--smoke);
+    transform: translateY(110%); transition: transform .35s ease; }
+  .vc-dock.show { transform: none; }
+  .vc-dock span { font-family: var(--display); font-weight: 300; font-size: 15px; letter-spacing: .04em; white-space: nowrap; }
+  .vc-dock .vc-buy { padding: 13px 20px; font-size: 11px; letter-spacing: .18em; }
+  .vc-wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+}
 
 /* wide photo */
 .vc-wide { margin-top: clamp(48px, 7vw, 110px); }
@@ -79,9 +101,9 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
 
 /* portraits */
 .vc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: clamp(48px, 7vw, 110px); }
-.vc-pair img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
-.vc-pair .ev { object-position: 50% 62%; }
-.vc-pair .iv { object-position: 40% 55%; }
+.vc-pair img { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: var(--radius); }
+.vc-pair .ev { object-position: 50% 55%; }
+.vc-pair .iv { object-position: 40% 84%; }
 
 /* closing call */
 .vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
@@ -108,6 +130,9 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
   .vc-poster { max-width: 520px; }
   .vc-bar .vc-buy { display: none; }
   .vc-hero .vc-buy, .vc-final .vc-buy { width: 100%; }
+  .vc-actions { gap: 22px; }
+  .vc-actions .vc-listen { margin: 0 auto; }
+  .vc-pair img { aspect-ratio: 4 / 3; }
   .vc-wide img { aspect-ratio: 3 / 2; }
   .vc-cols { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .vc-col { padding: 0 !important; border-left: 0 !important; }
@@ -128,13 +153,18 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
       <div>
         <p class="vc-kicker">VERIFICATION · Аудиовизуальная программа</p>
         <h1 class="vc-title">Музыка<br>будущего</h1>
+        <p class="vc-hook">Что значит быть человеком в мире, где технологии всё ближе подходят к пониманию наших эмоций?</p>
         <div class="vc-when">
           <span class="vc-big">28.02.2027</span><span class="vc-big">19:00</span>
           <span class="vc-small">Воскресенье</span><span class="vc-small">Начало</span>
         </div>
         <p class="vc-place">Московский Международный Дом Музыки<br>Зал имени Альфреда Шнитке<span class="vc-age">12+</span></p>
-        <a class="vc-buy solid" data-buy="hero" href="#">Купить билет
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <div class="vc-actions">
+          <a class="vc-buy solid" data-buy="hero" href="#">Купить билет
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          <a class="vc-listen" href="https://band.link/ejuVc" target="_blank" rel="noopener" aria-label="Слушать альбом VERIFICATION">
+            <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="22.5"/><path d="M19 16 L30 23 L19 30 Z"/></svg><span>Слушать</span></a>
+        </div>
       </div>
     </header>
 
@@ -178,6 +208,11 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     </section>
 
+    <div class="vc-dock" aria-hidden="true">
+      <span>28.02 · 19:00</span>
+      <a class="vc-buy solid" data-buy="dock" href="#" tabindex="-1">Купить билет</a>
+    </div>
+
     <footer class="vc-foot">
       <span>VERIFICATION</span>
       <a href="https://verificationgroup.ru">verificationgroup.ru</a>
@@ -196,6 +231,23 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
       /* the same Metrica goal as the afisha button; "place" tells which button was pressed */
       if (typeof window.ym === "function") ym(115171755, "reachGoal", "buy_ticket", { show: "2027-02-28", place: "landing-" + e.currentTarget.getAttribute("data-buy") });
     });
+  }
+  var lis = document.querySelector(".vc-listen");
+  if (lis) lis.addEventListener("click", function () {
+    if (typeof window.ym === "function") ym(115171755, "reachGoal", "listen_click", { show: "2027-02-28" });
+  });
+  /* the pinned phone bar shows whenever neither the hero button nor the closing block is on screen */
+  var dock = document.querySelector(".vc-dock"), hero = document.querySelector(".vc-hero .vc-buy"), fin = document.querySelector(".vc-final");
+  if (dock && hero && fin && "IntersectionObserver" in window) {
+    var seen = { hero: true, fin: false };
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.target === hero) seen.hero = e.isIntersecting;
+        else seen.fin = e.isIntersecting;
+      });
+      dock.classList.toggle("show", !seen.hero && !seen.fin);
+    });
+    io.observe(hero); io.observe(fin);
   }
 })();
 </script>
