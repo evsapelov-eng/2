@@ -28,17 +28,16 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); }
 
-/* top bar */
-.vc-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  padding: calc(env(safe-area-inset-top, 0px) + 22px) 0 22px; }
-.vc-home { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; min-height: 1.4em; }
-/* header: a row of letter cells, like a matrix; words surface out of the flickering letters and sink back */
-.vc-hw { display: inline-flex; }
-.vc-hw .ch { display: inline-block; width: 1em; text-align: center; letter-spacing: 0; transition: opacity .35s ease, color .35s ease; }
-.vc-hw .ch.dim { opacity: .15; color: var(--mist); }
-.vc-hw .ch.scr { opacity: .75; color: var(--mist); }
-.vc-hw .ch.lam { transform: rotate(180deg); }
-.vc-bar .vc-buy { padding: 9px 18px; font-size: 11px; }
+/* header: a full-width grid of flickering letters; VERIFICATION surfaces in a new place each time,
+   «Музыка будущего» surfaces in the middle; cell size follows the screen */
+.vc-mx { position: relative; margin: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3vw, 40px)) 0 clamp(26px, 4vw, 56px); }
+.vc-grid { display: grid; grid-template-columns: repeat(var(--cols, 17), minmax(0, 1fr)); font-family: var(--display); font-weight: 300;
+  font-size: var(--fs, 16px); line-height: var(--lh, 26px); text-transform: uppercase; user-select: none; }
+.vc-grid span { text-align: center; color: var(--mist); opacity: .13; transition: opacity .3s ease, color .3s ease; }
+.vc-grid span.scr { opacity: .7; }
+.vc-grid span.on { opacity: 1; color: var(--paper); font-weight: 400; }
+.vc-grid span.lam { display: inline-block; transform: rotate(180deg); }
+.vc-mx-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* buy button */
 .vc-buy { display: inline-flex; align-items: center; justify-content: center; gap: .8em;
@@ -133,7 +132,6 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
 @media (max-width: 760px) {
   .vc-hero { grid-template-columns: minmax(0, 1fr); }
   .vc-poster { max-width: 520px; }
-  .vc-bar .vc-buy { display: none; }
   .vc-hero .vc-buy, .vc-final .vc-buy { width: 100%; }
   .vc-actions { gap: 22px; }
   .vc-actions .vc-listen { margin: 0 auto; }
@@ -148,15 +146,15 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
 <body>
 <div class="vc">
   <div class="vc-wrap">
-    <nav class="vc-bar">
-      <span class="vc-home" role="img" aria-label="Музыка будущего — VERIFICATION"><span class="vc-hw" aria-hidden="true">Музыка будущего</span></span>
-      <a class="vc-buy" data-buy="top" href="#">Купить билет</a>
-    </nav>
+    <div class="vc-mx">
+      <p class="vc-mx-title">VERIFICATION — Музыка будущего</p>
+      <div class="vc-grid" aria-hidden="true"></div>
+    </div>
 
     <header class="vc-hero">
       <img class="vc-poster" src="https://static.tildacdn.com/tila6461-6638-4265-a431-383166616634/-/resize/1200x/IMG_1759.jpeg" alt="Афиша: VERIFICATION, «Музыка будущего», 28 февраля 2027, 19:00, зал Шнитке Московского Международного Дома Музыки" width="1200" height="1600">
       <div>
-        <p class="vc-kicker">VERIFICATION · Аудиовизуальная программа</p>
+        <p class="vc-kicker">· Аудиовизуальная программа ·</p>
         <h1 class="vc-title">Музыка<br>будущего</h1>
         <p class="vc-hook">Что значит быть человеком в мире, где технологии всё ближе подходят к пониманию наших эмоций?</p>
         <div class="vc-when">
@@ -237,53 +235,72 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
       if (typeof window.ym === "function") ym(115171755, "reachGoal", "buy_ticket", { show: "2027-02-28", place: "landing-" + e.currentTarget.getAttribute("data-buy") });
     });
   }
-  /* header: VERIFICATION and «Музыка будущего» surface in turn out of a row of flickering letters */
+  /* header letter grid */
   (function () {
-    var box = document.querySelector(".vc-hw");
-    if (!box || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    var grid = document.querySelector(".vc-grid");
+    if (!grid) return;
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     var pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЫЭЮЯ";
     var rnd = function () { return pool[(Math.random() * pool.length) | 0]; };
-    var WORDS = ["VERIFICΛTION", "МУЗЫКА БУДУЩЕГО"], HOLD = [3200, 6000], N = 15;
-    box.textContent = "";
-    var cells = [];
-    for (var i = 0; i < N; i++) {
-      var el = document.createElement("span"); el.className = "ch dim"; el.textContent = rnd(); box.appendChild(el);
-      cells.push({ el: el, want: null, at: 0, until: 0 });   /* want: letter to settle on, null = background */
+    var TITLE = "МУЗЫКА БУДУЩЕГО", LOGO = "VERIFICΛTION";
+    var cols = 0, rows = 3, cells = [], phase = 0, next = 0, last = 0;
+    function layout() {
+      var w = grid.clientWidth || 360;
+      /* cell size grows with the screen: about 22px on a phone, 30px on a tablet, 40px on a desktop */
+      var target = Math.max(21, Math.min(42, w / 30));
+      var n = Math.max(TITLE.length + 2, Math.floor(w / target));
+      if (n === cols) return;
+      cols = n; var cell = w / cols;
+      grid.style.setProperty("--cols", cols);
+      grid.style.setProperty("--fs", (cell * .62).toFixed(1) + "px");
+      grid.style.setProperty("--lh", (cell * 1.12).toFixed(1) + "px");
+      grid.textContent = ""; cells = [];
+      for (var i = 0; i < rows * cols; i++) {
+        var el = document.createElement("span"); el.textContent = rnd(); grid.appendChild(el);
+        cells.push({ el: el, want: null, at: 0, until: 0 });
+      }
+      next = 0;
     }
-    function show(c, ch, cls) {
-      var lam = ch === "Λ";
-      c.el.textContent = lam ? "V" : ch;
-      c.el.className = "ch" + (cls ? " " + cls : "") + (lam && !cls ? " lam" : "");
+    function put(c, ch, cls) {
+      var lam = ch === "Λ"; c.el.textContent = lam ? "V" : ch; c.el.className = (cls || "") + (lam && cls === "on" ? " lam" : "");
     }
-    /* each cell starts flickering at a random moment, flickers a little, then settles on its new letter */
-    function morph(word) {
+    /* place a word: its cells flicker in at random moments; every other cell sinks back to the background */
+    function place(word, row, col) {
       var now = performance.now();
       cells.forEach(function (c, i) {
-        var ch = word[i];
-        c.want = ch && ch !== " " ? ch : null;
-        c.at = now + Math.random() * 1100;
-        c.until = c.at + 180 + Math.random() * 420;
+        var r = (i / cols) | 0, k = i % cols - col, ch = r === row && k >= 0 && k < word.length ? word[k] : null;
+        var want = ch && ch !== " " ? ch : null;
+        if (want === c.want) return;
+        c.want = want; c.at = now + Math.random() * 1000; c.until = c.at + 160 + Math.random() * 380;
       });
     }
-    var last = 0, w = 0, next = 0;
+    function center() { place(TITLE, 1, Math.floor((cols - TITLE.length) / 2)); }
+    function roam() {
+      var row = (Math.random() * rows) | 0, col = (Math.random() * (cols - LOGO.length + 1)) | 0;
+      place(LOGO, row, col);
+    }
     function tick(now) {
-      if (now - last >= 55) {
+      if (now - last >= 60) {
         last = now;
         cells.forEach(function (c) {
-          if (now < c.at) { if (!c.want && !c.el.classList.contains("lam") && c.el.classList.contains("dim") && Math.random() < .08) show(c, rnd(), "dim"); return; }
-          if (now < c.until) { show(c, rnd(), "scr"); return; }
-          if (c.want) {
-            if (c.el.textContent !== (c.want === "Λ" ? "V" : c.want) || c.el.className.indexOf("scr") > -1 || c.el.className.indexOf("dim") > -1) show(c, c.want, "");
-            else if (Math.random() < .004) { c.until = now + 90; c.at = now; }   /* a rare glitch in a settled letter */
-          } else if (Math.random() < .12) show(c, rnd(), "dim");             /* background letters keep changing */
+          if (now < c.at) return;
+          if (now < c.until) { put(c, rnd(), "scr"); return; }
+          if (c.want) { if (c.el.className.indexOf("on") < 0) put(c, c.want, "on"); else if (Math.random() < .003) { c.at = now; c.until = now + 90; } }
+          else if (c.el.className) put(c, rnd(), "");
+          else if (Math.random() < .07) c.el.textContent = rnd();
         });
       }
-      if (now >= next) { morph(WORDS[w]); next = now + 1700 + HOLD[w]; w = 1 - w; }
+      if (now >= next) {
+        /* VERIFICATION appears somewhere new, then the title in the middle; and again */
+        if (phase === 0) { roam(); next = now + 1500 + 2800; } else { center(); next = now + 1500 + 5200; }
+        phase = 1 - phase;
+      }
       requestAnimationFrame(tick);
     }
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
-      next = performance.now() + 500; requestAnimationFrame(tick);
-    });
+    layout();
+    if (still) { center(); cells.forEach(function (c) { if (c.want) put(c, c.want, "on"); }); return; }
+    var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(layout, 150); });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { next = performance.now() + 300; requestAnimationFrame(tick); });
   })();
 
   var lis = document.querySelector(".vc-listen");
