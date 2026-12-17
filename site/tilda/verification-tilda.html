@@ -271,6 +271,9 @@ p { margin: 0 0 14px; max-width: 62ch; }
 .show .name { text-transform: uppercase; font-weight: 500; }
 .show .time { text-align: right; }
 .show.is-past { color: var(--mist); }
+.show .age { margin-left: .6em; color: var(--mist); }
+.show .buy { display: inline-block; margin-top: 10px; padding: 7px 14px; border: 1px solid currentColor; border-radius: 999px; font-size: .85em; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: inherit; white-space: nowrap; transition: background .2s, color .2s; }
+.show .buy:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .live-note { margin-bottom: 64px; }
 .live-head { margin-top: 56px; }
 #upcoming:empty + #past .live-head { margin-top: 0; }
@@ -479,7 +482,9 @@ p { margin: 0 0 14px; max-width: 62ch; }
 })();
 (function () {
   /* Концерты: добавляйте новые строки сюда. Дата в формате ГГГГ-ММ-ДД. */
+  /* url: ticket link (UTM tags are added automatically); age: age rating */
   var SHOWS = [
+    { date: "2027-02-28", name: "«Музыка будущего». Проект ВЕРИФИКАЦИЯ", venue: "Московский Международный Дом Музыки, Зал имени Альфреда Шнитке", city: "Москва", time: "19:00", age: "12+", url: "" },
     { date: "2026-11-20", name: "Выступление в рамках юбилея ДК «Салют»", venue: "Зал «Алмаз», ул. Свободы, 37", city: "Москва", time: "18:00" },
     { date: "2027-04-24", name: "Концерт VERIFICATION", venue: "Центр современной культуры «Рельсы»", city: "Тверь", time: "19:00" },
     { date: "2026-10-24", name: "Chain Fest 2026", venue: "Музей-заповедник «Царицыно», Казаковский зал", city: "Москва", time: "13:40 – 14:40" }
@@ -700,9 +705,20 @@ p { margin: 0 0 14px; max-width: 62ch; }
   /* shows: split by today's date */
   var months = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
   function fmt(d) { var p = d.split("-"); return +p[2] + " " + months[+p[1] - 1] + " " + p[0]; }
-  function row(s, past) {
-    return '<div class="show' + (past ? ' is-past' : '') + '"><span class="date">' + fmt(s.date) + '</span><span class="name">' + s.name + '</span><span class="venue">' + s.venue + ', ' + s.city + '</span><span class="time">' + s.time + '</span></div>';
+  /* tags outgoing ticket links so the box office can attribute sales to the site */
+  function utm(u, d) {
+    return u + (u.indexOf("?") < 0 ? "?" : "&") + "utm_source=verificationgroup&utm_medium=site&utm_campaign=" + d;
   }
+  function row(s, past) {
+    return '<div class="show' + (past ? ' is-past' : '') + '"><span class="date">' + fmt(s.date) + '</span><span class="name">' + s.name + '</span><span class="venue">' + s.venue + ', ' + s.city + '</span><span class="time">' + s.time + (s.age ? '<span class="age">' + s.age + '</span>' : '') + (s.url && !past ? '<br><a class="buy" href="' + utm(s.url, s.date) + '" target="_blank" rel="noopener" data-goal="buy_ticket" data-show="' + s.date + '">Билеты</a>' : '') + '</span></div>';
+  }
+  /* counts ticket clicks as a Yandex Metrica goal (counter is connected in Tilda site settings) */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-goal]");
+    if (!a || typeof window.ym !== "function") return;
+    var id = window.YM_ID || (window.Ya && Ya._metrika && Ya._metrika.counters && Object.keys(Ya._metrika.counters)[0]);
+    if (id) ym(parseInt(id, 10), "reachGoal", a.getAttribute("data-goal"), { show: a.getAttribute("data-show") });
+  });
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var up = SHOWS.filter(function (s) { return new Date(s.date + "T00:00:00") >= today; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var past = SHOWS.filter(function (s) { return new Date(s.date + "T00:00:00") < today; }).sort(function (a, b) { return a.date > b.date ? -1 : 1; });
