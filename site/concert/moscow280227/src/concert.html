@@ -68,7 +68,6 @@ body { margin: 0; background: #000; }
 .vc-small { font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
 .vc-place { margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.86); }
 .vc-age { display: inline-block; margin-left: .6em; padding: 0 .55em; border: 1px solid rgba(255,255,255,.45); border-radius: 4px; font-size: 12px; line-height: 1.7; vertical-align: 2px; color: var(--mist); }
-.vc-hook { margin: 26px 0 0 !important; max-width: 34em; font-family: var(--display); font-weight: 300; font-size: clamp(16px, 1.35vw, 20px) !important; line-height: 1.55; color: rgba(255,255,255,.78) !important; }
 .vc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px 36px; margin-top: 32px; }
 
 /* listen link: thin circle with a play triangle */
@@ -110,22 +109,29 @@ body { margin: 0; background: #000; }
 .vc-person strong { display: block; font-weight: 700; color: var(--paper); }
 .vc-person span { display: block; color: rgba(255,255,255,.7); }
 
-/* portraits */
-.vc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: clamp(48px, 7vw, 110px); }
-.vc-pair img { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: var(--radius); }
-.vc-pair .ev { object-position: 50% 55%; }
-.vc-pair .iv { object-position: 40% 84%; }
+/* team: two portraits side by side, names under them */
+.vc-team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.vc-team figure { margin: 0; }
+.vc-team img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: calc(var(--radius) * .6); margin-bottom: 12px; }
+.vc-team .ev { object-position: 50% 58%; }
+.vc-team .iv { object-position: 40% 80%; }
+.vc-team span { font-size: 14px; line-height: 1.55; }
 
 /* closing call */
 .vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
   margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 3vw, 44px) 0; border-top: 1px solid rgba(255,255,255,.55); border-bottom: 1px solid var(--smoke); }
 .vc-final p { margin: 0; font-family: var(--display); font-weight: 200; font-size: clamp(24px, 2.8vw, 42px); line-height: 1.25; color: var(--paper); }
 .vc-final p span { color: var(--mist); }
+.vc-note { display: block; margin-top: 12px; font-size: 14px; color: var(--mist); }
 
-.vc-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px;
+.vc-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 22px;
   font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
 .vc-foot a { text-decoration: none; letter-spacing: .08em; text-transform: none; color: rgba(255,255,255,.85); }
 .vc-foot a:hover { color: #fff; }
+.vc-soc { display: flex; gap: 22px; }
+.vc-soc a { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px; transition: opacity .4s ease; }
+.vc-soc a:hover { opacity: .6; }
+.vc-soc svg { width: 20px; height: 20px; fill: var(--paper); }
 
 @keyframes vc-in { from { opacity: 0; } to { opacity: 1; } }
 .vc-hero { animation: vc-in 1.2s ease both; }
@@ -142,11 +148,10 @@ body { margin: 0; background: #000; }
   .vc-hero .vc-buy, .vc-final .vc-buy { width: 100%; }
   .vc-actions { gap: 22px; }
   .vc-actions .vc-listen { margin: 0 auto; }
-  .vc-pair img { aspect-ratio: 4 / 3; }
   .vc-wide img { aspect-ratio: 3 / 2; }
   .vc-cols { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .vc-col { padding: 0 !important; border-left: 0 !important; }
-  .vc-pair { grid-template-columns: minmax(0, 1fr); }
+  .vc-title { font-size: clamp(32px, 10vw, 44px); }
 }
 </style>
 </head>
@@ -163,7 +168,6 @@ body { margin: 0; background: #000; }
       <div>
         <p class="vc-kicker">Аудиовизуальная программа</p>
         <h1 class="vc-title">Музыка<br>будущего</h1>
-        <p class="vc-hook">Что значит быть человеком в мире, где технологии всё ближе подходят к пониманию наших эмоций?</p>
         <div class="vc-when">
           <span class="vc-big">28.02.2027</span><span class="vc-big">19:00</span>
           <span class="vc-small">Воскресенье</span><span class="vc-small">Начало</span>
@@ -193,27 +197,27 @@ body { margin: 0; background: #000; }
 
       <section class="vc-col">
         <h2>Программа</h2>
-        <p>Композиции дебютного альбома VERIFICATION в живом исполнении: рояль, струнный оркестр и электроника.</p>
+        <p>Живое исполнение: рояль, струнный оркестр и электроника.</p>
         <p>Голос искусственного интеллекта звучит в зале и становится частью музыкального повествования.</p>
         <p>Свет и видеопроекции раскрывают внутреннюю драматургию музыки.</p>
       </section>
 
       <section class="vc-col">
         <h2>Локация</h2>
-        <p>28 февраля 2027, 19:00<br>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8</p>
+        <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8<br>м. Павелецкая</p>
         <h2>Команда</h2>
-        <div class="vc-person"><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></div>
-        <div class="vc-person"><strong>Иван Нужин</strong><span>Дирижёр, композитор, художественный руководитель камерного оркестра NEOrchestra</span></div>
+        <div class="vc-team">
+          <figure class="vc-person"><img class="ev" src="assets/evgeny.jpg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy"><figcaption><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></figcaption></figure>
+          <figure class="vc-person"><img class="iv" src="assets/ivan.jpg" alt="Иван Нужин за роялем в луче синего света, за ним струнный оркестр" width="933" height="1400" loading="lazy"><figcaption><strong>Иван Нужин</strong><span>Дирижёр, композитор, художественный руководитель камерного оркестра NEOrchestra</span></figcaption></figure>
+        </div>
       </section>
     </main>
 
-    <div class="vc-pair">
-      <img class="ev" src="assets/evgeny.jpg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy">
-      <img class="iv" src="assets/ivan.jpg" alt="Иван Нужин за роялем в луче синего света, за ним струнный оркестр" width="933" height="1400" loading="lazy">
-    </div>
-
     <section class="vc-final">
-      <p>28 февраля · 19:00<br><span>Зал имени Альфреда Шнитке</span></p>
+      <div>
+        <p>28 февраля · 19:00<br><span>Зал имени Альфреда Шнитке</span></p>
+        <small class="vc-note">Московский Международный Дом Музыки · м. Павелецкая · 12+</small>
+      </div>
       <a class="vc-buy solid" data-buy="bottom" href="#">Купить билет
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
     </section>
@@ -224,8 +228,11 @@ body { margin: 0; background: #000; }
     </div>
 
     <footer class="vc-foot">
-      <span>VERIFICATION</span>
-      <a href="https://verificationgroup.ru">verificationgroup.ru</a>
+      <a class="vc-back" href="https://verificationgroup.ru">← verificationgroup.ru</a>
+      <nav class="vc-soc" aria-label="Соцсети">
+        <a href="https://t.me/verification_project" target="_blank" rel="noopener" aria-label="Telegram"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+        <a href="https://vk.ru/verification.project" target="_blank" rel="noopener" aria-label="ВКонтакте"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z"/></svg></a>
+      </nav>
     </footer>
   </div>
 </div>
