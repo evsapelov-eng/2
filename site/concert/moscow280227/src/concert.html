@@ -40,7 +40,7 @@ body { margin: 0; background: #000; }
 .vc-mx { position: relative; margin: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3vw, 40px)) 0 clamp(26px, 4vw, 56px); }
 .vc-grid { display: grid; grid-template-columns: repeat(var(--cols, 17), minmax(0, 1fr)); font-family: var(--display); font-weight: 300;
   font-size: var(--fs, 16px); line-height: var(--lh, 26px); text-transform: uppercase; user-select: none; }
-.vc-grid span { text-align: center; color: var(--mist); opacity: .13; transition: opacity .3s ease, color .3s ease; }
+.vc-grid span { text-align: center; color: var(--mist); opacity: .3; transition: opacity .3s ease, color .3s ease; }
 .vc-grid span.scr { opacity: .7; }
 .vc-grid span.on { opacity: 1; color: var(--paper); font-weight: 400; }
 .vc-grid span.lam { display: inline-block; transform: rotate(180deg); }
@@ -161,7 +161,7 @@ body { margin: 0; background: #000; }
     <header class="vc-hero">
       <img class="vc-poster" src="assets/poster.jpg" alt="Афиша: VERIFICATION, «Музыка будущего», 28 февраля 2027, 19:00, зал Шнитке Московского Международного Дома Музыки" width="1200" height="1600">
       <div>
-        <p class="vc-kicker">· Аудиовизуальная программа ·</p>
+        <p class="vc-kicker">Аудиовизуальная программа</p>
         <h1 class="vc-title">Музыка<br>будущего</h1>
         <p class="vc-hook">Что значит быть человеком в мире, где технологии всё ближе подходят к пониманию наших эмоций?</p>
         <div class="vc-when">
@@ -264,7 +264,7 @@ body { margin: 0; background: #000; }
       grid.textContent = ""; cells = [];
       for (var i = 0; i < rows * cols; i++) {
         var el = document.createElement("span"); el.textContent = rnd(); grid.appendChild(el);
-        cells.push({ el: el, want: null, at: 0, until: 0 });
+        cells.push({ el: el, want: null, at: 0, until: 0, k: (Math.random() * pool.length) | 0 });
       }
       next = 0;
     }
@@ -294,7 +294,7 @@ body { margin: 0; background: #000; }
           if (now < c.until) { put(c, rnd(), "scr"); return; }
           if (c.want) { if (c.el.className.indexOf("on") < 0) put(c, c.want, "on"); else if (Math.random() < .003) { c.at = now; c.until = now + 90; } }
           else if (c.el.className) put(c, rnd(), "");
-          else if (Math.random() < .07) c.el.textContent = rnd();
+          else if (Math.random() < .55) { c.k = ((c.k || 0) + 1) % pool.length; c.el.textContent = pool[c.k]; }   /* background letters run on like a departures board */
         });
       }
       if (now >= next) {
