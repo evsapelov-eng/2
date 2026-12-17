@@ -40,7 +40,7 @@ body { margin: 0; background: #000; }
 .vc-mx { position: relative; margin: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3vw, 40px)) 0 clamp(26px, 4vw, 56px); }
 .vc-grid { display: grid; grid-template-columns: repeat(var(--cols, 17), minmax(0, 1fr)); font-family: var(--display); font-weight: 300;
   font-size: var(--fs, 16px); line-height: var(--lh, 26px); text-transform: uppercase; user-select: none; }
-.vc-grid span { text-align: center; color: var(--mist); opacity: .3; transition: opacity .3s ease, color .3s ease; }
+.vc-grid span { text-align: center; color: var(--mist); opacity: .34; transition: opacity .3s ease, color .3s ease; }
 .vc-grid span.scr { opacity: .7; }
 .vc-grid span.on { opacity: 1; color: var(--paper); font-weight: 400; }
 .vc-grid span.lam { display: inline-block; transform: rotate(180deg); }
@@ -287,14 +287,14 @@ body { margin: 0; background: #000; }
       place(LOGO, row, col);
     }
     function tick(now) {
-      if (now - last >= 60) {
+      if (now - last >= 50) {
         last = now;
         cells.forEach(function (c) {
           if (now < c.at) return;
           if (now < c.until) { put(c, rnd(), "scr"); return; }
           if (c.want) { if (c.el.className.indexOf("on") < 0) put(c, c.want, "on"); else if (Math.random() < .003) { c.at = now; c.until = now + 90; } }
           else if (c.el.className) put(c, rnd(), "");
-          else if (Math.random() < .55) { c.k = ((c.k || 0) + 1) % pool.length; c.el.textContent = pool[c.k]; }   /* background letters run on like a departures board */
+          else c.el.textContent = rnd();   /* background letters never stop running, like a departures board */
         });
       }
       if (now >= next) {
