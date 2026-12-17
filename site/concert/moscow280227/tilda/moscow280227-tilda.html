@@ -86,7 +86,8 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
 
 /* wide photo */
 .vc-wide { margin-top: clamp(48px, 7vw, 110px); }
-.vc-wide img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 45%; border-radius: var(--radius); }
+/* shown whole, in its own 3:2 frame: orchestra and soloists always in view */
+.vc-wide img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
 
 /* text columns */
 .vc-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(44px, 6vw, 88px); }
@@ -141,7 +142,6 @@ body, .t-body, #allrecords { margin: 0; background: #000 !important; }
   .vc-hero .vc-buy, .vc-final .vc-buy { width: 100%; }
   .vc-actions { gap: 22px; }
   .vc-actions .vc-listen { margin: 0 auto; }
-  .vc-wide img { aspect-ratio: 3 / 2; }
   .vc-cols { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .vc-col { padding: 0 !important; border-left: 0 !important; }
   .vc-title { font-size: clamp(32px, 10vw, 44px); }
