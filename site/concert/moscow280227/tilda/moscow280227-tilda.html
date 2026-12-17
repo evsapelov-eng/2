@@ -1,0 +1,201 @@
+<!-- VERIFICATION, страница концерта 28.02.2027: вставьте весь этот код в блок T123 «HTML-код» на отдельной странице -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Montserrat:wght@200;300;400;500&amp;subset=cyrillic,latin&amp;display=swap">
+<style>
+/* Concert landing: poster beside a large title and the buy button, a wide stage photo,
+   three text columns (concert / programme / place and team), two portraits, a closing buy block. */
+.vc {
+  --ink: #000000;
+  --paper: #ffffff;
+  --mist: #a8a6a2;
+  --smoke: #2e2f30;
+  --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --display: "Montserrat", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(16px, 5vw, 80px);
+  --radius: clamp(14px, 1.6vw, 26px);
+  color-scheme: dark;
+  background: var(--ink); color: var(--paper);
+  font: 400 15px/1.75 var(--font); -webkit-font-smoothing: antialiased;
+  min-height: 100vh; overflow-x: hidden;
+}
+.vc, .vc * { box-sizing: border-box; }
+body, .t-body, #allrecords { margin: 0; background: #000 !important; }
+.vc a { color: inherit; }
+.vc img { display: block; max-width: 100%; height: auto; }
+.vc-wrap { max-width: 1520px; margin: 0 auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); }
+
+/* top bar */
+.vc-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) 0 22px; }
+.vc-home { font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .32em; text-decoration: none; white-space: nowrap; }
+.vc-home .lam { display: inline-block; transform: rotate(180deg); letter-spacing: 0; margin-right: .32em; }
+.vc-bar .vc-buy { padding: 9px 18px; font-size: 11px; }
+
+/* buy button */
+.vc-buy { display: inline-flex; align-items: center; justify-content: center; gap: .8em;
+  padding: 18px 34px; border: 1px solid var(--paper); border-radius: 999px;
+  font-family: var(--display); font-weight: 500; font-size: 13px; letter-spacing: .22em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; color: var(--paper); background: transparent;
+  transition: background .25s, color .25s; }
+.vc-buy:hover, .vc-buy:focus-visible { background: var(--paper); color: var(--ink); }
+.vc-buy.solid { background: var(--paper); color: var(--ink); }
+.vc-buy.solid:hover, .vc-buy.solid:focus-visible { background: transparent; color: var(--paper); }
+.vc-buy svg { width: 1.1em; height: 1.1em; }
+
+/* hero */
+.vc-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 88px); align-items: end; }
+.vc-poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+.vc-kicker { margin: 0 0 22px; font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
+.vc-title { margin: 0; font-family: var(--display); font-weight: 200; font-size: clamp(44px, 7.4vw, 124px); line-height: .98; letter-spacing: .01em; text-transform: uppercase; }
+.vc-when { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px clamp(28px, 4vw, 64px);
+  margin: clamp(28px, 4vw, 52px) 0 0; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.55); }
+.vc-big { font-family: var(--display); font-weight: 200; font-size: clamp(34px, 4.4vw, 68px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.vc-small { font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
+.vc-place { margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.86); }
+.vc-age { display: inline-block; margin-left: .6em; padding: 0 .55em; border: 1px solid rgba(255,255,255,.45); border-radius: 4px; font-size: 12px; line-height: 1.7; vertical-align: 2px; color: var(--mist); }
+.vc-hero .vc-buy { margin-top: 30px; }
+
+/* wide photo */
+.vc-wide { margin-top: clamp(48px, 7vw, 110px); }
+.vc-wide img { width: 100%; aspect-ratio: 2.2 / 1; object-fit: cover; object-position: 50% 62%; border-radius: var(--radius); }
+
+/* text columns */
+.vc-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(44px, 6vw, 88px); }
+.vc-col { min-width: 0; padding: 0 clamp(18px, 2.2vw, 36px); border-left: 1px solid var(--smoke); }
+.vc-col:first-child { padding-left: 0; border-left: 0; }
+.vc-col:last-child { padding-right: 0; }
+.vc h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
+.vc h2:not(:first-child) { margin-top: 38px; }
+.vc p { margin: 0 0 14px; color: rgba(255,255,255,.86); }
+.vc p:last-child { margin-bottom: 0; }
+.vc-lead { font-size: 17px; line-height: 1.6; color: var(--paper) !important; }
+.vc-person { margin-bottom: 18px; }
+.vc-person strong { display: block; font-weight: 700; color: var(--paper); }
+.vc-person span { display: block; color: rgba(255,255,255,.7); }
+
+/* portraits */
+.vc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: clamp(48px, 7vw, 110px); }
+.vc-pair img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+.vc-pair .ev { object-position: 50% 62%; }
+.vc-pair .iv { object-position: 40% 55%; }
+
+/* closing call */
+.vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
+  margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 3vw, 44px) 0; border-top: 1px solid rgba(255,255,255,.55); border-bottom: 1px solid var(--smoke); }
+.vc-final p { margin: 0; font-family: var(--display); font-weight: 200; font-size: clamp(24px, 2.8vw, 42px); line-height: 1.25; color: var(--paper); }
+.vc-final p span { color: var(--mist); }
+
+.vc-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px;
+  font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
+.vc-foot a { text-decoration: none; letter-spacing: .08em; text-transform: none; color: rgba(255,255,255,.85); }
+.vc-foot a:hover { color: #fff; }
+
+@keyframes vc-in { from { opacity: 0; } to { opacity: 1; } }
+.vc-hero { animation: vc-in 1.2s ease both; }
+@media (prefers-reduced-motion: reduce) { .vc-hero { animation: none; } }
+
+@media (max-width: 1000px) {
+  .vc-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 44px; }
+  .vc-col:first-child { grid-column: 1 / -1; padding-right: 0; }
+  .vc-col:nth-child(2) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 760px) {
+  .vc-hero { grid-template-columns: minmax(0, 1fr); }
+  .vc-poster { max-width: 520px; }
+  .vc-bar .vc-buy { display: none; }
+  .vc-hero .vc-buy, .vc-final .vc-buy { width: 100%; }
+  .vc-wide img { aspect-ratio: 3 / 2; }
+  .vc-cols { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .vc-col { padding: 0 !important; border-left: 0 !important; }
+  .vc-pair { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="vc">
+  <div class="vc-wrap">
+    <nav class="vc-bar">
+      <a class="vc-home" href="https://verificationgroup.ru" aria-label="VERIFICATION, главная страница">VERIFIC<span class="lam" aria-hidden="true">V</span>TION</a>
+      <a class="vc-buy" data-buy="top" href="#">Купить билет</a>
+    </nav>
+
+    <header class="vc-hero">
+      <img class="vc-poster" src="https://static.tildacdn.com/tila6461-6638-4265-a431-383166616634/-/resize/1200x/IMG_1759.jpeg" alt="Афиша: VERIFICATION, «Музыка будущего», 28 февраля 2027, 19:00, зал Шнитке Московского Международного Дома Музыки" width="1200" height="1600">
+      <div>
+        <p class="vc-kicker">VERIFICATION · Аудиовизуальная программа</p>
+        <h1 class="vc-title">Музыка<br>будущего</h1>
+        <div class="vc-when">
+          <span class="vc-big">28.02.2027</span><span class="vc-big">19:00</span>
+          <span class="vc-small">Воскресенье</span><span class="vc-small">Начало</span>
+        </div>
+        <p class="vc-place">Московский Международный Дом Музыки<br>Зал имени Альфреда Шнитке<span class="vc-age">12+</span></p>
+        <a class="vc-buy solid" data-buy="hero" href="#">Купить билет
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      </div>
+    </header>
+
+    <figure class="vc-wide" style="margin-left:0;margin-right:0;margin-bottom:0">
+      <img src="https://static.tildacdn.com/tila3136-3935-4139-b135-373264653537/vrf-live-07.jpg" alt="Евгений Сапелов, Иван Нужин и струнный оркестр на сцене Дома Музыки" width="2200" height="1466" loading="lazy">
+    </figure>
+
+    <main class="vc-cols">
+      <section class="vc-col">
+        <h2>О концерте</h2>
+        <p class="vc-lead">28 февраля музыкальный проект «Верификация» вновь выступит в Московском Международном Доме Музыки.</p>
+        <p>«Музыка будущего» — аудиовизуальная программа, объединяющая неоклассику, электронику и цифровое искусство. Фортепиано, струнный оркестр, свет и визуальные образы формируют единое художественное пространство.</p>
+        <p>В центре программы — попытка искусственного интеллекта понять природу человека. Что значит быть человеком в мире, где технологии всё ближе подходят к пониманию наших эмоций?</p>
+        <p>В зале Альфреда Шнитке прозвучат авторские композиции Евгения Сапелова и Ивана Нужина из дебютного альбома проекта.</p>
+      </section>
+
+      <section class="vc-col">
+        <h2>Программа</h2>
+        <p>Композиции дебютного альбома VERIFICATION в живом исполнении: рояль, струнный оркестр и электроника.</p>
+        <p>Голос искусственного интеллекта звучит в зале и становится частью музыкального повествования.</p>
+        <p>Свет и видеопроекции раскрывают внутреннюю драматургию музыки.</p>
+      </section>
+
+      <section class="vc-col">
+        <h2>Локация</h2>
+        <p>28 февраля 2027, 19:00<br>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8</p>
+        <h2>Команда</h2>
+        <div class="vc-person"><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></div>
+        <div class="vc-person"><strong>Иван Нужин</strong><span>Дирижёр, композитор, художественный руководитель камерного оркестра NEOrchestra</span></div>
+      </section>
+    </main>
+
+    <div class="vc-pair">
+      <img class="ev" src="https://static.tildacdn.com/tila3364-3162-4635-a239-616362303438/-/resize/1000x/IMG_1761.jpeg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy">
+      <img class="iv" src="https://static.tildacdn.com/tila3031-3830-4465-b865-323036386336/-/resize/1000x/IMG_1762.jpeg" alt="Иван Нужин за роялем в луче синего света, за ним струнный оркестр" width="933" height="1400" loading="lazy">
+    </div>
+
+    <section class="vc-final">
+      <p>28 февраля · 19:00<br><span>Зал имени Альфреда Шнитке</span></p>
+      <a class="vc-buy solid" data-buy="bottom" href="#">Купить билет
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    </section>
+
+    <footer class="vc-foot">
+      <span>VERIFICATION</span>
+      <a href="https://verificationgroup.ru">verificationgroup.ru</a>
+    </footer>
+  </div>
+</div>
+<script>
+(function () {
+  /* official box office; UTM tags let the venue attribute sales to this page */
+  var TICKETS = "https://mmdm.ru/event/muzyka-budushego-proekt-verifikaciya?event_pk=7654";
+  var url = TICKETS + "&utm_source=verificationgroup&utm_medium=landing&utm_campaign=2027-02-28";
+  var btns = document.querySelectorAll(".vc [data-buy]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].href = url; btns[i].target = "_blank"; btns[i].rel = "noopener";
+    btns[i].addEventListener("click", function (e) {
+      /* the same Metrica goal as the afisha button; "place" tells which button was pressed */
+      if (typeof window.ym === "function") ym(115171755, "reachGoal", "buy_ticket", { show: "2027-02-28", place: "landing-" + e.currentTarget.getAttribute("data-buy") });
+    });
+  }
+})();
+</script>
