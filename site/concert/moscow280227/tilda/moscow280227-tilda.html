@@ -1,9 +1,9 @@
 <!-- VERIFICATION, страница концерта 28.02.2027: вставьте весь этот код в блок T123 «HTML-код» на отдельной странице -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Oswald:wght@400;500;600;700&amp;subset=cyrillic,latin&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@400;500;600;700;800&amp;subset=cyrillic,latin&amp;display=swap">
 <style>
-/* Concert landing in the poster's style: grey studio wall, black ink, one red accent, condensed bold type.
+/* Concert landing in the poster's style: grey studio wall, black ink, one red accent, Sofia Sans Condensed throughout.
    Poster beside a large title and the buy button, a wide stage photo, three text columns, a black closing band. */
 .vc {
   --ink: #111111;
@@ -13,13 +13,13 @@
   --line: rgba(0,0,0,.22);
   --red: #a30404;
   --black: #0b0b0b;
-  --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --display: "Oswald", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  --font: "Sofia Sans Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
+  --display: var(--font);   /* one family for everything, the poster's condensed grotesque */
   --gutter: clamp(16px, 5vw, 80px);
   color-scheme: light;
   background: radial-gradient(120% 60% at 50% 30%, #e4e4e4 0%, #d4d4d4 55%, #bdbdbd 100%) var(--wall);
   color: var(--ink);
-  font: 400 15px/1.7 var(--font); -webkit-font-smoothing: antialiased;
+  font: 400 17px/1.55 var(--font); -webkit-font-smoothing: antialiased;
   min-height: 100vh; overflow-x: hidden;
 }
 .vc, .vc * { box-sizing: border-box; }
@@ -40,7 +40,7 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
   font-size: var(--fs, 16px); line-height: var(--lh, 26px); text-transform: uppercase; user-select: none; }
 .vc-grid span { text-align: center; color: var(--mist); opacity: .4; transition: opacity .3s ease, color .3s ease; }
 .vc-grid span.scr { opacity: .75; }
-.vc-grid span.on { opacity: 1; color: var(--ink); font-weight: 700; }
+.vc-grid span.on { opacity: 1; color: var(--ink); font-weight: 800; }
 .vc-grid span.on.red { color: var(--red); }
 .vc-grid span.lam { display: inline-block; transform: rotate(180deg); }
 .vc-mx-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -61,10 +61,10 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 .vc-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 88px); align-items: end; }
 .vc-poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
 .vc-kicker { margin: 0 0 18px; font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
-.vc-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(52px, 8.6vw, 150px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--red); }
+.vc-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(52px, 8.6vw, 150px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--red); }
 .vc-when { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px clamp(28px, 4vw, 64px);
   margin: clamp(26px, 3.6vw, 48px) 0 0; padding-top: 20px; border-top: 2px solid var(--ink); }
-.vc-big { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 4.6vw, 76px); line-height: 1.02; font-variant-numeric: tabular-nums; }
+.vc-big { font-family: var(--display); font-weight: 800; font-size: clamp(36px, 4.6vw, 76px); line-height: 1.02; font-variant-numeric: tabular-nums; }
 .vc-small { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
 .vc-place { margin: 24px 0 0; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.35; text-transform: uppercase; letter-spacing: .02em; }
 .vc-age { display: inline-block; margin-left: .6em; padding: 0 .45em; border: 1.5px solid var(--ink); font-size: 13px; line-height: 1.6; vertical-align: 3px; font-weight: 600; }
@@ -101,11 +101,11 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 .vc-col { min-width: 0; padding: 0 clamp(18px, 2.2vw, 36px); border-left: 1px solid var(--line); }
 .vc-col:first-child { padding-left: 0; border-left: 0; }
 .vc-col:last-child { padding-right: 0; }
-.vc h2 { margin: 0 0 16px; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--red); }
+.vc h2 { margin: 0 0 16px; font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--red); }
 .vc h2:not(:first-child) { margin-top: 38px; }
 .vc p { margin: 0 0 14px; color: #222; }
 .vc p:last-child { margin-bottom: 0; }
-.vc-lead { font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
+.vc-lead { font-size: 21px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
 .vc-person { margin-bottom: 18px; }
 .vc-person strong { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 .vc-person span { display: block; color: var(--soft); }
@@ -116,16 +116,16 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 .vc-team img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; margin-bottom: 12px; }
 .vc-team .ev { object-position: 50% 60%; }
 .vc-team .iv { object-position: 50% 50%; }
-.vc-team span { font-size: 14px; line-height: 1.55; }
+.vc-team span { font-size: 16px; line-height: 1.55; }
 .vc-ens { grid-column: 1 / -1; margin: 6px 0 0 !important; padding-top: 14px; border-top: 1px solid var(--line); }
 .vc-ens strong { font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 
 /* closing call: a black band, like the bar on the poster */
 .vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
   margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 64px); background: var(--black); color: #fff; }
-.vc-final p { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(30px, 3.6vw, 56px); line-height: 1.05; text-transform: uppercase; color: #fff; }
+.vc-final p { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(30px, 3.6vw, 56px); line-height: 1.05; text-transform: uppercase; color: #fff; }
 .vc-final p span { font-weight: 400; color: #bdbdbd; }
-.vc-note { display: block; margin-top: 14px; font-size: 14px; color: #a9a9a9; }
+.vc-note { display: block; margin-top: 14px; font-size: 16px; color: #a9a9a9; }
 .vc-final .vc-buy.solid { background: var(--red); border-color: var(--red); color: #fff; }
 .vc-final .vc-buy.solid:hover, .vc-final .vc-buy.solid:focus-visible { background: #fff; border-color: #fff; color: var(--black); }
 .vc-final .vc-buy:focus-visible { outline-color: #fff; }
