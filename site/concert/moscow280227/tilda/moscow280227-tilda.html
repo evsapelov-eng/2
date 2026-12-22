@@ -20,7 +20,7 @@
   color-scheme: light;
   background: radial-gradient(120% 60% at 50% 30%, #e4e4e4 0%, #d4d4d4 55%, #bdbdbd 100%) var(--wall);
   color: var(--ink);
-  font: 400 15px/1.7 var(--font); -webkit-font-smoothing: antialiased;
+  font: 400 15px/1.75 var(--font); -webkit-font-smoothing: antialiased;
   min-height: 100vh; overflow-x: hidden;
 }
 .vc, .vc * { box-sizing: border-box; }
@@ -67,8 +67,8 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
   margin: clamp(26px, 3.6vw, 48px) 0 0; padding-top: 20px; border-top: 2px solid var(--ink); }
 .vc-big { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 4.6vw, 76px); line-height: 1.02; font-variant-numeric: tabular-nums; }
 .vc-small { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
-.vc-place { margin: 24px 0 0; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.35; text-transform: uppercase; letter-spacing: .02em; }
-.vc-age { display: inline-block; margin-left: .6em; padding: 0 .45em; border: 1.5px solid var(--ink); font-size: 13px; line-height: 1.6; vertical-align: 3px; font-weight: 600; }
+.vc-place { margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(0,0,0,.86); }
+.vc-age { display: inline-block; margin-left: .6em; padding: 0 .55em; border: 1px solid rgba(0,0,0,.45); border-radius: 4px; font-size: 12px; line-height: 1.7; vertical-align: 2px; color: var(--mist); }
 .vc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px 36px; margin-top: 32px; }
 
 /* listen link: thin circle with a play triangle */
@@ -104,12 +104,12 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 .vc-col:last-child { padding-right: 0; }
 .vc h2 { margin: 0 0 16px; font-family: var(--poster); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--red); }
 .vc h2:not(:first-child) { margin-top: 38px; }
-.vc p { margin: 0 0 14px; color: #222; }
+.vc p { margin: 0 0 14px; color: rgba(0,0,0,.86); }
 .vc p:last-child { margin-bottom: 0; }
-.vc-lead { font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
+.vc-lead { font-size: 17px; line-height: 1.6; color: var(--ink) !important; }
 .vc-person { margin-bottom: 18px; }
-.vc-person strong { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
-.vc-person span { display: block; color: var(--soft); }
+.vc-person strong { display: block; font-weight: 700; color: var(--ink); }
+.vc-person span { display: block; color: rgba(0,0,0,.7); }
 
 /* team: two portraits side by side, names under them */
 .vc-team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
@@ -119,14 +119,14 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 .vc-team .iv { object-position: 50% 50%; }
 .vc-team span { font-size: 14px; line-height: 1.55; }
 .vc-ens { grid-column: 1 / -1; margin: 6px 0 0 !important; padding-top: 14px; border-top: 1px solid var(--line); }
-.vc-ens strong { font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+.vc-ens strong { color: var(--ink); }
 
 /* closing call: a black band, like the bar on the poster */
 .vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
   margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 64px); background: var(--black); color: #fff; }
 .vc-final p { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(30px, 3.6vw, 56px); line-height: 1.05; text-transform: uppercase; color: #fff; }
 .vc-final p span { font-weight: 400; color: #bdbdbd; }
-.vc-note { display: block; margin-top: 14px; font-size: 14px; color: #a9a9a9; }
+.vc-note { display: block; margin-top: 12px; font-size: 14px; color: #a9a9a9; }
 .vc-final .vc-buy.solid { background: var(--red); border-color: var(--red); color: #fff; }
 .vc-final .vc-buy.solid:hover, .vc-final .vc-buy.solid:focus-visible { background: #fff; border-color: #fff; color: var(--black); }
 .vc-final .vc-buy:focus-visible { outline-color: #fff; }
@@ -210,7 +210,7 @@ body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }
 
       <section class="vc-col">
         <h2>Локация</h2>
-        <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52,&nbsp;стр.&nbsp;8<br>м. Павелецкая</p>
+        <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8<br>м. Павелецкая</p>
         <h2>Команда</h2>
         <div class="vc-team">
           <figure class="vc-person"><img class="ev vc-bw" src="https://static.tildacdn.com/tila3364-3162-4635-a239-616362303438/-/resize/1000x/IMG_1761.jpeg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy"><figcaption><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></figcaption></figure>
