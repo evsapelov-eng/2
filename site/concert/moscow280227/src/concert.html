@@ -8,9 +8,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500&amp;family=Sofia+Sans+Condensed:wght@400;500;600;700;800&amp;subset=cyrillic,latin&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Sofia+Sans+Condensed:wght@400;500;600;700;800&amp;subset=cyrillic,latin&amp;display=swap">
 <style>
-/* Concert landing in the poster's style: grey studio wall, black ink, one red accent, Sofia Sans Condensed for display, Sofia Sans for running text.
+/* Concert landing in the poster's style: grey studio wall, black ink, one red accent, Sofia Sans Condensed for display, Inter for running text.
    Poster beside a large title and the buy button, a wide stage photo, three text columns, a black closing band. */
 .vc {
   --ink: #111111;
@@ -20,13 +20,13 @@
   --line: rgba(0,0,0,.22);
   --red: #a30404;
   --black: #0b0b0b;
-  --font: "Sofia Sans", "Helvetica Neue", Arial, sans-serif;   /* running text: the same family at normal width, easier to read */
+  --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;   /* running text */
   --display: "Sofia Sans Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;   /* everything large: the poster's condensed grotesque */
   --gutter: clamp(16px, 5vw, 80px);
   color-scheme: light;
   background: radial-gradient(120% 60% at 50% 30%, #e4e4e4 0%, #d4d4d4 55%, #bdbdbd 100%) var(--wall);
   color: var(--ink);
-  font: 400 16px/1.6 var(--font); -webkit-font-smoothing: antialiased;
+  font: 400 15px/1.7 var(--font); -webkit-font-smoothing: antialiased;
   min-height: 100vh; overflow-x: hidden;
 }
 .vc, .vc * { box-sizing: border-box; }
@@ -112,7 +112,7 @@ body { margin: 0; background: #d6d6d6; }
 .vc h2:not(:first-child) { margin-top: 38px; }
 .vc p { margin: 0 0 14px; color: #222; }
 .vc p:last-child { margin-bottom: 0; }
-.vc-lead { font-size: 19px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
+.vc-lead { font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
 .vc-person { margin-bottom: 18px; }
 .vc-person strong { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 .vc-person span { display: block; color: var(--soft); }
@@ -216,7 +216,7 @@ body { margin: 0; background: #d6d6d6; }
 
       <section class="vc-col">
         <h2>Локация</h2>
-        <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8<br>м. Павелецкая</p>
+        <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52,&nbsp;стр.&nbsp;8<br>м. Павелецкая</p>
         <h2>Команда</h2>
         <div class="vc-team">
           <figure class="vc-person"><img class="ev vc-bw" src="assets/evgeny.jpg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy"><figcaption><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></figcaption></figure>
