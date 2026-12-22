@@ -8,133 +8,142 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Montserrat:wght@200;300;400;500&amp;subset=cyrillic,latin&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;family=Oswald:wght@400;500;600;700&amp;subset=cyrillic,latin&amp;display=swap">
 <style>
-/* Concert landing: poster beside a large title and the buy button, a wide stage photo,
-   three text columns (concert / programme / place and team), two portraits, a closing buy block. */
+/* Concert landing in the poster's style: grey studio wall, black ink, one red accent, condensed bold type.
+   Poster beside a large title and the buy button, a wide stage photo, three text columns, a black closing band. */
 .vc {
-  --ink: #000000;
-  --paper: #ffffff;
-  --mist: #a8a6a2;
-  --smoke: #2e2f30;
+  --ink: #111111;
+  --wall: #d6d6d6;
+  --soft: #3f3f3f;
+  --mist: #6b6b6b;
+  --line: rgba(0,0,0,.22);
+  --red: #a30404;
+  --black: #0b0b0b;
   --font: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --display: "Montserrat", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --display: "Oswald", "Arial Narrow", "Roboto Condensed", Arial, sans-serif;
   --gutter: clamp(16px, 5vw, 80px);
-  --radius: clamp(14px, 1.6vw, 26px);
-  color-scheme: dark;
-  background: var(--ink); color: var(--paper);
-  font: 400 15px/1.75 var(--font); -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+  background: radial-gradient(120% 60% at 50% 30%, #e4e4e4 0%, #d4d4d4 55%, #bdbdbd 100%) var(--wall);
+  color: var(--ink);
+  font: 400 15px/1.7 var(--font); -webkit-font-smoothing: antialiased;
   min-height: 100vh; overflow-x: hidden;
 }
 .vc, .vc * { box-sizing: border-box; }
-body { margin: 0; background: #000; }
+body { margin: 0; background: #d6d6d6; }
 .vc a { color: inherit; }
 .vc img { display: block; max-width: 100%; height: auto; }
+/* photos follow the poster: black and white */
+.vc-bw { filter: grayscale(1) contrast(1.06); }
 .vc-wrap { max-width: 1520px; margin: 0 auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
   padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); }
 
 /* header: a full-width grid of flickering letters; VERIFICATION surfaces in a new place each time,
-   «Музыка будущего» surfaces in the middle; cell size follows the screen */
+   «Музыка будущего» surfaces in red in the middle; cell size follows the screen */
 .vc-mx { position: relative; margin: calc(env(safe-area-inset-top, 0px) + clamp(18px, 3vw, 40px)) 0 clamp(26px, 4vw, 56px); }
-.vc-grid { display: grid; grid-template-columns: repeat(var(--cols, 17), minmax(0, 1fr)); font-family: var(--display); font-weight: 300;
+.vc-grid { display: grid; grid-template-columns: repeat(var(--cols, 17), minmax(0, 1fr)); font-family: var(--display); font-weight: 400;
   font-size: var(--fs, 16px); line-height: var(--lh, 26px); text-transform: uppercase; user-select: none; }
-.vc-grid span { text-align: center; color: var(--mist); opacity: .34; transition: opacity .3s ease, color .3s ease; }
-.vc-grid span.scr { opacity: .7; }
-.vc-grid span.on { opacity: 1; color: var(--paper); font-weight: 400; }
+.vc-grid span { text-align: center; color: var(--mist); opacity: .4; transition: opacity .3s ease, color .3s ease; }
+.vc-grid span.scr { opacity: .75; }
+.vc-grid span.on { opacity: 1; color: var(--ink); font-weight: 700; }
+.vc-grid span.on.red { color: var(--red); }
 .vc-grid span.lam { display: inline-block; transform: rotate(180deg); }
 .vc-mx-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* buy button */
-.vc-buy { display: inline-flex; align-items: center; justify-content: center; gap: .8em;
-  padding: 18px 34px; border: 1px solid var(--paper); border-radius: 999px;
-  font-family: var(--display); font-weight: 500; font-size: 13px; letter-spacing: .22em; text-transform: uppercase;
-  text-decoration: none; white-space: nowrap; color: var(--paper); background: transparent;
-  transition: background .25s, color .25s; }
-.vc-buy:hover, .vc-buy:focus-visible { background: var(--paper); color: var(--ink); }
-.vc-buy.solid { background: var(--paper); color: var(--ink); }
-.vc-buy.solid:hover, .vc-buy.solid:focus-visible { background: transparent; color: var(--paper); }
+/* buy button: black block like the poster's bar, red on hover */
+.vc-buy { display: inline-flex; align-items: center; justify-content: center; gap: .7em;
+  padding: 17px 32px; border: 2px solid var(--black);
+  font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; color: var(--black); background: transparent;
+  transition: background .25s, color .25s, border-color .25s; }
+.vc-buy:hover, .vc-buy:focus-visible { background: var(--red); border-color: var(--red); color: #fff; }
+.vc-buy.solid { background: var(--black); color: #fff; }
+.vc-buy.solid:hover, .vc-buy.solid:focus-visible { background: var(--red); border-color: var(--red); }
+.vc-buy:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .vc-buy svg { width: 1.1em; height: 1.1em; }
 
 /* hero */
 .vc-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 88px); align-items: end; }
-.vc-poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
-.vc-kicker { margin: 0 0 22px; font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
-.vc-title { margin: 0; font-family: var(--display); font-weight: 200; font-size: clamp(44px, 7.4vw, 124px); line-height: .98; letter-spacing: .01em; text-transform: uppercase; }
-.vc-when { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px clamp(28px, 4vw, 64px);
-  margin: clamp(28px, 4vw, 52px) 0 0; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.55); }
-.vc-big { font-family: var(--display); font-weight: 200; font-size: clamp(34px, 4.4vw, 68px); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.vc-small { font-family: var(--display); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
-.vc-place { margin: 26px 0 0; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.86); }
-.vc-age { display: inline-block; margin-left: .6em; padding: 0 .55em; border: 1px solid rgba(255,255,255,.45); border-radius: 4px; font-size: 12px; line-height: 1.7; vertical-align: 2px; color: var(--mist); }
+.vc-poster { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); }
+.vc-kicker { margin: 0 0 18px; font-family: var(--display); font-weight: 500; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.vc-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(52px, 8.6vw, 150px); line-height: .92; letter-spacing: 0; text-transform: uppercase; color: var(--red); }
+.vc-when { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px clamp(28px, 4vw, 64px);
+  margin: clamp(26px, 3.6vw, 48px) 0 0; padding-top: 20px; border-top: 2px solid var(--ink); }
+.vc-big { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 4.6vw, 76px); line-height: 1.02; font-variant-numeric: tabular-nums; }
+.vc-small { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.vc-place { margin: 24px 0 0; font-family: var(--display); font-weight: 400; font-size: 19px; line-height: 1.35; text-transform: uppercase; letter-spacing: .02em; }
+.vc-age { display: inline-block; margin-left: .6em; padding: 0 .45em; border: 1.5px solid var(--ink); font-size: 13px; line-height: 1.6; vertical-align: 3px; font-weight: 600; }
 .vc-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px 36px; margin-top: 32px; }
 
 /* listen link: thin circle with a play triangle */
-.vc-listen { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--paper); white-space: nowrap; }
+.vc-listen { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); white-space: nowrap; }
 .vc-listen svg { width: 46px; height: 46px; flex: none; overflow: visible; }
-.vc-listen circle, .vc-listen path { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.vc-listen span { font-family: var(--display); font-weight: 200; font-size: 22px; letter-spacing: .08em; transition: opacity .4s ease; }
-.vc-listen:hover span { opacity: .7; }
-.vc-listen:focus-visible { outline: 1px solid rgba(255,255,255,.6); outline-offset: 6px; border-radius: 999px; }
+.vc-listen circle, .vc-listen path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.vc-listen path { fill: currentColor; }
+.vc-listen span { font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; transition: color .3s ease; }
+.vc-listen:hover { color: var(--red); }
+.vc-listen:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 999px; }
 
 /* phone: ticket bar pinned to the bottom once the main button scrolls away */
 .vc-dock { display: none; }
 @media (max-width: 760px) {
   .vc-dock { display: flex; position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.86);
-    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--smoke);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(214,214,214,.9);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--line);
     transform: translateY(110%); transition: transform .35s ease; }
   .vc-dock.show { transform: none; }
-  .vc-dock span { font-family: var(--display); font-weight: 300; font-size: 15px; letter-spacing: .04em; white-space: nowrap; }
-  .vc-dock .vc-buy { padding: 13px 20px; font-size: 11px; letter-spacing: .18em; }
+  .vc-dock span { font-family: var(--display); font-weight: 700; font-size: 20px; white-space: nowrap; }
+  .vc-dock .vc-buy { padding: 11px 18px; font-size: 14px; }
   .vc-wrap { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
 }
 
-/* wide photo */
+/* wide photo: shown whole, in its own 3:2 frame, orchestra and soloists always in view */
 .vc-wide { margin-top: clamp(48px, 7vw, 110px); }
-/* shown whole, in its own 3:2 frame: orchestra and soloists always in view */
-.vc-wide img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+.vc-wide img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 
 /* text columns */
 .vc-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(44px, 6vw, 88px); }
-.vc-col { min-width: 0; padding: 0 clamp(18px, 2.2vw, 36px); border-left: 1px solid var(--smoke); }
+.vc-col { min-width: 0; padding: 0 clamp(18px, 2.2vw, 36px); border-left: 1px solid var(--line); }
 .vc-col:first-child { padding-left: 0; border-left: 0; }
 .vc-col:last-child { padding-right: 0; }
-.vc h2 { margin: 0 0 18px; font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--mist); }
+.vc h2 { margin: 0 0 16px; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: var(--red); }
 .vc h2:not(:first-child) { margin-top: 38px; }
-.vc p { margin: 0 0 14px; color: rgba(255,255,255,.86); }
+.vc p { margin: 0 0 14px; color: #222; }
 .vc p:last-child { margin-bottom: 0; }
-.vc-lead { font-size: 17px; line-height: 1.6; color: var(--paper) !important; }
+.vc-lead { font-size: 18px; line-height: 1.55; font-weight: 500; color: var(--ink) !important; }
 .vc-person { margin-bottom: 18px; }
-.vc-person strong { display: block; font-weight: 700; color: var(--paper); }
-.vc-person span { display: block; color: rgba(255,255,255,.7); }
+.vc-person strong { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+.vc-person span { display: block; color: var(--soft); }
 
 /* team: two portraits side by side, names under them */
 .vc-team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .vc-team figure { margin: 0; }
-.vc-team img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: calc(var(--radius) * .6); margin-bottom: 12px; }
+.vc-team img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; margin-bottom: 12px; }
 .vc-team .ev { object-position: 50% 60%; }
 .vc-team .iv { object-position: 50% 50%; }
 .vc-team span { font-size: 14px; line-height: 1.55; }
-.vc-ens { grid-column: 1 / -1; margin: 6px 0 0 !important; padding-top: 14px; border-top: 1px solid var(--smoke); }
-.vc-ens strong { color: var(--paper); }
+.vc-ens { grid-column: 1 / -1; margin: 6px 0 0 !important; padding-top: 14px; border-top: 1px solid var(--line); }
+.vc-ens strong { font-family: var(--display); font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
 
-/* closing call */
+/* closing call: a black band, like the bar on the poster */
 .vc-final { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px;
-  margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 3vw, 44px) 0; border-top: 1px solid rgba(255,255,255,.55); border-bottom: 1px solid var(--smoke); }
-.vc-final p { margin: 0; font-family: var(--display); font-weight: 200; font-size: clamp(24px, 2.8vw, 42px); line-height: 1.25; color: var(--paper); }
-.vc-final p span { color: var(--mist); }
-.vc-note { display: block; margin-top: 12px; font-size: 14px; color: var(--mist); }
+  margin-top: clamp(48px, 7vw, 110px); padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 64px); background: var(--black); color: #fff; }
+.vc-final p { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(30px, 3.6vw, 56px); line-height: 1.05; text-transform: uppercase; color: #fff; }
+.vc-final p span { font-weight: 400; color: #bdbdbd; }
+.vc-note { display: block; margin-top: 14px; font-size: 14px; color: #a9a9a9; }
+.vc-final .vc-buy.solid { background: var(--red); border-color: var(--red); color: #fff; }
+.vc-final .vc-buy.solid:hover, .vc-final .vc-buy.solid:focus-visible { background: #fff; border-color: #fff; color: var(--black); }
+.vc-final .vc-buy:focus-visible { outline-color: #fff; }
 
-.vc-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 22px;
-  font-family: var(--display); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
-.vc-foot a { text-decoration: none; letter-spacing: .08em; text-transform: none; color: rgba(255,255,255,.85); }
-.vc-foot a:hover { color: #fff; }
+.vc-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 26px;
+  font-family: var(--display); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.vc-foot a { text-decoration: none; color: var(--ink); }
+.vc-foot a:hover { color: var(--red); }
 .vc-soc { display: flex; gap: 22px; }
-.vc-soc a { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px; transition: opacity .4s ease; }
-.vc-soc a:hover { opacity: .6; }
-.vc-soc svg { width: 20px; height: 20px; fill: var(--paper); }
+.vc-soc a { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px; transition: opacity .3s ease; }
+.vc-soc svg { width: 20px; height: 20px; fill: currentColor; }
 
 @keyframes vc-in { from { opacity: 0; } to { opacity: 1; } }
 .vc-hero { animation: vc-in 1.2s ease both; }
@@ -153,7 +162,8 @@ body { margin: 0; background: #000; }
   .vc-actions .vc-listen { margin: 0 auto; }
   .vc-cols { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
   .vc-col { padding: 0 !important; border-left: 0 !important; }
-  .vc-title { font-size: clamp(32px, 10vw, 44px); }
+  .vc-title { font-size: clamp(48px, 15vw, 72px); }
+  .vc-final { margin-left: calc(-1 * max(var(--gutter), env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(var(--gutter), env(safe-area-inset-right, 0px))); }
 }
 </style>
 </head>
@@ -166,7 +176,7 @@ body { margin: 0; background: #000; }
     </div>
 
     <header class="vc-hero">
-      <img class="vc-poster" src="assets/poster.jpg" alt="Афиша: VERIFICATION, «Музыка будущего», 28 февраля 2027, 19:00, зал Шнитке Московского Международного Дома Музыки" width="1200" height="1600">
+      <img class="vc-poster" src="assets/poster.jpg" alt="Афиша: «Верификация», «Музыка будущего», 28.02, 19:00, Зал имени А. Г. Шнитке, ММДМ, 12+" width="1200" height="1600">
       <div>
         <p class="vc-kicker">Аудиовизуальная программа</p>
         <h1 class="vc-title">Музыка<br>будущего</h1>
@@ -185,7 +195,7 @@ body { margin: 0; background: #000; }
     </header>
 
     <figure class="vc-wide" style="margin-left:0;margin-right:0;margin-bottom:0">
-      <img src="assets/bow.jpg" alt="Евгений Сапелов, Иван Нужин и струнный оркестр на сцене Дома Музыки" width="2200" height="1466" loading="lazy">
+      <img class="vc-bw" src="assets/bow.jpg" alt="Евгений Сапелов, Иван Нужин и струнный оркестр на сцене Дома Музыки" width="2200" height="1466" loading="lazy">
     </figure>
 
     <main class="vc-cols">
@@ -209,8 +219,8 @@ body { margin: 0; background: #000; }
         <p>Московский Международный Дом Музыки, Зал имени Альфреда Шнитке<br>Москва, Космодамианская набережная, 52, стр. 8<br>м. Павелецкая</p>
         <h2>Команда</h2>
         <div class="vc-team">
-          <figure class="vc-person"><img class="ev" src="assets/evgeny.jpg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy"><figcaption><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></figcaption></figure>
-          <figure class="vc-person"><img class="iv" src="assets/ivan.jpg" alt="Иван Нужин за роялем в луче синего света, за ним струнный оркестр" width="933" height="1400" loading="lazy"><figcaption><strong>Иван Нужин</strong><span>Дирижёр, композитор, художественный руководитель камерного оркестра NEOrchestra</span></figcaption></figure>
+          <figure class="vc-person"><img class="ev vc-bw" src="assets/evgeny.jpg" alt="Евгений Сапелов за электронным сетом, на экране видеопроекция" width="787" height="1400" loading="lazy"><figcaption><strong>Евгений Сапелов</strong><span>Композитор, саунд-дизайнер, электронный продюсер</span></figcaption></figure>
+          <figure class="vc-person"><img class="iv vc-bw" src="assets/ivan.jpg" alt="Иван Нужин за роялем в луче света, за ним струнный оркестр" width="933" height="1400" loading="lazy"><figcaption><strong>Иван Нужин</strong><span>Дирижёр, композитор, художественный руководитель камерного оркестра NEOrchestra</span></figcaption></figure>
           <p class="vc-ens"><strong>Струнный оркестр</strong></p>
         </div>
       </section>
@@ -281,19 +291,19 @@ body { margin: 0; background: #000; }
       next = 0;
     }
     function put(c, ch, cls) {
-      var lam = ch === "Λ"; c.el.textContent = lam ? "V" : ch; c.el.className = (cls || "") + (lam && cls === "on" ? " lam" : "");
+      var lam = ch === "Λ"; c.el.textContent = lam ? "V" : ch; c.el.className = (cls || "") + (lam && cls === "on" ? " lam" : "") + (cls === "on" && c.red ? " red" : "");
     }
     /* place a word: its cells flicker in at random moments; every other cell sinks back to the background */
-    function place(word, row, col) {
+    function place(word, row, col, red) {
       var now = performance.now();
       cells.forEach(function (c, i) {
         var r = (i / cols) | 0, k = i % cols - col, ch = r === row && k >= 0 && k < word.length ? word[k] : null;
         var want = ch && ch !== " " ? ch : null;
-        if (want === c.want) return;
-        c.want = want; c.at = now + Math.random() * 1000; c.until = c.at + 160 + Math.random() * 380;
+        if (want === c.want && (!want || c.red === !!red)) return;
+        c.want = want; c.red = !!red; c.at = now + Math.random() * 1000; c.until = c.at + 160 + Math.random() * 380;
       });
     }
-    function center() { place(TITLE, 1, Math.floor((cols - TITLE.length) / 2)); }
+    function center() { place(TITLE, 1, Math.floor((cols - TITLE.length) / 2), true); }
     function roam() {
       var row = (Math.random() * rows) | 0, col = (Math.random() * (cols - LOGO.length + 1)) | 0;
       place(LOGO, row, col);

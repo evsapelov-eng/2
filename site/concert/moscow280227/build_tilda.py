@@ -7,10 +7,10 @@ html = (ROOT / "src/concert.html").read_text(encoding="utf-8")
 a = html.index("<!--ARTIFACT-START-->") + len("<!--ARTIFACT-START-->"); b = html.index("<!--ARTIFACT-END-->")
 s = html[a:b]
 s = re.sub(r"<title>.*?</title>\n", "", s); s = re.sub(r"<meta [^>]*>\n", "", s)
-s = s.replace("body { margin: 0; background: #000; }", "body, .t-body, #allrecords { margin: 0; background: #000 !important; }")
+s = s.replace("body { margin: 0; background: #d6d6d6; }", "body, .t-body, #allrecords { margin: 0; background: #d6d6d6 !important; }")
 T = json.loads((ROOT.parents[1] / "tilda-assets.json").read_text(encoding="utf-8"))
 for f in ("poster.jpg", "bow.jpg", "evgeny.jpg", "ivan.jpg"):
-    k = "vrf-c280227-" + f
+    k = "vrf-c280227-" + ("poster-2.jpg" if f == "poster.jpg" else f)   # poster-2: the black-and-white poster of December 2026
     if k not in T: raise SystemExit("upload " + k + " to Tilda /files and add its URL to site/tilda-assets.json")
     s = s.replace('src="assets/' + f + '"', 'src="' + T[k] + '"')
 assert "assets/" not in s
